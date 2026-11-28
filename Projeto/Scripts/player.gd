@@ -59,6 +59,7 @@ var sword_hit_targets: Dictionary = {}
 var damage_flash_tween: Tween
 var knockback_velocity := Vector2.ZERO
 var tem_esteira := false
+var air_jump_available := true
 var dashing := false
 var dash_direction := 1.0
 var dash_cooldown_timer := 0.0
@@ -391,6 +392,9 @@ func start_dash() -> void:
 	animated_sprite.play("Dash")
 
 func _physics_process(delta: float) -> void:
+	if is_on_floor():
+		air_jump_available = true
+
 	if not dashing:
 		dash_cooldown_timer = maxf(dash_cooldown_timer - delta, 0.0)
 
@@ -424,7 +428,8 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 
 	# 2. Pulo
-	if Input.is_action_just_pressed("pular") and is_on_floor():
+	if Input.is_action_just_pressed("pular") and air_jump_available:
+		air_jump_available = is_on_floor()
 		velocity.y = JUMP_VELOCITY
 
 	# 3. Ataque Melee

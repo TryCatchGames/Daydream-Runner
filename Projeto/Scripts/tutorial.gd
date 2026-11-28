@@ -51,5 +51,5 @@ func trigger_car_tutorial() -> void:
 		if player:
 			player.can_move = false
 		if label_tutorial:
-			label_tutorial.text = "Aperte Espaço/W para pular"
+			label_tutorial.text = "Aperte Espaço/W para pular.\nAperte de novo no ar para o pulo duplo."
 			label_tutorial.visible = true
