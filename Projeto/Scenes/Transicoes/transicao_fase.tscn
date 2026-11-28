@@ -126,6 +126,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_transition")
+current_phase = 2
+next_phase = 3
 
 [node name="Backdrop" type="ColorRect" parent="." unique_id=939204269]
 layout_mode = 1
