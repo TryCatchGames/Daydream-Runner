@@ -58,6 +58,7 @@ A referência a **80 km/h** no resumo descreve a fantasia de velocidade. Ela nã
 
 - Os trechos de corrida alternam com combates nas paradas em semáforos.
 - Pequenos demônios voadores aparecem para atacar o ninja durante esses encontros.
+- **Revisão da equipe em 28/11/2026:** o diabo voador se aproxima e mantém distância do ninja, dispara uma bola de fogo a cada **7 segundos**, e cada bola causa **1 ponto de dano**. A bola tem hitbox própria e não pode ser destruída por ataques do jogador.
 - Derrotar inimigos gera pontuação. No semáforo da fase 2, o objetivo é derrotar o maior número possível em **60 segundos**.
 - A fase 3 interrompe a corrida para uma batalha contra chefe com ataques predefinidos, executados independentemente das ações do jogador.
 - A fase 5 contém o chefe final e encerra o jogo; seu comportamento ainda está em discussão.

@@ -8,9 +8,9 @@
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="8_ctb8x"]
 [ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="8_d2lvc"]
 [ext_resource type="PackedScene" uid="uid://dwnk6vhhfvbjl" path="res://Scenes/Carros/carro_branco.tscn" id="8_muw3t"]
-[ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/diabo.tscn" id="9_s5yxs"]
 [ext_resource type="AudioStream" uid="uid://c4g6qh833prsn" path="res://Sound Effects/Battle.mp3" id="10_80trf"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="11_abyke"]
+[ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/diabo_voador.tscn" id="12_esbgw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xns8o"]
 size = Vector2(99969, 119.25)
@@ -81,46 +81,6 @@ zoom = Vector2(0.7, 0.7)
 
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("8_ctb8x")]
 
-[node name="Inimigo" parent="." unique_id=41493064 instance=ExtResource("9_s5yxs")]
-position = Vector2(-151, -44)
-
-[node name="Inimigo2" parent="." unique_id=147136039 instance=ExtResource("9_s5yxs")]
-position = Vector2(993, 100)
-
-[node name="Inimigo3" parent="." unique_id=1377298769 instance=ExtResource("9_s5yxs")]
-position = Vector2(933, 223)
-
-[node name="Inimigo4" parent="." unique_id=176338340 instance=ExtResource("9_s5yxs")]
-position = Vector2(864, 103)
-
-[node name="Inimigo5" parent="." unique_id=960389284 instance=ExtResource("9_s5yxs")]
-position = Vector2(813, 214)
-
-[node name="Inimigo6" parent="." unique_id=1877055929 instance=ExtResource("9_s5yxs")]
-position = Vector2(1287, 311)
-
-[node name="Inimigo7" parent="." unique_id=1179603278 instance=ExtResource("9_s5yxs")]
-position = Vector2(-246, -19)
-
-[node name="Inimigo8" parent="." unique_id=1082095579 instance=ExtResource("9_s5yxs")]
-position = Vector2(2101, -572)
-
-[node name="Inimigo9" parent="." unique_id=1331515165 instance=ExtResource("9_s5yxs")]
-position = Vector2(-616, -670)
-
-[node name="Inimigo10" parent="." unique_id=730440633 instance=ExtResource("9_s5yxs")]
-position = Vector2(-565, -776)
-
-[node name="Inimigo11" parent="." unique_id=1824307443 instance=ExtResource("9_s5yxs")]
-position = Vector2(-505, -685)
-
-[node name="Inimigo12" parent="." unique_id=777653212 instance=ExtResource("9_s5yxs")]
-position = Vector2(-245, -123)
-
-[node name="Inimigo13" parent="." unique_id=366902764 instance=ExtResource("9_s5yxs")]
-position = Vector2(2346, -919)
-scale = Vector2(4.5, 4.5)
-
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1295961457]
 stream = ExtResource("10_80trf")
 volume_db = -10.0
@@ -129,3 +89,6 @@ parameters/looping = true
 
 [node name="Invincibility" parent="." unique_id=565337905 instance=ExtResource("11_abyke")]
 position = Vector2(510, 422)
+
+[node name="diaboVoador" parent="." unique_id=588935947 instance=ExtResource("12_esbgw")]
+position = Vector2(687, 379)
