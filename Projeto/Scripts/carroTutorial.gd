@@ -43,8 +43,7 @@ func _physics_process(delta: float) -> void:
 		return
 		
 	# Lê a velocidade atual da esteira. Se for 0.0 (tutorial parado), o carro não anda.
-	var esteira_speed: float = esteira_node.get("speed") if "speed" in esteira_node else 400.0
-	if esteira_speed <= 0.0:
+	if esteira_node.get_scroll_speed() <= 0.0:
 		return
 
 	global_position.x -= CAR_SPEED * delta

@@ -15,7 +15,7 @@ Camadas independentes permitem que a estrada e os prédios tenham extensões dif
 | `Ceu` | Repete a composição de fundo existente em `Painel`, incluindo as duas `TextureRect`. |
 | `Predios` | Repete as fachadas usando seus próprios limites. |
 | `Estrada` | Repete apenas os sprites da estrada, com extensão própria. |
-| `Chao` | Mantém o `StaticBody2D` e sua colisão fixos, na altura existente. |
+| `Chao` | Mantém o `StaticBody2D` fixo. A superfície horizontal de `WorldBoundaryShape2D` acompanha toda a estrada na altura do topo do colisor original, inclusive quando o jogador solta D e é levado para a esquerda. |
 | `EventosVisuais` | Desloca `Esquina` e `Semáforo` uma vez ao longo da corrida, sem reciclagem. |
 
 Carros, jogador, HUD e power-ups continuam fora das faixas repetíveis. Os carros mantêm seu movimento próprio de 700 px/s e seus corpos e áreas de dano existentes. A refatoração não acrescenta spawners nem altera pulo, dash, dano ou combate.
@@ -92,7 +92,7 @@ Para outra fase de corrida:
 4. Preserve `Speed Multiplier = 1` para acompanhar a velocidade principal, ou configure outra relação somente quando o design da fase exigir.
 5. Integre a API de parada ao controlador da fase e verifique as emendas e a transição para batalha.
 
-O controlador reconhece suas camadas filhas ao iniciar; não depende dos nomes `Ceu`, `Predios` ou `Estrada`. O tutorial conserva seu script próprio e não foi convertido nesta entrega.
+O controlador reconhece as camadas filhas pelo tipo `SceneryLoopLayer`. Na `Level_1`, [tutorial.gd](../Projeto/Scripts/tutorial.gd) mantém a esteira parada até o primeiro comando de movimento. Quando o primeiro carro entra na tela, a instrução de salto pausa a esteira novamente. O comando de salto retoma a corrida do mesmo ponto. Para ajustar a velocidade da corrida no Inspetor, selecione `Esteira` e altere `CAR_SPEED`. O jogador e os carros do tutorial consultam `get_scroll_speed()`. A cena avulsa `Tutorial.tscn` conserva seu deslocamento de faixa única.
 
 ## Arquivos da refatoração
 
@@ -101,7 +101,7 @@ O controlador reconhece suas camadas filhas ao iniciar; não depende dos nomes `
 | [scenery_loop_layer.gd](../Projeto/Scripts/scenery_loop_layer.gd) | Medição automática, repetição nativa, diagnósticos e encaixe no editor. |
 | [esteira.gd](../Projeto/Scripts/esteira.gd) | Coordenação do deslocamento e API de parada, sem comprimento fixo nem movimento da raiz. |
 | [Level_1.tscn](../Projeto/Scenes/Fases/Level_1.tscn) | Camadas visuais, composição encaixada e separação entre estrada, piso físico e cruzamento. |
-| [scenery_loop_test.gd](../Projeto/Verification/scenery_loop_test.gd) | Verificações automatizadas de geometria e integração. |
+| [level_1_loop_test.gd](../Projeto/Verification/level_1_loop_test.gd) | Regressão do loop na fase com o tutorial integrado. |
 | [GDD.md](GDD.md) | Registro do escopo técnico autorizado e da diferença entre regra de batalha e implementação atual. |
 
 ## Validação
@@ -109,10 +109,12 @@ O controlador reconhece suas camadas filhas ao iniciar; não depende dos nomes `
 O roteiro versionável está em `Projeto/Verification`, pois a pasta `Projeto/Tests` já é ignorada pelo repositório. Execute a partir da raiz:
 
 ```text
-Godot --headless --path Projeto --script res://Verification/scenery_loop_test.gd
+Godot --headless --fixed-fps 60 --path Projeto --script res://Verification/level_1_loop_test.gd
 ```
 
-O teste cobre limites com dimensões, regiões, offsets, escalas negativas e grupos transformados; adição, remoção e reorganização; encaixe preservando alturas e ordem; identificação de conteúdo incompatível; várias voltas e passos grandes; fases menores que a janela; pausa e retomada; identidade dos nós de gameplay; chão fixo; e movimento próprio de 700 px/s dos carros.
+O teste percorre as instruções de movimento e salto, atravessa três emendas de cada camada e recarrega a fase. Ele verifica as velocidades, a retomada dos eventos e dos power-ups, a transformação do chão e a identidade dos nós. Em modo headless, o teste emite o sinal de entrada na tela do carro. Remova `--headless` para testar também a detecção de visibilidade pelo renderizador.
+
+A suíte de geometria da implementação original está no commit `8d21d90`, no caminho `Projeto/Verification/scenery_loop_test.gd`. O resultado abaixo pertence àquela versão.
 
 **Resultado da execução em 13/11/2026:** 72 verificações aprovadas no Godot 4.7.1 em modo headless, incluindo 18.000 passos numa faixa de 44.325 px, com erro de fase inferior a 0,02 px, e parada/retomada do power-up real da cena preservando sua velocidade própria. A cobertura automatizada verifica geometria e estado dos nós, sem comprovar aparência nem uma sessão prática de colisões. A `Level_1` também carregou e executou por 180 passos em modo headless.
 

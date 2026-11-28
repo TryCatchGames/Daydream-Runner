@@ -4,7 +4,6 @@ extends CharacterBody2D
 const SPEED_RIGHT = 200.0
 const SPEED_LEFT = 600.0
 const SPEED_NO_CONVEYOR = 400.0
-const DRAG_SPEED = 400.0
 const DRAG_ACCELERATION = 8000.0
 const JUMP_VELOCITY = -450.0
 # Velocidades do dash em px/s; use valores positivos para ambas as direções.
@@ -151,7 +150,7 @@ func _physics_process(delta: float) -> void:
 		# Pega a velocidade atual da esteira dinâmica (0 no tutorial, 400 no jogo normal)
 		var current_drag := 0.0
 		if tem_esteira and is_instance_valid(esteira_node):
-			current_drag = esteira_node.get("speed") if "speed" in esteira_node else DRAG_SPEED
+			current_drag = esteira_node.get_scroll_speed()
 
 		var target_speed_x := -current_drag
 		velocity.x = move_toward(

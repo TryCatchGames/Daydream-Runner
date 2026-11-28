@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d1bh14yqybb5f" path="res://Scripts/tutorial.gd" id="1_mxa1e"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="2_g22in"]
-[ext_resource type="Script" uid="uid://dx8rut8lukolj" path="res://Scripts/esteiraTutorial.gd" id="2_mxa1e"]
+[ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="2_mxa1e"]
 [ext_resource type="Texture2D" uid="uid://bck5fei4cr1k5" path="res://Sprites/cenario/Predios_Sequencia.png" id="3_axeyw"]
 [ext_resource type="Texture2D" uid="uid://dosepgakrclfr" path="res://Sprites/cenario/Predio_5.png" id="4_355gw"]
 [ext_resource type="Texture2D" uid="uid://c2ekn0h6a2fcp" path="res://Sprites/cenario/Predio_4.png" id="5_cmf74"]
@@ -28,8 +28,7 @@
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="22_loop"]
 [ext_resource type="Script" uid="uid://b41lx5ky0xuns" path="res://Scripts/playerTutorial.gd" id="23_fd16j"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_64gcy"]
-size = Vector2(99969, 119.25)
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_chao"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_mxa1e"]
 font_size = 32
@@ -180,8 +179,8 @@ scale = Vector2(0.99999994, 0.99999994)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Esteira/Chao" unique_id=1007322386]
 visible = false
-position = Vector2(49985.004, -29)
-shape = SubResource("RectangleShape2D_64gcy")
+position = Vector2(0, -88.625)
+shape = SubResource("WorldBoundaryShape2D_chao")
 
 [node name="EventosVisuais" type="Node2D" parent="Esteira" unique_id=1692603968]
 position = Vector2(3.0002441, 941)
