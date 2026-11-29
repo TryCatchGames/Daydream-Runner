@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/cenario/poste_quebrado1.png" id="poste"]
+
+[sub_resource type="RectangleShape2D" id="forma"]
+size = Vector2(158, 18)
+
+[node name="PosteCaido" type="Area2D"]
+collision_layer = 0
+
+[node name="Poste" type="Sprite2D" parent="."]
+texture = ExtResource("poste")
+rotation = -1.46
+scale = Vector2(0.48, 0.48)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("forma")
+rotation = 0.11

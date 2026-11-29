@@ -1,3 +1,383 @@
 [gd_scene format=3 uid="uid://cfherqvaybn8m"]
 
-[node name="Level_4" type="Node2D" unique_id=592470988]
+[ext_resource type="Script" path="res://Scripts/level_4.gd" id="level"]
+[ext_resource type="Script" path="res://Scripts/trecho_volta.gd" id="trecho"]
+[ext_resource type="Script" path="res://Scripts/scenery_loop_layer.gd" id="loop"]
+[ext_resource type="Script" path="res://Scripts/esteira.gd" id="esteira"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/background.png" id="background"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Predio_Restaurante.png" id="Predio_Restaurante"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Predio_COTADA.png" id="Predio_COTADA"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Predio_5.png" id="Predio_5"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Predio_2.png" id="Predio_2"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Predio_3.png" id="Predio_3"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Predio_4.png" id="Predio_4"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Predio_1.png" id="Predio_1"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Predio_67.png" id="Predio_67"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Predio_Tributo.png" id="Predio_Tributo"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/estrada.png" id="estrada"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/poste_padrao.png" id="poste_padrao"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/esquina.png" id="esquina"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Semaforo.png" id="Semaforo"]
+[ext_resource type="PackedScene" path="res://Scenes/Personagens/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://Scenes/Personagens/inimigoVoador.tscn" id="melee"]
+[ext_resource type="PackedScene" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="ranged"]
+[ext_resource type="PackedScene" path="res://Scenes/Carros/carro_azul.tscn" id="azul"]
+[ext_resource type="PackedScene" path="res://Scenes/Carros/carro_jipe_verde.tscn" id="jipe"]
+[ext_resource type="PackedScene" path="res://Scenes/Carros/carro_preto.tscn" id="preto"]
+[ext_resource type="PackedScene" path="res://Scenes/Carros/carro_branco.tscn" id="branco"]
+[ext_resource type="PackedScene" path="res://Scenes/Carros/carro_vermelho.tscn" id="vermelho"]
+[ext_resource type="PackedScene" path="res://Scenes/Carros/carroShiny.tscn" id="shiny"]
+[ext_resource type="PackedScene" path="res://Scenes/Outros/poste_caido.tscn" id="poste"]
+[ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
+[ext_resource type="PackedScene" path="res://Scenes/PowerUps/DoublePoints.tscn" id="double"]
+[ext_resource type="PackedScene" path="res://Scenes/PowerUps/Invincibility.tscn" id="inv"]
+[ext_resource type="FontFile" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
+[ext_resource type="AudioStream" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="music"]
+
+[sub_resource type="Resource" id="trecho0"]
+resource_name = "Saída da escola"
+script = ExtResource("trecho")
+corrida = 45.0
+intervalos = PackedFloat32Array(2.8, 3.6, 2.2, 4.0)
+obstaculos = Array[PackedScene]([ExtResource("azul"), ExtResource("poste"), ExtResource("branco"), ExtResource("jipe")])
+limite = 3
+reposicao = 5
+inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ranged"), ExtResource("melee")])
+intervalo_coleta = 13.0
+coletas = Array[PackedScene]([ExtResource("heart"), ExtResource("double"), ExtResource("inv")])
+
+[sub_resource type="Resource" id="trecho1"]
+resource_name = "Avenida comercial"
+script = ExtResource("trecho")
+corrida = 45.0
+intervalos = PackedFloat32Array(1.7, 3.4, 3.2, 2.0, 2.6, 3.8)
+obstaculos = Array[PackedScene]([ExtResource("preto"), ExtResource("vermelho"), ExtResource("poste"), ExtResource("jipe"), ExtResource("branco"), ExtResource("poste")])
+limite = 5
+reposicao = 3.8
+inimigos = Array[PackedScene]([ExtResource("ranged"), ExtResource("melee"), ExtResource("melee"), ExtResource("ranged")])
+intervalo_coleta = 12.0
+coletas = Array[PackedScene]([ExtResource("double"), ExtResource("inv"), ExtResource("heart")])
+
+[sub_resource type="Resource" id="trecho2"]
+resource_name = "Bairro residencial"
+script = ExtResource("trecho")
+corrida = 30.0
+intervalos = PackedFloat32Array(1.45, 2.9, 3.1, 1.65, 2.8, 3.4)
+obstaculos = Array[PackedScene]([ExtResource("jipe"), ExtResource("shiny"), ExtResource("poste"), ExtResource("vermelho"), ExtResource("azul"), ExtResource("poste")])
+limite = 7
+reposicao = 2.8
+inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ranged"), ExtResource("melee"), ExtResource("ranged"), ExtResource("melee")])
+intervalo_coleta = 10.0
+coletas = Array[PackedScene]([ExtResource("inv"), ExtResource("double"), ExtResource("heart")])
+
+[sub_resource type="Resource" id="trecho3"]
+resource_name = "Rua de casa"
+script = ExtResource("trecho")
+corrida = 15.0
+intervalos = PackedFloat32Array(3.0, 2.3, 3.0)
+obstaculos = Array[PackedScene]([ExtResource("poste"), ExtResource("branco"), ExtResource("shiny")])
+intervalo_coleta = 8.0
+coletas = Array[PackedScene]([ExtResource("heart"), ExtResource("inv")])
+
+[sub_resource type="WorldBoundaryShape2D" id="chao"]
+
+[sub_resource type="Gradient" id="tarde"]
+colors = PackedColorArray(0.76, 0.66, 0.72, 1, 1, 0.76, 0.48, 1)
+
+[sub_resource type="GradientTexture2D" id="ceu"]
+gradient = SubResource("tarde")
+fill_to = Vector2(0, 1)
+
+[node name="Level_4" type="Node2D"]
+script = ExtResource("level")
+process_physics_priority = 1
+saida_da_escola = SubResource("trecho0")
+avenida_comercial = SubResource("trecho1")
+bairro_residencial = SubResource("trecho2")
+rua_de_casa = SubResource("trecho3")
+
+[node name="Tarde" type="TextureRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = SubResource("ceu")
+
+[node name="Esteira" type="Node2D" parent="."]
+script = ExtResource("esteira")
+CAR_SPEED = 520.0
+
+[node name="Horizonte" type="Node2D" parent="Esteira"]
+script = ExtResource("loop")
+speed_multiplier = 0.22
+modulate = Color(1, 0.85, 0.81, 0.80)
+
+[node name="Cidade" type="Sprite2D" parent="Esteira/Horizonte"]
+position = Vector2(720, 510)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("background")
+
+[node name="Quadras" type="Node2D" parent="Esteira"]
+script = ExtResource("loop")
+speed_multiplier = 0.85
+modulate = Color(1, 0.91, 0.80, 1)
+
+[node name="Predio_Restaurante0" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(225.295, 384.27)
+scale = Vector2(0.41, 0.41)
+texture = ExtResource("Predio_Restaurante")
+
+[node name="Predio_31" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(624.83, 298.92)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("Predio_3")
+
+[node name="Predio_COTADA2" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(1094.39, 345.06)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("Predio_COTADA")
+
+[node name="Predio_43" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(1556.135, 317.65)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("Predio_4")
+
+[node name="Predio_Tributo4" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(2117.7, 388.76)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("Predio_Tributo")
+
+[node name="Predio_675" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(2657.04, 314.5)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("Predio_67")
+
+[node name="Predio_16" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(2943.7, 292.05)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("Predio_1")
+
+[node name="Predio_Restaurante7" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(3272.99, 415.98)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("Predio_Restaurante")
+
+[node name="Predio_28" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(3625.06, 299.1)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("Predio_2")
+
+[node name="Predio_59" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(3941.7, 310)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("Predio_5")
+
+[node name="Estrada" type="Node2D" parent="Esteira"]
+script = ExtResource("loop")
+warn_vertical_seams = true
+
+[node name="Rua" type="Sprite2D" parent="Esteira/Estrada"]
+position = Vector2(4432.5, 619)
+scale = Vector2(1, 0.61)
+texture = ExtResource("estrada")
+
+[node name="EventosVisuais" type="Node2D" parent="Esteira"]
+
+[node name="Cruzamento1" type="Node2D" parent="Esteira/EventosVisuais"]
+position = Vector2(24200, 0)
+
+[node name="VistaDaTravessa" type="TextureRect" parent="Esteira/EventosVisuais/Cruzamento1"]
+offset_left = -182.0
+offset_right = 182.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = SubResource("ceu")
+
+[node name="HorizonteDaTravessa" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento1"]
+position = Vector2(0, 452)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("background")
+region_enabled = true
+region_rect = Rect2(50, 0, 1820, 1080)
+modulate = Color(1, 0.87, 0.79, 0.76)
+
+[node name="FachadaEsquerda" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento1"]
+position = Vector2(-339.84, 420.04)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("Predio_Restaurante")
+modulate = Color(1, 0.91, 0.80, 1)
+
+[node name="FachadaDireita" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento1"]
+position = Vector2(318.88, 324.04)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("Predio_3")
+modulate = Color(1, 0.91, 0.80, 1)
+
+[node name="Esquina" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento1"]
+position = Vector2(0, 574)
+scale = Vector2(0.64, 0.47)
+texture = ExtResource("esquina")
+
+[node name="Semaforo" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento1"]
+position = Vector2(220, 404)
+scale = Vector2(0.265, 0.265)
+texture = ExtResource("Semaforo")
+flip_h = true
+
+[node name="Poste" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento1"]
+position = Vector2(-380, 478)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("poste_padrao")
+
+[node name="Cruzamento2" type="Node2D" parent="Esteira/EventosVisuais"]
+position = Vector2(47600, 0)
+
+[node name="VistaDaTravessa" type="TextureRect" parent="Esteira/EventosVisuais/Cruzamento2"]
+offset_left = -182.0
+offset_right = 182.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = SubResource("ceu")
+
+[node name="HorizonteDaTravessa" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento2"]
+position = Vector2(0, 452)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("background")
+region_enabled = true
+region_rect = Rect2(50, 0, 1820, 1080)
+modulate = Color(1, 0.87, 0.79, 0.76)
+
+[node name="FachadaEsquerda" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento2"]
+position = Vector2(-438.88, 438.92)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("Predio_Tributo")
+modulate = Color(1, 0.91, 0.80, 1)
+
+[node name="FachadaDireita" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento2"]
+position = Vector2(369.44, 408.52)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("Predio_COTADA")
+modulate = Color(1, 0.91, 0.80, 1)
+
+[node name="Esquina" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento2"]
+position = Vector2(0, 574)
+scale = Vector2(0.64, 0.47)
+texture = ExtResource("esquina")
+
+[node name="Semaforo" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento2"]
+position = Vector2(220, 404)
+scale = Vector2(0.265, 0.265)
+texture = ExtResource("Semaforo")
+flip_h = true
+
+[node name="Poste" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento2"]
+position = Vector2(-380, 478)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("poste_padrao")
+
+[node name="Cruzamento3" type="Node2D" parent="Esteira/EventosVisuais"]
+position = Vector2(63200, 0)
+
+[node name="VistaDaTravessa" type="TextureRect" parent="Esteira/EventosVisuais/Cruzamento3"]
+offset_left = -182.0
+offset_right = 182.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = SubResource("ceu")
+
+[node name="HorizonteDaTravessa" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento3"]
+position = Vector2(0, 452)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("background")
+region_enabled = true
+region_rect = Rect2(50, 0, 1820, 1080)
+modulate = Color(1, 0.87, 0.79, 0.76)
+
+[node name="FachadaEsquerda" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento3"]
+position = Vector2(-310.88, 324.20)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("Predio_2")
+modulate = Color(1, 0.91, 0.80, 1)
+
+[node name="FachadaDireita" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento3"]
+position = Vector2(285.12, 357.00)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("Predio_5")
+modulate = Color(1, 0.91, 0.80, 1)
+
+[node name="Esquina" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento3"]
+position = Vector2(0, 574)
+scale = Vector2(0.64, 0.47)
+texture = ExtResource("esquina")
+
+[node name="Semaforo" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento3"]
+position = Vector2(220, 404)
+scale = Vector2(0.265, 0.265)
+texture = ExtResource("Semaforo")
+flip_h = true
+
+[node name="Poste" type="Sprite2D" parent="Esteira/EventosVisuais/Cruzamento3"]
+position = Vector2(-380, 478)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("poste_padrao")
+
+[node name="Casa" type="Node2D" parent="Esteira/EventosVisuais"]
+position = Vector2(71000, 0)
+
+[node name="Residencia" type="Sprite2D" parent="Esteira/EventosVisuais/Casa"]
+position = Vector2(0, 307)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("Predio_2")
+
+[node name="Poste" type="Sprite2D" parent="Esteira/EventosVisuais/Casa"]
+position = Vector2(200, 452)
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("poste_padrao")
+
+[node name="Chao" type="StaticBody2D" parent="Esteira"]
+
+[node name="Piso" type="CollisionShape2D" parent="Esteira/Chao"]
+position = Vector2(0, 615)
+shape = SubResource("chao")
+
+[node name="Trafego" type="Node2D" parent="."]
+
+[node name="Inimigos" type="Node2D" parent="."]
+
+[node name="Coletas" type="Node2D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector2(365, 610)
+scale = Vector2(2.4, 2.4)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]
+
+[node name="Interface" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Aviso" type="Label" parent="Interface"]
+offset_left = 340.0
+offset_top = 56.0
+offset_right = 940.0
+offset_bottom = 82.0
+horizontal_alignment = 1
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 15
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.17, 0.11, 0.15, 1)
+text = "A VOLTA PARA CASA"
+
+[node name="Reiniciar" type="Button" parent="Interface"]
+visible = false
+offset_left = 480.0
+offset_top = 326.0
+offset_right = 800.0
+offset_bottom = 386.0
+theme_override_fonts/font = ExtResource("font")
+text = "TENTAR DE NOVO"
+
+[node name="Musica" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("music")
+volume_db = -31.0
+autoplay = true
+parameters/looping = true

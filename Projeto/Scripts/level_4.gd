@@ -1,0 +1,190 @@
+extends Node2D
+
+const Trecho := preload("res://Scripts/trecho_volta.gd")
+const MENU := "res://Scenes/Menus/menu_principal.tscn"
+const PONTOS_COLETA := [Vector2(870, 442), Vector2(325, 530), Vector2(640, 386)]
+const ALTURAS_INIMIGOS := [450, 350, 510, 405]
+
+@export_group("Percurso")
+@export var saida_da_escola: Trecho
+@export var avenida_comercial: Trecho
+@export var bairro_residencial: Trecho
+@export var rua_de_casa: Trecho
+@export_group("Destino")
+## Deixe vazio para voltar ao menu após o mapa enquanto a fase 5 está em produção.
+@export_file("*.tscn") var proxima_fase := ""
+
+@onready var esteira := $Esteira
+@onready var player := $Player
+@onready var aviso: Label = $Interface/Aviso
+@onready var eventos := $Esteira/EventosVisuais
+@onready var trafego := $Trafego
+@onready var inimigos := $Inimigos
+@onready var coletas := $Coletas
+@onready var trechos: Array[Trecho] = [saida_da_escola, avenida_comercial, bairro_residencial, rua_de_casa]
+
+var indice := 0
+var trecho: Trecho
+var restante := 0.0
+var em_batalha := false
+var encerrada := false
+var ate_obstaculo := 0.0
+var ate_inimigo := 0.0
+var ate_coleta := 0.0
+var obstaculo := 0
+var inimigo := 0
+var coleta := 0
+
+func _ready() -> void:
+	player.died.connect(_derrota)
+	$Interface/Reiniciar.pressed.connect(_reiniciar)
+	var distancia := 0.0
+	for i in trechos.size():
+		distancia += trechos[i].corrida * esteira.CAR_SPEED
+		eventos.get_child(i).position.x = distancia + 800.0
+	_iniciar_corrida()
+
+func _iniciar_corrida() -> void:
+	trecho = trechos[indice]
+	em_batalha = false
+	restante = trecho.corrida
+	esteira.set_scrolling_enabled(true)
+	player.tem_esteira = true
+	obstaculo = 0
+	ate_obstaculo = 1.4
+	ate_coleta = minf(6.0, trecho.intervalo_coleta)
+	coleta = 0
+	_atualizar_aviso()
+
+func _iniciar_batalha() -> void:
+	em_batalha = true
+	restante = trecho.batalha
+	esteira.set_scrolling_enabled(false)
+	player.tem_esteira = false
+	ate_inimigo = 0.0
+	inimigo = 0
+	ate_coleta = 3.5
+	_limpar(coletas)
+	_atualizar_aviso()
+
+func _physics_process(delta: float) -> void:
+	if encerrada:
+		return
+	player.position.x = clampf(player.position.x, 78, 1190)
+	restante -= delta
+	if restante <= 0.00001:
+		if em_batalha:
+			indice += 1
+			_iniciar_corrida()
+		elif indice == trechos.size() - 1:
+			_concluir()
+		else:
+			_iniciar_batalha()
+		return
+
+	if em_batalha:
+		ate_inimigo -= delta
+		if ate_inimigo <= 0 and inimigos.get_child_count() < trecho.limite and not trecho.inimigos.is_empty():
+			_repor_inimigo()
+	else:
+		ate_obstaculo -= delta
+		if ate_obstaculo <= 0 and restante > 4 and not trecho.obstaculos.is_empty():
+			_criar_obstaculo()
+		for sobrevivente: Node2D in inimigos.get_children():
+			sobrevivente.position.x -= esteira.get_scroll_speed() * delta
+			if sobrevivente.position.x < -130:
+				sobrevivente.queue_free()
+
+	for item: Node2D in trafego.get_children():
+		if item is Area2D:
+			item.position.x -= esteira.get_scroll_speed() * delta
+		if item.position.x < -300:
+			item.queue_free()
+	ate_coleta -= delta
+	if ate_coleta <= 0 and restante > 4 and not trecho.coletas.is_empty():
+		_criar_coleta()
+	_atualizar_aviso()
+
+func _criar_obstaculo() -> void:
+	var cena := trecho.obstaculos[obstaculo % trecho.obstaculos.size()]
+	var item := cena.instantiate() as Node2D
+	if item is Area2D:
+		item.position = Vector2(1480, 598)
+		item.body_entered.connect(_tocar_obstaculo.bind(item))
+	else:
+		item.position = Vector2(1480, 497)
+	trafego.add_child(item)
+	ate_obstaculo = 3.0 if trecho.intervalos.is_empty() else maxf(0.8, trecho.intervalos[obstaculo % trecho.intervalos.size()])
+	obstaculo += 1
+
+func _tocar_obstaculo(body: Node2D, item: Area2D) -> void:
+	if body == player and not encerrada:
+		item.set_deferred("monitoring", false)
+		player.take_damage(1, item)
+
+func _repor_inimigo() -> void:
+	var novo := trecho.inimigos[inimigo % trecho.inimigos.size()].instantiate() as Node2D
+	# A primeira entrada vem da borda mais distante; as seguintes alternam.
+	var direita: bool = (player.position.x < 640) if inimigo == 0 else inimigo % 2 == 0
+	novo.position = Vector2(1340 if direita else -65, ALTURAS_INIMIGOS[inimigo % ALTURAS_INIMIGOS.size()])
+	inimigos.add_child(novo)
+	inimigo += 1
+	ate_inimigo = trecho.reposicao
+
+func _criar_coleta() -> void:
+	# Só uma oferta pendente na arena. O próximo item ocupa outro ponto.
+	_limpar(coletas)
+	var item := trecho.coletas[coleta % trecho.coletas.size()].instantiate() as Area2D
+	var ponto: Vector2 = PONTOS_COLETA[coleta % PONTOS_COLETA.size()]
+	item.position = ponto if em_batalha else Vector2(1350, ponto.y)
+	item.scroll_speed = esteira.CAR_SPEED
+	coletas.add_child(item)
+	coleta += 1
+	ate_coleta = trecho.intervalo_coleta
+
+func _atualizar_aviso() -> void:
+	aviso.visible = em_batalha or restante > trecho.corrida - 3 or restante <= 3
+	if em_batalha:
+		aviso.text = "SEMÁFORO %d   %02d:%02d" % [indice + 1, ceili(restante) / 60, ceili(restante) % 60]
+	elif indice == trechos.size() - 1:
+		aviso.text = "CHEGANDO EM CASA"
+	elif restante <= 3:
+		aviso.text = "SEMÁFORO À FRENTE"
+	else:
+		aviso.text = ["A VOLTA PARA CASA", "AVENIDA COMERCIAL", "BAIRRO RESIDENCIAL"][indice]
+
+func _limpar(grupo: Node) -> void:
+	for item in grupo.get_children():
+		item.queue_free()
+
+func _derrota() -> void:
+	encerrada = true
+	esteira.set_scrolling_enabled(false)
+	_limpar(trafego)
+	_limpar(inimigos)
+	_limpar(coletas)
+	aviso.show()
+	aviso.text = "FIM DA CORRIDA   %05d" % $HUD/ScoreSystem.get_score()
+	$Interface/Reiniciar.show()
+	$Interface/Reiniciar.grab_focus()
+
+func _reiniciar() -> void:
+	get_tree().reload_current_scene()
+
+func _concluir() -> void:
+	encerrada = true
+	esteira.set_scrolling_enabled(false)
+	player.tem_esteira = false
+	player.get_node("PowerUps").clear_effects()
+	player.set_physics_process(false)
+	player.collision_layer = 0
+	_limpar(inimigos)
+	_limpar(trafego)
+	_limpar(coletas)
+	aviso.show()
+	aviso.text = "EM CASA   %05d PONTOS" % $HUD/ScoreSystem.get_score()
+	await get_tree().create_timer(2.0).timeout
+	var destino := MENU
+	if not proxima_fase.is_empty() and ResourceLoader.exists(proxima_fase):
+		destino = proxima_fase
+	PhaseTransition.begin(get_tree(), 4, 5, destino)

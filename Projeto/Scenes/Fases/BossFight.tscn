@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://xv3uw5yy8vkp"]
 
+[ext_resource type="Script" path="res://Scripts/saida_boss_escola.gd" id="saida"]
+
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="1_4a5j7"]
 [ext_resource type="Texture2D" uid="uid://3md1lwh7lka5" path="res://Sprites/cenario/Predio_COTADA.png" id="2_a2wnx"]
 [ext_resource type="Texture2D" uid="uid://c0dqmkrhvak4p" path="res://Sprites/cenario/Semaforo.png" id="3_7uxrx"]
@@ -13,6 +15,7 @@
 size = Vector2(99969, 119.25)
 
 [node name="BossFight" type="Node2D" unique_id=1415101269]
+script = ExtResource("saida")
 
 [node name="Node2D" type="Node2D" parent="." unique_id=1288640582]
 position = Vector2(-3, -237)
@@ -81,3 +84,5 @@ parameters/looping = true
 [node name="Boss1" parent="." unique_id=1753334350 instance=ExtResource("8_0lw3g")]
 position = Vector2(1070, 478)
 scale = Vector2(5, 5)
+
+[connection signal="died" from="Boss1" to="." method="_on_boss_died"]

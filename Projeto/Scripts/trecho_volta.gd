@@ -1,0 +1,16 @@
+extends Resource
+## Uma corrida e o encontro que a encerra. O último trecho termina em casa.
+
+@export_group("Corrida")
+@export_range(1, 180, 0.5) var corrida := 45.0
+## Cada entrada indica os segundos até o próximo obstáculo. O padrão repete.
+@export var intervalos := PackedFloat32Array([3.0, 2.4, 4.0])
+@export var obstaculos: Array[PackedScene] = []
+@export_group("Semáforo")
+@export_range(1, 180, 0.5) var batalha := 60.0
+@export_range(1, 12) var limite := 3
+@export_range(0.5, 30, 0.1) var reposicao := 5.0
+@export var inimigos: Array[PackedScene] = []
+@export_group("Coletas")
+@export_range(2, 60, 0.5) var intervalo_coleta := 12.0
+@export var coletas: Array[PackedScene] = []

@@ -17,7 +17,7 @@ func _ready() -> void:
 	_player.volume_db = -18.0
 	add_child(_player)
 
-	get_tree().scene_changed.connect(_on_scene_changed)
+	get_tree().scene_changed.connect(_sync_with_current_scene)
 	call_deferred("_sync_with_current_scene")
 
 
@@ -27,10 +27,6 @@ func _process(_delta: float) -> void:
 
 func _sync_with_current_scene() -> void:
 	_update_playback(get_tree().current_scene)
-
-
-func _on_scene_changed(scene: Node) -> void:
-	_update_playback(scene)
 
 
 func _update_playback(scene: Node) -> void:

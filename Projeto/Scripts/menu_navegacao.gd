@@ -65,7 +65,8 @@ func _on_button_pressed(button: Button) -> void:
 				get_tree().change_scene_to_file("res://Scenes/Menus/menu_principal.tscn")
 		"OK":
 			$PopupOverlay.hide()
-		# Os botões de nível e de save ficam prontos, sem ação por enquanto.
+		"Nivel4":
+			get_tree().change_scene_to_file("res://Scenes/Fases/Level_4.tscn")
 
 
 func _credits_scene_path() -> String:

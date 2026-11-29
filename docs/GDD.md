@@ -128,6 +128,12 @@ Esses requisitos de fim de fase continuam no planejamento da campanha e ficam fo
 | **4 — Volta para casa** | O pai escolhe uma rota diferente da ida. | Fase mais difícil e mais rápida, com mais semáforos no percurso e mais inimigos por semáforo do que na ida. A shuriken já integra o arsenal. | Velocidade, quantidade e duração dos encontros, composição de inimigos e balanceamento não especificados. |
 | **5 — Janela de casa** | A criança imagina um adversário muito poderoso pela janela de casa. | Confronto com o último chefe e encerramento do jogo. | Conceito da fase, visual, ataques e comportamento do chefe continuam em discussão. Não aplicar automaticamente o padrão do chefe da fase 3. |
 
+### Volta para casa
+
+**Revisão da fase 4 pela equipe em 28/11/2026.** A volta para casa ocorre à tarde. O percurso alterna quatro corridas e três combates em cruzamentos, com a katana e as shurikens disponíveis desde a saída da escola. A chegada em casa leva ao mapa da fase 5. A distribuição dos inimigos e o ritmo devem intensificar o desafio sem aumentar a vida ou o dano dos adversários.
+
+**Balanceamento inicial a validar em jogo.** Na [cena da volta para casa](../Projeto/Scenes/Fases/Level_4.tscn), as corridas duram 45, 45, 30 e 15 segundos. Cada semáforo dura 60 segundos, com limites sucessivos de 3, 5 e 7 inimigos. O cenário avança a 520 px/s. Coração, Invencibilidade e Double Points integram o percurso. O relógio segue previsto no escopo de power-ups, e o dash ofensivo continua em discussão.
+
 ## 5. Progressão e arsenal — confirmado
 
 | Momento | Arma ou habilidade | Papel definido |
