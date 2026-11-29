@@ -18,7 +18,7 @@
 [ext_resource type="PackedScene" uid="uid://5sgqq5x8ngmb" path="res://Scenes/Carros/carroShiny.tscn" id="14_71v00"]
 [ext_resource type="PackedScene" uid="uid://dxoj6oae71kbr" path="res://Scenes/Carros/carro_preto.tscn" id="15_kdk20"]
 [ext_resource type="PackedScene" uid="uid://mwj6j1g0pgv4" path="res://Scenes/Carros/carro_vermelho.tscn" id="16_6soem"]
-[ext_resource type="PackedScene" uid="uid://bpqs3p04tpfe" path="res://Scenes/Carros/jipe_verde.tscn" id="17_2vfsy"]
+[ext_resource type="PackedScene" uid="uid://bpqs3p04tpfe" path="res://Scenes/Carros/carro_jipe_verde.tscn" id="17_2vfsy"]
 [ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="18_qlij0"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="19_yyrf6"]
 [ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="20_f7or6"]

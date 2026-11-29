@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://dwnk6vhhfvbjl" path="res://Scenes/Carros/carro_branco.tscn" id="8_muw3t"]
 [ext_resource type="AudioStream" uid="uid://c4g6qh833prsn" path="res://Sound Effects/Battle.mp3" id="10_80trf"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="11_abyke"]
-[ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/diabo_voador.tscn" id="12_esbgw"]
+[ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="12_esbgw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xns8o"]
 size = Vector2(99969, 119.25)
@@ -91,4 +91,3 @@ parameters/looping = true
 position = Vector2(510, 422)
 
 [node name="diaboVoador" parent="." unique_id=588935947 instance=ExtResource("12_esbgw")]
-position = Vector2(687, 379)

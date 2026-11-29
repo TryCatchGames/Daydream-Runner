@@ -9,6 +9,7 @@ const BOLA_DE_FOGO := preload("res://Scenes/Personagens/bola_de_fogo.tscn")
 
 const DISTANCIA_EXTRA_APOS_DISPARO := 100.0
 const TOLERANCIA_DISTANCIA := 12.0
+const LIMIAR_VIRADA := 12.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var ponto_disparo: Marker2D = $AnimatedSprite2D/PontoDisparo
@@ -60,7 +61,8 @@ func _physics_process(delta: float) -> void:
 		if tempo_reposicionamento <= 0.0 or distancia_ate_destino <= 12.0:
 			reposicionando = false
 			velocity = Vector2.ZERO
-		elif distancia < distancia_objetivo - TOLERANCIA_DISTANCIA:
+		elif distancia < distancia_segura - TOLERANCIA_DISTANCIA:
+			reposicionando = false
 			velocity = jogador.global_position.direction_to(global_position) * velocidade_voo
 			_set_facing(velocity.x)
 		else:
@@ -100,6 +102,8 @@ func _iniciar_ataque() -> void:
 
 
 func _set_facing(direcao_x: float) -> void:
+	if absf(direcao_x) < LIMIAR_VIRADA:
+		return
 	var olhando_para_esquerda := direcao_x > 0.0
 	animated_sprite.flip_h = olhando_para_esquerda
 	ponto_disparo.position.x = -absf(ponto_disparo.position.x) if olhando_para_esquerda else absf(ponto_disparo.position.x)
@@ -124,12 +128,16 @@ func _disparar_bola_de_fogo() -> void:
 
 
 func _iniciar_reposicionamento() -> void:
-	var angulo := randf_range(0.0, TAU)
+	var direcao_para_fora := jogador.global_position.direction_to(global_position)
+	if direcao_para_fora.length_squared() < 0.001:
+		direcao_para_fora = Vector2.RIGHT
+	var desvio := randf_range(-PI / 3.0, PI / 3.0)
+	var direcao_destino := direcao_para_fora.rotated(desvio)
 	var distancia := randf_range(
 		distancia_segura + DISTANCIA_EXTRA_APOS_DISPARO,
 		distancia_segura + DISTANCIA_EXTRA_APOS_DISPARO + 80.0
 	)
-	destino_reposicionamento = jogador.global_position + Vector2.RIGHT.rotated(angulo) * distancia
+	destino_reposicionamento = jogador.global_position + direcao_destino * distancia
 	tempo_reposicionamento = randf_range(1.2, 2.0)
 	reposicionando = true
 

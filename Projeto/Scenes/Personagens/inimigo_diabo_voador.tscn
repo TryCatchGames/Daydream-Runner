@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://dkccja2ivbejg" path="res://Sprites/frames/Flying Demon 2D Pixel Art/Sprites/with_outline/HURT.png" id="3_x1ch0"]
 [ext_resource type="Texture2D" uid="uid://de4vxodr2pcev" path="res://Sprites/frames/Flying Demon 2D Pixel Art/Sprites/with_outline/IDLE.png" id="4_b12y0"]
 [ext_resource type="Texture2D" uid="uid://dk117o63gplr" path="res://Sprites/frames/Flying Demon 2D Pixel Art/Sprites/with_outline/FLYING.png" id="5_jo1sc"]
-[ext_resource type="Script" uid="uid://b8fb4o020gbry" path="res://Scripts/diabo_voador.gd" id="6_script"]
+[ext_resource type="Script" uid="uid://b8fb4o020gbry" path="res://Scripts/inimigo_diabo_voador.gd" id="6_script"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_seltb"]
 atlas = ExtResource("1_dq055")
