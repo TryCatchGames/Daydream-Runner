@@ -2,6 +2,8 @@ extends Resource
 ## Uma corrida e o encontro que a encerra. O último trecho termina em casa.
 
 @export_group("Corrida")
+## Duração da reta após o último cruzamento, usada no recurso Rua de Casa.
+## Nos trechos com semáforo, a distância vem da geometria da estrada.
 @export_range(1, 180, 0.5) var corrida := 45.0
 ## Cada entrada indica os segundos até o próximo obstáculo. O padrão repete.
 @export var intervalos := PackedFloat32Array([3.0, 2.4, 4.0])

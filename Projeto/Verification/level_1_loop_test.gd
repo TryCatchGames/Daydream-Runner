@@ -131,6 +131,11 @@ func run() -> void:
 	# Sem awaits durante a travessia: só a esteira avança. Isola o loop do
 	# despawn normal de carros/power-ups e da progressão do jogador.
 	var descendants := level.find_children("*", "", true, false)
+	var frentes: Node2D = belt.fachadas.get_node("FachadasVisiveis")
+	var filhos_iniciais := frentes.get_children()
+	var estrutura := descendants.filter(func(no: Node) -> bool: return not frentes.is_ancestor_of(no))
+	# Exercita o renderizador ilimitado isoladamente além do fim do percurso.
+	belt.percurso.parar_no_fim = false
 	var connections := notifier.screen_entered.get_connections()
 	var resource_count := Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)
 	for layer: SceneryLoopLayer in layers:
@@ -146,10 +151,14 @@ func run() -> void:
 			belt._physics_process(2.0 / 400.0)
 			check_step(layers, start, travel + 2.0)
 			check(absf(before - events.position.x - travel - 2.0) < 0.05,
-					"Cruzamento e semáforo atravessam cada emenda uma única vez")
+					"Eventos independentes mantêm o deslocamento contínuo na emenda")
 	check(ground.global_transform == ground_transform and belt.global_transform == belt_transform,
 			"Chão e raiz preservam a transformação inicial")
-	check(level.find_children("*", "", true, false) == descendants, "Mesmos nós após nove emendas")
+	var atual := level.find_children("*", "", true, false)
+	check(atual.filter(func(no: Node) -> bool: return not frentes.is_ancestor_of(no)) == estrutura,
+			"Mesmos nós estruturais após nove emendas")
+	check(frentes.get_child_count() <= filhos_iniciais.size() + 3,
+			"Fachadas fora da janela não acumulam após nove emendas")
 	check(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT) == resource_count,
 			"As voltas mantêm a quantidade de recursos")
 	check(notifier.screen_entered.get_connections() == connections and connections.size() == 1,

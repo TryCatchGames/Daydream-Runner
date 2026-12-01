@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://dkwbitx5bmyh6"]
+
+[ext_resource type="Texture2D" uid="uid://clfire1vroncd" path="res://Sprites/cenario/esquina.png" id="esquina"]
+[ext_resource type="Texture2D" uid="uid://cfuym28krli40" path="res://Sprites/cenario/poste_padrao.png" id="poste_padrao"]
+[ext_resource type="Texture2D" uid="uid://bh4igwp66n0l2" path="res://Sprites/cenario/Predio_3.png" id="predio"]
+[ext_resource type="Texture2D" uid="uid://c8we628jrkr1k" path="res://Sprites/cenario/Predio_Restaurante.png" id="restaurante"]
+[ext_resource type="Texture2D" uid="uid://c0dqmkrhvak4p" path="res://Sprites/cenario/Semaforo.png" id="Semaforo"]
+
+[node name="EsquinaVolta2" type="Node2D" unique_id=322523296]
+
+[node name="Profundidade" type="Sprite2D" parent="." unique_id=1566398577]
+texture_filter = 1
+position = Vector2(0, 468.61)
+offset = Vector2(0, -24)
+
+[node name="FachadaEsquerda" type="Sprite2D" parent="." unique_id=107574677]
+modulate = Color(1, 0.91, 0.8, 1)
+position = Vector2(-339.84, 420.04)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("restaurante")
+
+[node name="FachadaDireita" type="Sprite2D" parent="." unique_id=1570231955]
+modulate = Color(1, 0.91, 0.8, 1)
+position = Vector2(318.88, 324.04)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("predio")
+
+[node name="Esquina" type="Sprite2D" parent="." unique_id=1136151953]
+position = Vector2(0, 574)
+scale = Vector2(0.64, 0.47)
+texture = ExtResource("esquina")
+
+[node name="Semaforo" type="Sprite2D" parent="." unique_id=1868731223]
+position = Vector2(217.17, 465.755)
+scale = Vector2(0.14681642, 0.14681643)
+texture = ExtResource("Semaforo")
+flip_h = true
+
+[node name="Poste" type="Sprite2D" parent="." unique_id=1055116862]
+position = Vector2(-380, 478)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("poste_padrao")

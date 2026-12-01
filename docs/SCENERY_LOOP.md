@@ -6,17 +6,16 @@ A [Level_1](../Projeto/Scenes/Fases/Level_1.tscn) usa camadas com limites calcul
 
 Antes, [esteira.gd](../Projeto/Scripts/esteira.gd) movia o nó `Esteira` inteiro a 400 px/s e somava `8865` à sua posição quando ultrapassava esse limite. Esse valor correspondia à largura de uma textura de estrada, mas não acompanhava a extensão real da fase editada. Prédios, cruzamento, fundo e até o corpo físico do chão recebiam o mesmo reposicionamento.
 
-Agora a raiz permanece fixa e coordena três faixas independentes. Cada faixa usa [SceneryLoopLayer](../Projeto/Scripts/scenery_loop_layer.gd), que mede os visuais e configura um [Parallax2D](https://docs.godotengine.org/en/stable/classes/class_parallax2d.html) interno. O recurso nativo repete o desenho, sem instanciar cópias dos nós. Não é preciso criar um gerenciador diferente por fase.
-
-Camadas independentes permitem que a estrada e os prédios tenham extensões diferentes: editar uma não muda o período da outra. Agrupar toda a fase em um único trecho exigiria compatibilizar extensões sem necessidade. A separação também permite configurar velocidades por camada futuramente. Nesta migração, todas continuam com multiplicador 1 e velocidade de 400 px/s; não foi introduzida diferença de parallax.
+A raiz permanece fixa e coordena as faixas. Cada [SceneryLoopLayer](../Projeto/Scripts/scenery_loop_layer.gd) mede os elementos editados. As faixas livres, como o céu, usam [Parallax2D](https://docs.godotengine.org/en/stable/classes/class_parallax2d.html) para repetir o desenho. Nas fases com cruzamentos, a [composição das esquinas](../Projeto/Scripts/scenery_corner_composition.gd) usa as medidas da estrada e dos prédios para encaixá-los entre cruzamentos. Cada faixa conserva a própria largura de repetição.
 
 | Nó em `Esteira` | Responsabilidade |
 | --- | --- |
 | `Ceu` | Repete a composição de fundo existente em `Painel`, incluindo as duas `TextureRect`. |
-| `Predios` | Repete as fachadas usando seus próprios limites. |
-| `Estrada` | Repete apenas os sprites da estrada, com extensão própria. |
+| `Predios` ou `Quadras` | Repete grupos inteiros de fachadas nos intervalos livres entre esquinas. |
+| `Estrada` | Repete os sprites da estrada e cede a pista nos intervalos de cada esquina. |
 | `Chao` | Mantém o `StaticBody2D` fixo. A superfície horizontal de `WorldBoundaryShape2D` acompanha toda a estrada na altura do topo do colisor original, inclusive quando o jogador solta D e é levado para a esquerda. |
-| `EventosVisuais` | Desloca `Esquina` e `Semáforo` uma vez ao longo da corrida, sem reciclagem. |
+| `Percurso` | Posiciona uma esquina completa no fim de cada período da estrada e controla a passagem pelas esquinas adicionais. |
+| `EventosVisuais` | Desloca eventos avulsos, como a chegada em casa. |
 
 Carros, jogador, HUD e power-ups continuam fora das faixas repetíveis. Os carros mantêm seu movimento próprio de 700 px/s e seus corpos e áreas de dano existentes. A refatoração não acrescenta spawners nem altera pulo, dash, dano ou combate.
 
@@ -64,7 +63,26 @@ Os retângulos incluem as margens transparentes das texturas. Além disso, um gr
 
 ## Cruzamentos, parada e retomada
 
-`Esquina` fica sobre a estrada contínua em `EventosVisuais`, junto do sprite `Semáforo`. Essa composição acompanha o deslocamento da corrida uma vez e não retorna quando qualquer camada completa uma volta. O loop não emite eventos de progressão nem cria uma nova ocorrência do cruzamento.
+Selecione **Esteira → Percurso → Ciclos** no Inspetor. O valor inclui o primeiro ciclo. Em **Modelos**, escolha as cenas de esquina na ordem desejada. Se houver mais ciclos que modelos, a sequência de modelos recomeça. As fases atuais usam [a esquina da ida](../Projeto/Scenes/Outros/esquina_ida.tscn) e [a esquina da volta](../Projeto/Scenes/Outros/esquina_volta.tscn), com duas variantes de fachada. Cada ocorrência é uma instância completa e tem estado próprio.
+
+A faixa `Estrada` com multiplicador de velocidade 1 determina o comprimento do ciclo. O sprite filho `Esquina` delimita onde a pista convencional dá lugar à arte do cruzamento. Nas esquinas automáticas, sua borda direita coincide com o fim do período. A origem do modelo continua sendo a referência de parada. O percurso emite `esquina_alcancada(esquina, automatica)` uma vez quando a origem chega à linha configurada.
+
+Em **Esteira → Fachadas**, associe a faixa que acompanha a rua. Cada cruzamento reserva a largura da travessa e o espaço das fachadas do modelo. A esteira encaixa prédios inteiros nos intervalos restantes e instancia apenas as peças visíveis. Use um `Node2D` filho da faixa para agrupar peças que precisem manter o espaçamento ou uma sobreposição intencional. Junto às esquinas, as fachadas acompanham a velocidade da pista. O multiplicador da faixa influencia o deslocamento no interior das quadras. O céu continua independente.
+
+As fachadas convencionais são comparadas pela textura, inclusive nas emendas do loop e junto às fachadas da esquina. Quando necessário, a composição troca um sprite individual por outro da própria faixa que caiba no mesmo espaço. O novo sprite mantém a proporção e fica apoiado na mesma altura. Grupos decorativos permanecem inteiros. Quando o encaixe impede uma troca, a Godot avisa durante a execução.
+
+### Montar um modelo de esquina
+
+1. Use um `Node2D` com um `Sprite2D` filho direto chamado `Esquina`. Mantenha o sprite sem rotação, com escala positiva e a textura completa. O espaço transparente logo acima da calçada frontal permite medir a largura da travessa.
+2. Nomeie os sprites de fachada com o prefixo `Fachada`. Posicione-os nas laterais da abertura. A composição mede esses sprites junto com a abertura da rua.
+3. Use sprites de estrada sem rotação ou espelhamento, encaixados em X e com a mesma altura de calçada e asfalto. As cenas atuais usam `estrada.png` e `esquina.png`. São usadas as linhas efetivamente desenhadas na arte para alinhar o topo da calçada, o início do asfalto e a faixa horizontal. A marcação convencional continua nas laterais da travessa.
+4. Para uma arte com outra geometria, atribua ao sprite `Esquina` um `ShaderMaterial` com [esquina_encaixe.gdshader](../Projeto/Shaders/esquina_encaixe.gdshader). Em `Linhas Esquina`, informe as quatro alturas normalizadas da nova arte medida a partir do topo. Em ordem, elas são o topo da calçada frontal, o início do asfalto e o início e fim da faixa horizontal. Em `Linhas Estrada`, informe os três últimos pontos na textura reta. Os modelos atuais usam os valores medidos nas artes originais.
+5. Abra o modelo de esquina, selecione o `Sprite2D` **Profundidade** e arraste o PNG transparente para **Texture** no Inspetor. Em `esquina_avenida.tscn` e `esquina_bairro.tscn`, o sprite é herdado e a textura pode ser definida em cada variante. Mantenha-o antes da pista e das fachadas na ordem de desenho.
+6. Com escala 1, use como ponto de partida uma tela de **448 × 224 px** para os modelos da volta, com ponto de fuga em **(224, 136)** na imagem. Para `esquina_ida.tscn`, use **704 × 224 px**, com ponto de fuga em **(352, 136)**. O sprite tem `Offset Y = -24` para colocar esse ponto na origem do nó. Deixe o corredor da rua e o céu transparentes. Se usar outro tamanho de tela, ajuste o **Offset** para alinhar o ponto de fuga ao da estrada.
+
+Para inserir uma esquina adicional, arraste uma cena de esquina para **Esteira → Percurso → Adicionais** e mova a instância no viewport 2D até o X desejado no percurso. Preserve a altura do modelo correspondente à fase. Uma adicional sobreposta à pista de outra esquina gera um aviso e é descartada nessa execução. Na fase 4, cada adicional aciona sua própria parada. A corrida retoma em direção à próxima esquina estrutural.
+
+A `Level_1` usa um ciclo e para ao final do percurso. Na `Level_4`, os três ciclos de 20.800 px levam 40 s cada a 520 px/s. Após o último combate há uma reta de 15 s até a casa. Ao reduzir a contagem, a reta final segue o último encontro configurado. Ciclos além do terceiro usam o perfil de maior dificuldade. Carros e coletas conservam suas cenas e seus controladores.
 
 A raiz conserva o grupo `esteira`, a propriedade `CAR_SPEED` e `get_scroll_speed()`, usados pelos sistemas existentes. Um controlador pode parar e retomar as camadas e os visuais de eventos por esta API:
 
@@ -90,7 +108,8 @@ Para outra fase de corrida:
 2. Adicione filhos `Node2D` com `scenery_loop_layer.gd` para cada faixa visual independente e construa seus trechos no editor.
 3. Mantenha a colisão do chão fixa e os objetos de gameplay fora das camadas. Se houver visuais que devam passar uma vez, coloque-os no filho `EventosVisuais`.
 4. Preserve `Speed Multiplier = 1` para acompanhar a velocidade principal, ou configure outra relação somente quando o design da fase exigir.
-5. Integre a API de parada ao controlador da fase e verifique as emendas e a transição para batalha.
+5. Para configurar cruzamentos, copie o nó `Percurso` e seu filho `Adicionais` de uma das fases. Mantenha o percurso como irmão de `Estrada` e as escalas horizontais do percurso e do grupo de adicionais em 1. Use o multiplicador 1 na estrada, associe **Fachadas** no Inspetor da esteira e configure os modelos, o número de ciclos e a linha de parada.
+6. Conecte `esquina_alcancada` ao controlador de batalha da fase, se aplicável. A opção `Parar no Fim` interrompe a esteira ao passar a última borda de pista pela linha configurada. Desative-a se houver uma reta final controlada pela fase, como na volta para casa.
 
 O controlador reconhece as camadas filhas pelo tipo `SceneryLoopLayer`. Na `Level_1`, [tutorial.gd](../Projeto/Scripts/tutorial.gd) mantém a esteira parada até o primeiro comando de movimento. Quando o primeiro carro entra na tela, a instrução de salto pausa a esteira novamente. O comando de salto retoma a corrida do mesmo ponto. Para ajustar a velocidade da corrida no Inspetor, selecione `Esteira` e altere `CAR_SPEED`. O jogador e os carros do tutorial consultam `get_scroll_speed()`. A cena avulsa `Tutorial.tscn` conserva seu deslocamento de faixa única.
 
@@ -110,6 +129,8 @@ O roteiro versionável está em `Projeto/Verification`, pois a pasta `Projeto/Te
 
 ```text
 Godot --headless --fixed-fps 60 --path Projeto --script res://Verification/level_1_loop_test.gd
+Godot --headless --fixed-fps 60 --path Projeto --script res://Verification/percurso_esquinas_test.gd
+Godot --headless --fixed-fps 60 --path Projeto --script res://Verification/level_4_test.gd
 ```
 
 O teste percorre as instruções de movimento e salto, atravessa três emendas de cada camada e recarrega a fase. Ele verifica as velocidades, a retomada dos eventos e dos power-ups, a transformação do chão e a identidade dos nós. Em modo headless, o teste emite o sinal de entrada na tela do carro. Remova `--headless` para testar também a detecção de visibilidade pelo renderizador.

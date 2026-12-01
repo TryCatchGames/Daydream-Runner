@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://brhtrfjilycq"]
+
+[ext_resource type="PackedScene" uid="uid://dkwbitx5bmyh6" path="res://Scenes/Outros/esquina_volta.tscn" id="base"]
+[ext_resource type="Texture2D" uid="uid://cgisxkj0hj00a" path="res://Sprites/cenario/Predio_2.png" id="Predio_2"]
+[ext_resource type="Texture2D" uid="uid://dosepgakrclfr" path="res://Sprites/cenario/Predio_5.png" id="Predio_5"]
+
+[node name="EsquinaVolta" unique_id=1587245737 instance=ExtResource("base")]
+
+[node name="FachadaEsquerda" parent="." index="1" unique_id=107574677]
+position = Vector2(-310.88, 324.2)
+texture = ExtResource("Predio_2")
+
+[node name="FachadaDireita" parent="." index="2" unique_id=1570231955]
+position = Vector2(285.12, 357)
+texture = ExtResource("Predio_5")
+
+[node name="Semaforo" parent="." index="4" unique_id=1868731223]
+position = Vector2(197.58, 445.63004)
+scale = Vector2(0.17660156, 0.17660156)

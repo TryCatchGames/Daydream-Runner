@@ -88,7 +88,7 @@ func testar() -> void:
 			if not estava_parado:
 				paradas += 1
 				conferir(fase.esteira.get_scroll_speed() == 0 and not jogador.tem_esteira, "parada")
-				conferir(absf(fase.eventos.get_child(fase.indice).global_position.x - 800) < 25, "cruzamento")
+				conferir(absf(fase.esquina_atual.global_position.x - 800) < 1, "cruzamento")
 			limites[fase.indice] = maxi(limites[fase.indice], fase.inimigos.get_child_count())
 			# Mantém o piloto vivo para medir a lotação e força baixas para testar reposição.
 			jogador.health = 100
@@ -107,24 +107,28 @@ func testar() -> void:
 				conferir(fase.esteira.get_scroll_speed() == 520 and jogador.tem_esteira, "retomada")
 				jogador.health = 6
 				pista_sem_ataque = false
-			if fase.inimigos.get_child_count() == 0 and fase.restante < fase.trecho.corrida - 6:
+			if fase.inimigos.get_child_count() == 0 and fase.restante < fase.duracao_corrida - 6:
 				pista_sem_ataque = true
 			if pista_sem_ataque and not estava_parado and jogador.health < vida_anterior:
 				pista_com_dano += 1
 			for item in fase.trafego.get_children():
 				var distancia: float = item.position.x - jogador.position.x
 				var antecipacao := 515 if item is AnimatableBody2D else 255
+				# No primeiro carro, antecipa o segundo salto para descer sobre o teto.
+				# Nos seguintes, salta mais tarde para atravessá-los por cima.
+				var segundo_salto := 415 if fase.indice == 0 and fase.obstaculo == 1 else 280
 				if distancia < antecipacao and distancia > antecipacao - 45 and ultimo != item.get_instance_id():
 					Input.action_press("pular")
 					ultimo = item.get_instance_id()
-				elif ultimo == item.get_instance_id() and item is AnimatableBody2D and distancia < 280 and distancia > 263:
+				elif ultimo == item.get_instance_id() and item is AnimatableBody2D and distancia < segundo_salto and distancia > segundo_salto - 17:
 					Input.action_press("pular")
 			pousou_no_carro = pousou_no_carro or jogador._is_on_car()
 		for item in fase.coletas.get_children():
 			tipos[item.kind] = true
 		estava_parado = fase.em_batalha
 		vida_anterior = jogador.health
-	conferir(viu_tiro and pousou_no_carro, "shuriken e pouso no teto")
+	conferir(viu_tiro, "disparo da shuriken")
+	conferir(pousou_no_carro, "pouso no teto")
 	conferir(pista_com_dano == 0, "travessia dos obstáculos, danos: %d" % pista_com_dano)
 	conferir(paradas == 3 and limites == [3, 5, 7], "lotação: %s" % str(limites))
 	conferir(cenas.size() == 2 and tipos.size() == 3 and score.get_score() > 0, "variedade, reposição e pontuação")

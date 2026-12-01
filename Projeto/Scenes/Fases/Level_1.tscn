@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://c4il6a1gbg8je"]
 
+[ext_resource type="Script" path="res://Scripts/percurso_esquinas.gd" id="percurso"]
+[ext_resource type="PackedScene" path="res://Scenes/Outros/esquina_ida.tscn" id="curva0"]
 [ext_resource type="Script" uid="uid://d1bh14yqybb5f" path="res://Scripts/tutorial.gd" id="1_mxa1e"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="2_g22in"]
 [ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="2_mxa1e"]
@@ -12,10 +14,8 @@
 [ext_resource type="Texture2D" uid="uid://bh4igwp66n0l2" path="res://Sprites/cenario/Predio_3.png" id="9_mxa1e"]
 [ext_resource type="Texture2D" uid="uid://cm5arc8fpmeb5" path="res://Sprites/cenario/Predio_67.png" id="10_fd16j"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="11_3l3gr"]
-[ext_resource type="Texture2D" uid="uid://clfire1vroncd" path="res://Sprites/cenario/esquina.png" id="12_cmf74"]
 [ext_resource type="PackedScene" uid="uid://b1ib7tv7u1d1g" path="res://Scenes/Carros/carro_azul.tscn" id="12_t8x22"]
 [ext_resource type="PackedScene" uid="uid://dwnk6vhhfvbjl" path="res://Scenes/Carros/carro_branco.tscn" id="13_dkxs2"]
-[ext_resource type="Texture2D" uid="uid://c0dqmkrhvak4p" path="res://Sprites/cenario/Semaforo.png" id="13_h7au3"]
 [ext_resource type="PackedScene" uid="uid://5sgqq5x8ngmb" path="res://Scenes/Carros/carroShiny.tscn" id="14_gri1b"]
 [ext_resource type="PackedScene" uid="uid://dxoj6oae71kbr" path="res://Scenes/Carros/carro_preto.tscn" id="15_ynfiw"]
 [ext_resource type="Script" uid="uid://s4jsau2gttv2" path="res://Scripts/carroTutorial.gd" id="16_fd16j"]
@@ -41,9 +41,10 @@ esteira = NodePath("Esteira")
 player = NodePath("Player")
 label_tutorial = NodePath("CanvasLayer/LabelTutorial")
 
-[node name="Esteira" type="Node2D" parent="." unique_id=1897819963]
+[node name="Esteira" type="Node2D" parent="." unique_id=1897819963 node_paths=PackedStringArray("fachadas")]
 position = Vector2(-3, -237)
 script = ExtResource("2_mxa1e")
+fachadas = NodePath("Predios")
 
 [node name="Ceu" type="Node2D" parent="Esteira" unique_id=957186601]
 script = ExtResource("22_loop")
@@ -186,17 +187,14 @@ shape = SubResource("WorldBoundaryShape2D_chao")
 position = Vector2(3.0002441, 941)
 scale = Vector2(0.99999994, 0.99999994)
 
-[node name="Esquina" type="Sprite2D" parent="Esteira/EventosVisuais" unique_id=1459620012]
-position = Vector2(9949.001, -117.794495)
-scale = Vector2(0.99994355, 0.46377957)
-texture = ExtResource("12_cmf74")
+[node name="Percurso" type="Node2D" parent="Esteira"]
+script = ExtResource("percurso")
+position = Vector2(3, 941)
+parar_no_fim = true
+ciclos = 1
+modelos = Array[PackedScene]([ExtResource("curva0")])
 
-[node name="Semáforo" type="Sprite2D" parent="Esteira/EventosVisuais" unique_id=1460623741]
-z_index = 2
-position = Vector2(10168.001, -314.00006)
-scale = Vector2(0.27321985, 0.26757813)
-texture = ExtResource("13_h7au3")
-flip_h = true
+[node name="Adicionais" type="Node2D" parent="Esteira/Percurso"]
 
 [node name="Carros" type="Node2D" parent="." unique_id=1882728787]
 position = Vector2(-3, -237)

@@ -17,7 +17,8 @@ const ALTURAS_INIMIGOS := [450, 350, 510, 405]
 @onready var esteira := $Esteira
 @onready var player := $Player
 @onready var aviso: Label = $Interface/Aviso
-@onready var eventos := $Esteira/EventosVisuais
+@onready var percurso := $Esteira/Percurso
+@onready var casa := $Esteira/EventosVisuais/Casa
 @onready var trafego := $Trafego
 @onready var inimigos := $Inimigos
 @onready var coletas := $Coletas
@@ -34,20 +35,25 @@ var ate_coleta := 0.0
 var obstaculo := 0
 var inimigo := 0
 var coleta := 0
+var ciclos_concluidos := 0
+var parada_automatica := false
+var esquina_atual: Node2D
+
+var duracao_corrida := 0.0
 
 func _ready() -> void:
 	player.died.connect(_derrota)
 	$Interface/Reiniciar.pressed.connect(_reiniciar)
-	var distancia := 0.0
-	for i in trechos.size():
-		distancia += trechos[i].corrida * esteira.CAR_SPEED
-		eventos.get_child(i).position.x = distancia + 800.0
+	percurso.esquina_alcancada.connect(_ao_chegar_na_esquina)
+	casa.position.x = percurso.linha_de_parada + percurso.ultima_parada + rua_de_casa.corrida * esteira.CAR_SPEED
 	_iniciar_corrida()
 
 func _iniciar_corrida() -> void:
+	indice = 3 if ciclos_concluidos == percurso.ciclos else mini(ciclos_concluidos, 2)
 	trecho = trechos[indice]
 	em_batalha = false
-	restante = trecho.corrida
+	duracao_corrida = _tempo_ate_destino()
+	restante = duracao_corrida
 	esteira.set_scrolling_enabled(true)
 	player.tem_esteira = true
 	obstaculo = 0
@@ -56,7 +62,11 @@ func _iniciar_corrida() -> void:
 	coleta = 0
 	_atualizar_aviso()
 
-func _iniciar_batalha() -> void:
+func _ao_chegar_na_esquina(esquina: Node2D, automatica: bool) -> void:
+	esquina_atual = esquina
+	parada_automatica = automatica
+	if indice == 3:
+		trecho = bairro_residencial
 	em_batalha = true
 	restante = trecho.batalha
 	esteira.set_scrolling_enabled(false)
@@ -71,15 +81,17 @@ func _physics_process(delta: float) -> void:
 	if encerrada:
 		return
 	player.position.x = clampf(player.position.x, 78, 1190)
-	restante -= delta
+	if em_batalha:
+		restante -= delta
+	else:
+		restante = _tempo_ate_destino()
 	if restante <= 0.00001:
 		if em_batalha:
-			indice += 1
+			if parada_automatica:
+				ciclos_concluidos += 1
 			_iniciar_corrida()
-		elif indice == trechos.size() - 1:
-			_concluir()
 		else:
-			_iniciar_batalha()
+			_concluir()
 		return
 
 	if em_batalha:
@@ -104,6 +116,10 @@ func _physics_process(delta: float) -> void:
 	if ate_coleta <= 0 and restante > 4 and not trecho.coletas.is_empty():
 		_criar_coleta()
 	_atualizar_aviso()
+
+func _tempo_ate_destino() -> float:
+	var ate_casa: float = casa.global_position.x - percurso.linha_de_parada
+	return minf(ate_casa, percurso.ate_parada()) / maxf(0.001, esteira.CAR_SPEED)
 
 func _criar_obstaculo() -> void:
 	var cena := trecho.obstaculos[obstaculo % trecho.obstaculos.size()]
@@ -143,9 +159,9 @@ func _criar_coleta() -> void:
 	ate_coleta = trecho.intervalo_coleta
 
 func _atualizar_aviso() -> void:
-	aviso.visible = em_batalha or restante > trecho.corrida - 3 or restante <= 3
+	aviso.visible = em_batalha or restante > duracao_corrida - 3 or restante <= 3
 	if em_batalha:
-		aviso.text = "SEMÁFORO %d   %02d:%02d" % [indice + 1, ceili(restante) / 60, ceili(restante) % 60]
+		aviso.text = "SEMÁFORO %d   %02d:%02d" % [percurso.paradas.find(esquina_atual) + 1, ceili(restante) / 60, ceili(restante) % 60]
 	elif indice == trechos.size() - 1:
 		aviso.text = "CHEGANDO EM CASA"
 	elif restante <= 3:

@@ -17,6 +17,7 @@ var _content: Node2D
 var _editor_refresh := 0.0
 var _runtime_warnings := PackedStringArray()
 var _scroll_phase := 0.0
+var _runtime_segments: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -25,6 +26,7 @@ func _ready() -> void:
 	set_process(false)
 	var layout := _measure_layout()
 	_repeat_bounds = layout.bounds
+	_runtime_segments = layout.entries
 	_runtime_warnings = _layout_warnings(layout)
 	for message in _runtime_warnings:
 		push_warning("%s: %s" % [get_path(), message])
@@ -78,6 +80,10 @@ func advance(distance: float) -> void:
 
 func get_repeat_bounds() -> Rect2:
 	return _measure_layout().bounds if Engine.is_editor_hint() or _content == null else _repeat_bounds
+
+
+func get_runtime_segments() -> Array[Dictionary]:
+	return _runtime_segments
 
 
 func get_layout_warnings() -> PackedStringArray:

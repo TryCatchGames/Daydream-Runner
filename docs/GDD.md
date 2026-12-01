@@ -109,6 +109,8 @@ Esclarecimento da equipe em **10/11/2026**: a única cena de fase atualmente des
 
 **Diferença de implementação, verificada em 13/11/2026:** `Level_1` contém os sprites de cruzamento e semáforo, mas não possui controlador de batalha ou gatilho de parada conectado. A refatoração fornece parada e retomada do cenário sem implementar esse fluxo ausente. A regra confirmada de 20 segundos de corrida e 60 segundos de combate permanece como requisito, sem ser apresentada como comportamento já validado.
 
+**Revisão confirmada pela equipe em 30/11/2026.** Cada ciclo completo do percurso inclui uma esquina estrutural no final, contando a primeira passagem. A equipe pode posicionar outras esquinas independentes no editor. Carros e power-ups mantêm seu próprio controle. Esta decisão revisa o tratamento dos cruzamentos definido em 13/11.
+
 ### Pontuação e ranking — planejamento da campanha
 
 - Ao final de **cada fase**, exibir a pontuação obtida e um ranking dos maiores resultados daquela fase específica.
@@ -132,7 +134,7 @@ Esses requisitos de fim de fase continuam no planejamento da campanha e ficam fo
 
 **Revisão da fase 4 pela equipe em 28/11/2026.** A volta para casa ocorre à tarde. O percurso alterna quatro corridas e três combates em cruzamentos, com a katana e as shurikens disponíveis desde a saída da escola. A chegada em casa leva ao mapa da fase 5. A distribuição dos inimigos e o ritmo devem intensificar o desafio sem aumentar a vida ou o dano dos adversários.
 
-**Balanceamento inicial a validar em jogo.** Na [cena da volta para casa](../Projeto/Scenes/Fases/Level_4.tscn), as corridas duram 45, 45, 30 e 15 segundos. Cada semáforo dura 60 segundos, com limites sucessivos de 3, 5 e 7 inimigos. O cenário avança a 520 px/s. Coração, Invencibilidade e Double Points integram o percurso. O relógio segue previsto no escopo de power-ups, e o dash ofensivo continua em discussão.
+**Balanceamento a validar em jogo.** A primeira montagem da [volta para casa](../Projeto/Scenes/Fases/Level_4.tscn) usava corridas de 45, 45, 30 e 15 segundos. A adaptação de 30/11 usa três ciclos de 40 segundos e conserva a reta final de 15 segundos. Cada semáforo dura 60 segundos, com limites sucessivos de 3, 5 e 7 inimigos. O cenário avança a 520 px/s. Coração, Invencibilidade e Double Points integram o percurso. O relógio segue previsto no escopo de power-ups, e o dash ofensivo continua em discussão.
 
 ## 5. Progressão e arsenal — confirmado
 
