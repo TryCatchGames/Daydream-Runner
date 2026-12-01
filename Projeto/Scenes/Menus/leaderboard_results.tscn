@@ -1,0 +1,555 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/leaderboard_results.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="2_font"]
+
+[sub_resource type="StyleBoxFlat" id="Frame"]
+bg_color = Color(0.0627, 0.0588, 0.1333, 1)
+content_margin_left = 32.0
+border_width_left = 2
+content_margin_top = 24.0
+border_width_top = 2
+content_margin_right = 32.0
+border_width_right = 2
+content_margin_bottom = 24.0
+border_width_bottom = 2
+border_color = Color(0.3961, 0.3216, 0.4392, 1)
+shadow_color = Color(0.0275, 0.0235, 0.0627, 0.8)
+shadow_size = 12
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="Summary"]
+bg_color = Color(0.098, 0.0784, 0.1608, 1)
+content_margin_left = 24.0
+border_width_left = 3
+content_margin_top = 21.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+border_color = Color(0.8745, 0.4039, 0.3961, 1)
+
+[sub_resource type="StyleBoxFlat" id="Board"]
+bg_color = Color(0.0902, 0.0784, 0.1451, 1)
+content_margin_left = 18.0
+border_width_left = 1
+content_margin_top = 15.0
+border_width_top = 1
+content_margin_right = 18.0
+border_width_right = 1
+content_margin_bottom = 15.0
+border_width_bottom = 1
+border_color = Color(0.4588, 0.3765, 0.5294, 1)
+
+[sub_resource type="StyleBoxFlat" id="Row"]
+bg_color = Color(0.1294, 0.102, 0.2039, 1)
+content_margin_left = 12.0
+content_margin_right = 12.0
+border_width_bottom = 1
+border_color = Color(0.1922, 0.1529, 0.2745, 1)
+
+[sub_resource type="StyleBoxFlat" id="Alternate"]
+bg_color = Color(0.1529, 0.1255, 0.2314, 1)
+content_margin_left = 12.0
+content_margin_right = 12.0
+border_width_bottom = 1
+border_color = Color(0.2039, 0.1608, 0.2902, 1)
+
+[sub_resource type="StyleBoxFlat" id="First"]
+bg_color = Color(0.2039, 0.149, 0.2118, 1)
+content_margin_left = 12.0
+border_width_left = 3
+border_width_top = 1
+content_margin_right = 12.0
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7216, 0.5216, 0.3333, 1)
+
+[sub_resource type="StyleBoxFlat" id="Current"]
+bg_color = Color(0.098, 0.2078, 0.2353, 1)
+content_margin_left = 12.0
+border_width_left = 3
+border_width_top = 1
+content_margin_right = 12.0
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5529, 0.9608, 0.8353, 1)
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+bg_color = Color(0.1725, 0.1373, 0.251, 1)
+content_margin_left = 14.0
+border_width_left = 2
+border_width_top = 2
+content_margin_right = 14.0
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4627, 0.3765, 0.549, 1)
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(0.2784, 0.2, 0.3216, 1)
+content_margin_left = 14.0
+border_width_left = 2
+border_width_top = 2
+content_margin_right = 14.0
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8941, 0.5647, 0.549, 1)
+
+[sub_resource type="StyleBoxFlat" id="Pressed"]
+bg_color = Color(0.3804, 0.2314, 0.2902, 1)
+content_margin_left = 14.0
+border_width_left = 2
+border_width_top = 2
+content_margin_right = 14.0
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.7412, 0.6, 1)
+
+[sub_resource type="StyleBoxFlat" id="Disabled"]
+bg_color = Color(0.1333, 0.1059, 0.1882, 1)
+content_margin_left = 14.0
+border_width_left = 2
+border_width_top = 2
+content_margin_right = 14.0
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2824, 0.2314, 0.3451, 1)
+
+[sub_resource type="StyleBoxFlat" id="Primary"]
+bg_color = Color(0.3765, 0.2157, 0.2745, 1)
+content_margin_left = 14.0
+border_width_left = 2
+border_width_top = 2
+content_margin_right = 14.0
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8745, 0.4627, 0.4706, 1)
+
+[sub_resource type="StyleBoxFlat" id="Edit"]
+bg_color = Color(0.0549, 0.051, 0.1137, 1)
+content_margin_left = 12.0
+border_width_left = 2
+border_width_top = 2
+content_margin_right = 12.0
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4627, 0.3765, 0.549, 1)
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+bg_color = Color(1, 1, 1, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5529, 0.9608, 0.8353, 1)
+
+[sub_resource type="Theme" id="Arcade"]
+default_font = ExtResource("2_font")
+default_font_size = 14
+Label/colors/font_color = Color(0.9647, 0.9294, 0.9647, 1)
+Button/colors/font_color = Color(0.9647, 0.9294, 0.9647, 1)
+Button/colors/font_disabled_color = Color(0.6078, 0.5529, 0.6588, 1)
+Button/colors/font_focus_color = Color(1, 1, 1, 1)
+LineEdit/colors/font_placeholder_color = Color(0.6667, 0.6275, 0.7294, 1)
+LineEdit/colors/caret_color = Color(0.5529, 0.9608, 0.8353, 1)
+LineEdit/colors/selection_color = Color(0.2824, 0.3333, 0.4196, 1)
+Button/styles/normal = SubResource("Button")
+Button/styles/hover = SubResource("Hover")
+Button/styles/pressed = SubResource("Pressed")
+Button/styles/disabled = SubResource("Disabled")
+Button/styles/focus = SubResource("Focus")
+LineEdit/styles/normal = SubResource("Edit")
+LineEdit/styles/focus = SubResource("Focus")
+
+[node name="Results" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_script")
+row_style = SubResource("Row")
+alternate_row_style = SubResource("Alternate")
+first_row_style = SubResource("First")
+current_row_style = SubResource("Current")
+
+[node name="Screen" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Arcade")
+
+[node name="Shade" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_mode = 1
+color = Color(0.0392, 0.0314, 0.0863, 0.8941)
+
+[node name="Center" type="CenterContainer" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_mode = 1
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+
+[node name="Frame" type="PanelContainer" parent="Screen/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Frame")
+custom_minimum_size = Vector2(1060, 0)
+
+[node name="Content" type="VBoxContainer" parent="Screen/Center/Frame"]
+layout_mode = 2
+theme_override_constants/separation = 17
+
+[node name="Header" type="VBoxContainer" parent="Screen/Center/Frame/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Phase" type="Label" parent="Screen/Center/Frame/Content/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.7843, 0.7059, 0.8314, 1)
+text = "FASE 04  /  A VOLTA PARA CASA"
+unique_name_in_owner = true
+
+[node name="Title" type="Label" parent="Screen/Center/Frame/Content/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1, 0.9569, 0.8667, 1)
+text = "HIGH SCORES"
+theme_override_colors/font_shadow_color = Color(0.6588, 0.2588, 0.3451, 1)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 4
+
+[node name="Divider" type="ColorRect" parent="Screen/Center/Frame/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+color = Color(0.6392, 0.3098, 0.4275, 1)
+mouse_filter = 2
+
+[node name="Body" type="HBoxContainer" parent="Screen/Center/Frame/Content"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Summary" type="PanelContainer" parent="Screen/Center/Frame/Content/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(424, 0)
+theme_override_styles/panel = SubResource("Summary")
+
+[node name="Details" type="VBoxContainer" parent="Screen/Center/Frame/Content/Body/Summary"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ScoreLabel" type="Label" parent="Screen/Center/Frame/Content/Body/Summary/Details"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.7843, 0.7059, 0.8314, 1)
+text = "PONTUAÇÃO FINAL"
+
+[node name="FinalScore" type="Label" parent="Screen/Center/Frame/Content/Body/Summary/Details"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1, 0.8275, 0.4314, 1)
+text = "00000"
+unique_name_in_owner = true
+
+[node name="Position" type="Label" parent="Screen/Center/Frame/Content/Body/Summary/Details"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.9647, 0.9294, 0.9647, 1)
+text = "1º LUGAR NO TOP 5"
+unique_name_in_owner = true
+
+[node name="RecordSlot" type="MarginContainer" parent="Screen/Center/Frame/Content/Body/Summary/Details"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 22)
+
+[node name="Record" type="Label" parent="Screen/Center/Frame/Content/Body/Summary/Details/RecordSlot"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 0.8275, 0.4314, 1)
+text = "NOVO RECORDE!"
+unique_name_in_owner = true
+
+[node name="Space" type="Control" parent="Screen/Center/Frame/Content/Body/Summary/Details"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Screen/Center/Frame/Content/Body/Summary/Details"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.8627, 0.8196, 0.9098, 1)
+text = "Digite 3 letras (A–Z) para salvar."
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+vertical_alignment = 2
+theme_override_constants/line_spacing = 4
+
+[node name="Entry" type="HBoxContainer" parent="Screen/Center/Frame/Content/Body/Summary/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Initials" type="LineEdit" parent="Screen/Center/Frame/Content/Body/Summary/Details/Entry"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(138, 48)
+alignment = 1
+placeholder_text = "___"
+virtual_keyboard_enabled = false
+theme_override_font_sizes/font_size = 22
+
+[node name="Save" type="Button" parent="Screen/Center/Frame/Content/Body/Summary/Details/Entry"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "SALVAR RECORDE"
+
+[node name="Board" type="PanelContainer" parent="Screen/Center/Frame/Content/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("Board")
+
+[node name="Standings" type="VBoxContainer" parent="Screen/Center/Frame/Content/Body/Board"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="MarginContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+
+[node name="Columns" type="HBoxContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings/Heading"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 26)
+theme_override_constants/separation = 12
+
+[node name="Place" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Heading/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.7843, 0.7059, 0.8314, 1)
+text = "POS."
+custom_minimum_size = Vector2(110, 0)
+vertical_alignment = 1
+
+[node name="Initials" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Heading/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.7843, 0.7059, 0.8314, 1)
+text = "INICIAIS"
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Points" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Heading/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.7843, 0.7059, 0.8314, 1)
+text = "PONTOS"
+custom_minimum_size = Vector2(180, 0)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Row1" type="PanelContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Row")
+
+[node name="Columns" type="HBoxContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row1"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 47)
+theme_override_constants/separation = 12
+
+[node name="Place" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row1/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "01"
+custom_minimum_size = Vector2(110, 0)
+vertical_alignment = 1
+
+[node name="Initials" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row1/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "---"
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Points" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row1/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "-----"
+custom_minimum_size = Vector2(180, 0)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Row2" type="PanelContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Alternate")
+
+[node name="Columns" type="HBoxContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row2"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 47)
+theme_override_constants/separation = 12
+
+[node name="Place" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row2/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "02"
+custom_minimum_size = Vector2(110, 0)
+vertical_alignment = 1
+
+[node name="Initials" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row2/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "---"
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Points" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row2/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "-----"
+custom_minimum_size = Vector2(180, 0)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Row3" type="PanelContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Row")
+
+[node name="Columns" type="HBoxContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row3"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 47)
+theme_override_constants/separation = 12
+
+[node name="Place" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row3/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "03"
+custom_minimum_size = Vector2(110, 0)
+vertical_alignment = 1
+
+[node name="Initials" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row3/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "---"
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Points" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row3/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "-----"
+custom_minimum_size = Vector2(180, 0)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Row4" type="PanelContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Alternate")
+
+[node name="Columns" type="HBoxContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row4"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 47)
+theme_override_constants/separation = 12
+
+[node name="Place" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row4/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "04"
+custom_minimum_size = Vector2(110, 0)
+vertical_alignment = 1
+
+[node name="Initials" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row4/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "---"
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Points" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row4/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "-----"
+custom_minimum_size = Vector2(180, 0)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Row5" type="PanelContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Row")
+
+[node name="Columns" type="HBoxContainer" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row5"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 47)
+theme_override_constants/separation = 12
+
+[node name="Place" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row5/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "05"
+custom_minimum_size = Vector2(110, 0)
+vertical_alignment = 1
+
+[node name="Initials" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row5/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "---"
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Points" type="Label" parent="Screen/Center/Frame/Content/Body/Board/Standings/Rows/Row5/Columns"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6667, 0.6275, 0.7294, 1)
+text = "-----"
+custom_minimum_size = Vector2(180, 0)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="Screen/Center/Frame/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 12
+
+[node name="Replay" type="Button" parent="Screen/Center/Frame/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(242, 50)
+text = "JOGAR NOVAMENTE"
+
+[node name="Continue" type="Button" parent="Screen/Center/Frame/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(206, 50)
+theme_override_styles/normal = SubResource("Primary")
+text = "CONTINUAR  >"
+

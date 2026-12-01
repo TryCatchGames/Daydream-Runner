@@ -7,6 +7,8 @@ signal points_awarded(source_id: StringName, amount: int, total: int)
 
 @export_range(0, 99999, 1, "or_greater") var max_score: int = 99999:
 	set(value):
+		if _finished:
+			return
 		max_score = maxi(value, 0)
 		_score = mini(_score, max_score)
 		score_changed.emit(_score, max_score)
@@ -14,6 +16,7 @@ signal points_awarded(source_id: StringName, amount: int, total: int)
 
 var _score: int = 0
 var _enabled_overrides: Dictionary = {}
+var _finished := false
 
 
 func _enter_tree() -> void:
@@ -23,6 +26,8 @@ func _enter_tree() -> void:
 ## Retorna o ganho efetivo (inclusive quando o teto limita o ganho).
 ## Fontes ausentes/desativadas e valores negativos não concedem pontos.
 func award(source_id: StringName, amount_override: int = -1) -> int:
+	if _finished:
+		return 0
 	for source in sources:
 		if source == null or source.id != source_id:
 			continue
@@ -57,6 +62,12 @@ func export_score() -> Dictionary:
 	return {"score": _score, "max_score": max_score}
 
 
+func finish() -> int:
+	_finished = true
+	return _score
+
+
 func reset() -> void:
+	_finished = false
 	_score = 0
 	score_changed.emit(_score, max_score)

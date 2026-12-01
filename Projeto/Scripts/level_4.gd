@@ -1,7 +1,11 @@
 extends Node2D
 
 const Trecho := preload("res://Scripts/trecho_volta.gd")
+const Leaderboard := preload("res://Scripts/leaderboard.gd")
+const RESULTADOS := preload("res://Scenes/Menus/leaderboard_results.tscn")
 const MENU := "res://Scenes/Menus/menu_principal.tscn"
+const FASE := 4
+const RANKING_ID := "level_4"
 const PONTOS_COLETA := [Vector2(870, 442), Vector2(325, 530), Vector2(640, 386)]
 const ALTURAS_INIMIGOS := [450, 350, 510, 405]
 
@@ -13,6 +17,7 @@ const ALTURAS_INIMIGOS := [450, 350, 510, 405]
 @export_group("Destino")
 ## Deixe vazio para voltar ao menu após o mapa enquanto a fase 5 está em produção.
 @export_file("*.tscn") var proxima_fase := ""
+@export_range(100.0, 800.0, 10.0) var velocidade_corrida_final := 400.0
 
 @onready var esteira := $Esteira
 @onready var player := $Player
@@ -22,6 +27,7 @@ const ALTURAS_INIMIGOS := [450, 350, 510, 405]
 @onready var trafego := $Trafego
 @onready var inimigos := $Inimigos
 @onready var coletas := $Coletas
+@onready var score: ScoreSystem = $HUD/ScoreSystem
 @onready var trechos: Array[Trecho] = [saida_da_escola, avenida_comercial, bairro_residencial, rua_de_casa]
 
 var indice := 0
@@ -188,19 +194,43 @@ func _reiniciar() -> void:
 	get_tree().reload_current_scene()
 
 func _concluir() -> void:
+	if encerrada:
+		return
 	encerrada = true
-	esteira.set_scrolling_enabled(false)
-	player.tem_esteira = false
+	var pontuacao_final := score.finish()
+	player.start_exit_run(velocidade_corrida_final)
 	player.get_node("PowerUps").clear_effects()
-	player.set_physics_process(false)
-	player.collision_layer = 0
 	_limpar(inimigos)
 	_limpar(trafego)
 	_limpar(coletas)
+	_desacelerar_esteira()
 	aviso.show()
-	aviso.text = "EM CASA   %05d PONTOS" % $HUD/ScoreSystem.get_score()
-	await get_tree().create_timer(2.0).timeout
+	aviso.text = "CHEGANDO EM CASA"
+	await player.left_screen_after_finish
+	aviso.hide()
+	$HUD.hide()
+	var resultados := RESULTADOS.instantiate()
+	add_child(resultados)
+	resultados.replay_requested.connect(_reiniciar)
+	resultados.continue_requested.connect(_continuar)
+	var partida := Leaderboard.Run.new(RANKING_ID, pontuacao_final)
+	var nome: String = PhaseTransition.PHASE_NAMES[FASE - 1]
+	resultados.present(partida, FASE, nome, true)
+
+
+func _continuar() -> void:
 	var destino := MENU
 	if not proxima_fase.is_empty() and ResourceLoader.exists(proxima_fase):
 		destino = proxima_fase
-	PhaseTransition.begin(get_tree(), 4, 5, destino)
+	PhaseTransition.begin(get_tree(), FASE, FASE + 1, destino)
+
+
+func _desacelerar_esteira() -> void:
+	if esteira.get_scroll_speed() <= 0.0:
+		return
+	var velocidade: float = esteira.CAR_SPEED
+	var parada := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	parada.tween_property(esteira, "CAR_SPEED", 0.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await parada.finished
+	esteira.set_scrolling_enabled(false)
+	esteira.CAR_SPEED = velocidade

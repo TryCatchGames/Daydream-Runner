@@ -116,9 +116,11 @@ Esclarecimento da equipe em **10/11/2026**: a única cena de fase atualmente des
 - Ao final de **cada fase**, exibir a pontuação obtida e um ranking dos maiores resultados daquela fase específica.
 - Solicitar, ao final de cada fase, uma identificação de **três letras**, inspirada nos arcades.
 - O preenchimento dessa identificação é **opcional**.
-- Os valores finais por inimigo, outras fontes de pontuação e o comportamento ao não informar as três letras ainda precisam de definição. As regras iniciais de ganho por derrota e Double Points estão descritas acima.
+- Os valores finais por inimigo e outras fontes de pontuação ainda precisam de definição. As regras iniciais de ganho por derrota e Double Points estão descritas acima.
 
-Esses requisitos de fim de fase continuam no planejamento da campanha e ficam fora da entrega inicial de score e power-ups. O armazenamento local do ranking é descrito no Figma e está separado como informação a validar na seção 8.
+**Revisão confirmada pela equipe em 30/11/2026 para a exposição.** O Top 5 é local, offline e independente por fase, seguindo a proposta de ranking no próprio computador da página 9 do Ten-Pager. Empates favorecem o registro anterior. Quem se classificar pode confirmar três iniciais de A a Z, inclusive iniciais já usadas, ou seguir sem gravar a partida. O ranking começa vazio.
+
+A entrega da exposição tem escopo restrito à [fase 4](../Projeto/Scenes/Fases/Level_4.tscn). Na vitória, a pontuação é congelada no início da corrida final. A [tela de resultados](../Projeto/Scenes/Menus/leaderboard_results.tscn) abre após o ninja sair do enquadramento e permite jogar novamente ou seguir para o mapa. A integração com as demais fases continua no planejamento da campanha.
 
 ## 4. Estrutura das cinco fases
 
@@ -133,6 +135,8 @@ Esses requisitos de fim de fase continuam no planejamento da campanha e ficam fo
 ### Volta para casa
 
 **Revisão da fase 4 pela equipe em 28/11/2026.** A volta para casa ocorre à tarde. O percurso alterna quatro corridas e três combates em cruzamentos, com a katana e as shurikens disponíveis desde a saída da escola. A chegada em casa leva ao mapa da fase 5. A distribuição dos inimigos e o ritmo devem intensificar o desafio sem aumentar a vida ou o dano dos adversários.
+
+**Encerramento confirmado pela equipe.** Na chegada em casa, a esteira desacelera e o Sr. Ninjinha corre para a direita até sair totalmente do enquadramento. A pontuação e a transição para o mapa vêm depois da saída.
 
 **Balanceamento a validar em jogo.** A primeira montagem da [volta para casa](../Projeto/Scenes/Fases/Level_4.tscn) usava corridas de 45, 45, 30 e 15 segundos. A adaptação de 30/11 usa três ciclos de 40 segundos e conserva a reta final de 15 segundos. Cada semáforo dura 60 segundos, com limites sucessivos de 3, 5 e 7 inimigos. O cenário avança a 520 px/s. Coração, Invencibilidade e Double Points integram o percurso. O relógio segue previsto no escopo de power-ups, e o dash ofensivo continua em discussão.
 
@@ -180,7 +184,6 @@ O Ten-Pager foi acessado e lido. Os pontos abaixo aparecem nele, mas não estão
 | Padrões dos chefes | Ataques predefinidos para os chefes das fases 3 e 5. | Página 4. A página 8 e o resumo deixam o chefe final em definição; manter seus ataques em aberto. |
 | Moedas | Recolher moedas também gera pontuação. | Página 7. Sistema adicional ausente do resumo, a validar. |
 | Variedade de inimigos | Novos tipos de inimigos nas fases posteriores. | Página 8. Validar escopo e comportamentos antes de considerar novos tipos obrigatórios. |
-| Ranking e número de jogadores | Um jogador por vez, ranking local no próprio computador, sem depender de internet, contas ou servidores. | Página 9. Validar alcance do ranking e persistência. O ranking por fase e a identificação opcional de três letras já estão confirmados pelo resumo. |
 | Distribuição e apresentação | Projeto acadêmico para exposição nos computadores da turma, sem comercialização, microtransações ou conteúdos pagos previstos. Distribuição pública posterior a decidir. | Páginas 9 e 10. Contexto e escopo de distribuição a validar. |
 | Prazos | Entrega do GDD em **18/11/2026** e do jogo em **09/12/2026**, sem equivaler a uma data de lançamento público. | Página 10. Datas do rascunho a confirmar com a equipe. |
 
@@ -194,7 +197,7 @@ Estas lacunas indicam decisões necessárias para detalhar a implementação, se
 - **Vida e falha:** balanceamento definitivo da vida inicial e máxima da campanha, dano dos carros e inimigos, efeitos do dano, condições de derrota, reinício e continuidade entre fases. A representação e a regra do coração da entrega inicial estão na seção 3.
 - **Combate:** valores e limites das armas, ataques concretos dos inimigos e chefes, intervalos e quantidades de aparecimento.
 - **Fases:** duração total dos percursos, posicionamento de obstáculos, critérios precisos de conclusão e posições definitivas no mapa de transição. Para a cena atual `Level_1`, já estão confirmados 20 segundos de corrida até a parada e 60 segundos de parada, ambos configuráveis. A exibição da transição após uma fase concluída foi confirmada em 17/11/2026.
-- **Pontuação e ranking:** valores, desempates, tamanho da lista, persistência, registro sem identificação e eventual pontuação de moedas.
+- **Pontuação e ranking:** valores finais por fonte e eventual pontuação de moedas. As regras do Top 5 para a exposição estão na seção 3.
 - **Progressão:** outros poderes além dos descritos, regras de troca de armas e eventual salvamento do progresso.
 - **Áudio:** relação final de faixas, fontes e créditos correspondentes.
 

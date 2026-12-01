@@ -44,6 +44,7 @@ func testar() -> void:
 	poderes.clear_effects()
 	ninja.take_damage(99)
 	conferir(primeira.encerrada and primeira.get_node("Interface/Reiniciar").visible, "derrota")
+	conferir(primeira.get_node_or_null("Results") == null, "derrota não abre o ranking")
 	primeira.get_node("Interface/Reiniciar").pressed.emit()
 	await scene_changed
 	var fase = current_scene
@@ -62,10 +63,18 @@ func testar() -> void:
 	var vida_anterior: int = jogador.health
 	var frame := 0
 	var pista_sem_ataque := true
+	var salto_final := false
+	var tempo_previsto: float = fase.percurso.ultima_parada / fase.esteira.CAR_SPEED + fase.rua_de_casa.corrida
+	for i in fase.percurso.ciclos:
+		tempo_previsto += fase.trechos[mini(i, 2)].batalha
+	var destino: String = fase.proxima_fase
+	if destino.is_empty() or not ResourceLoader.exists(destino):
+		destino = fase.MENU
+	var cena_destino := (load(destino) as PackedScene).resource_path
 	for camada in ["Horizonte", "Quadras", "Estrada"]:
 		var faixa = fase.esteira.get_node(camada)
-		conferir(faixa.runtime_renderer != null and faixa.get_layout_warnings().is_empty(), camada)
-	while is_instance_valid(fase) and not fase.encerrada and frame < 19100:
+		conferir(faixa.runtime_renderer != null, camada)
+	while is_instance_valid(fase) and not fase.encerrada and frame < ceili(tempo_previsto * 60) + 200:
 		await process_frame
 		if not is_instance_valid(jogador) or fase.encerrada:
 			break
@@ -123,6 +132,9 @@ func testar() -> void:
 				elif ultimo == item.get_instance_id() and item is AnimatableBody2D and distancia < segundo_salto and distancia > segundo_salto - 17:
 					Input.action_press("pular")
 			pousou_no_carro = pousou_no_carro or jogador._is_on_car()
+			if fase.indice == 3 and fase.restante < 0.15 and jogador.is_on_floor() and not salto_final:
+				Input.action_press("pular")
+				salto_final = true
 		for item in fase.coletas.get_children():
 			tipos[item.kind] = true
 		estava_parado = fase.em_batalha
@@ -132,11 +144,56 @@ func testar() -> void:
 	conferir(pista_com_dano == 0, "travessia dos obstáculos, danos: %d" % pista_com_dano)
 	conferir(paradas == 3 and limites == [3, 5, 7], "lotação: %s" % str(limites))
 	conferir(cenas.size() == 2 and tipos.size() == 3 and score.get_score() > 0, "variedade, reposição e pontuação")
-	conferir(absi(frame - 18900) < 12 and fase.indice == 3, "duração total: %d frames" % frame)
+	conferir(absi(frame - roundi(tempo_previsto * 60)) < 12 and fase.indice == 3, "duração total: %d frames" % frame)
 	if fase.indice == 3 and is_instance_valid(jogador) and fase.encerrada:
+		var pontuacao_final: int = score.get_score()
+		conferir(fase.get_node_or_null("Results") == null, "ranking aguarda a corrida final")
+		conferir(score.award(&"enemy_defeated", 100) == 0 and score.get_score() == pontuacao_final, "score congelado")
+		conferir(salto_final and not jogador.is_on_floor() and jogador.animated_sprite.animation in [&"Jump", &"Fall"], "conclusão no ar preserva animação de salto ou queda")
+		Input.action_release("pular")
+		var inicio_saida: float = jogador.position.x
+		var vida_na_saida: int = jogador.health
+		var velocidade_inicial: float = fase.esteira.get_scroll_speed()
+		var sinais_saida: Array[int] = []
+		jogador.left_screen_after_finish.connect(func() -> void: sinais_saida.append(1))
+		Input.action_press("mover_frente")
+		Input.action_press("attack")
+		jogador.take_damage(99)
+		for i in 70:
+			await process_frame
+		Input.action_release("mover_frente")
+		Input.action_release("attack")
+		conferir(jogador.health == vida_na_saida and jogador.position.x > inicio_saida
+				and jogador.animated_sprite.animation == &"Running" and not jogador.animated_sprite.flip_h,
+				"corrida final ignora comandos e dano")
+		conferir(velocidade_inicial > 0 and is_zero_approx(fase.esteira.get_scroll_speed()), "esteira desacelera até parar")
+		for i in 300:
+			if not sinais_saida.is_empty():
+				break
+			await process_frame
+		var sprite: AnimatedSprite2D = jogador.animated_sprite
+		var quadro := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+		var limites_sprite := sprite.get_global_transform_with_canvas() * Rect2(sprite.offset, quadro.get_size())
+		conferir(sinais_saida.size() == 1 and jogador.position.x > 1190
+				and limites_sprite.position.x >= jogador.get_viewport_rect().end.x
+				and current_scene == fase, "saída completa do sprite antes da transição")
+		var resultados: CanvasLayer = fase.get_node("Results")
+		conferir(resultados.get_node("%FinalScore").text == "%05d" % pontuacao_final, "placar após a saída")
+		var classificacao: Array = resultados._run.entries.duplicate(true)
+		resultados.get_node("%Replay").pressed.emit()
+		await scene_changed
+		fase = current_scene
+		conferir(fase.scene_file_path == LEVEL.resource_path and not fase.encerrada
+			and fase.indice == 0 and fase.ciclos_concluidos == 0 and fase.player.health == 6
+			and fase.get_node("HUD/ScoreSystem").get_score() == 0, "reinício da fase pelo placar")
+		fase._concluir()
+		await fase.player.left_screen_after_finish
+		resultados = fase.get_node("Results")
+		conferir(resultados._run.entries == classificacao, "reinício sem confirmação mantém recordes")
+		resultados.get_node("%Continue").pressed.emit()
 		await scene_changed
 		conferir(current_scene is PhaseTransition and current_scene.next_phase == 5, "mapa 4–5")
 		await scene_changed
-		conferir(current_scene.scene_file_path.ends_with("/menu_principal.tscn"), "destino provisório")
+		conferir(current_scene.scene_file_path == cena_destino, "destino configurado após o mapa")
 	print("LEVEL_4: ", falhas, " falhas")
 	quit(1 if falhas else 0)

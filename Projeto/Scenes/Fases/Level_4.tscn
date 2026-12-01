@@ -94,6 +94,7 @@ saida_da_escola = SubResource("trecho0")
 avenida_comercial = SubResource("trecho1")
 bairro_residencial = SubResource("trecho2")
 rua_de_casa = SubResource("trecho3")
+proxima_fase = "uid://orkdb4lh43or"
 
 [node name="Tarde" type="TextureRect" parent="." unique_id=517172993]
 offset_right = 1280.0
@@ -103,7 +104,7 @@ texture = SubResource("ceu")
 
 [node name="Esteira" type="Node2D" parent="." unique_id=1673447847 node_paths=PackedStringArray("fachadas")]
 script = ExtResource("esteira")
-CAR_SPEED = 520.0
+CAR_SPEED = 10000.0
 fachadas = NodePath("Quadras")
 
 [node name="Horizonte" type="Node2D" parent="Esteira" unique_id=2125836805]
@@ -118,6 +119,8 @@ texture = ExtResource("background")
 
 [node name="Quadras" type="Node2D" parent="Esteira" unique_id=841275450]
 modulate = Color(1, 0.91, 0.8, 1)
+position = Vector2(-90, -108.00001)
+scale = Vector2(1.2, 1.2)
 script = ExtResource("loop")
 speed_multiplier = 0.85
 

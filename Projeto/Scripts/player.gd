@@ -6,9 +6,10 @@ const SPEED_LEFT = 700.0
 const SPEED_NO_CONVEYOR = 400.0
 const DRAG_SPEED = 520.0
 const DRAG_ACCELERATION = 8000.0
+const EXIT_RUN_ACCELERATION := 1600.0
 const JUMP_VELOCITY = -450.0
 const DASH_SPEED_RIGHT := 550.0
-const DASH_SPEED_LEFT := 950.0
+const DASH_SPEED_LEFT := 700.0
 const DASH_COOLDOWN := 0.5 # Segundos de espera após o fim do dash.
 const MAX_HEALTH := 6
 const SWORD_DAMAGE := 1
@@ -65,9 +66,12 @@ var dash_direction := 1.0
 var dash_cooldown_timer := 0.0
 var shuriken_spawned := false
 var shoot_cooldown_timer := 0.0
+var _exit_run_speed := 0.0
+var _exit_run_frame_size := Vector2.ZERO
 
 signal health_changed(current_health: int, max_health: int)
 signal died
+signal left_screen_after_finish
 
 func update_collision() -> void:
 	var anim: String = animated_sprite.animation
@@ -215,7 +219,7 @@ func update_ponto_disparo_direction() -> void:
 			ponto_disparo.position.x = abs(ponto_disparo.position.x)
 
 func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
-	if health <= 0 or amount <= 0 or ($PowerUps as PlayerPowerUps).is_invincible():
+	if _exit_run_speed > 0.0 or health <= 0 or amount <= 0 or ($PowerUps as PlayerPowerUps).is_invincible():
 		return
 
 	if is_instance_valid(attacker):
@@ -392,6 +396,10 @@ func start_dash() -> void:
 	animated_sprite.play("Dash")
 
 func _physics_process(delta: float) -> void:
+	if _exit_run_speed > 0.0:
+		_process_exit_run(delta)
+		return
+
 	if is_on_floor():
 		air_jump_available = true
 
@@ -489,6 +497,61 @@ func _physics_process(delta: float) -> void:
 
 		else:
 			animated_sprite.play("Idle")
+
+## A fase encerra seus eventos e deixa o chão disponível para a corrida.
+func start_exit_run(speed: float = SPEED_NO_CONVEYOR) -> void:
+	if _exit_run_speed > 0.0 or health <= 0:
+		return
+	_exit_run_speed = maxf(speed, 1.0)
+	attacking = false
+	attack_held = false
+	combo_request = false
+	shooting = false
+	dashing = false
+	knockback_velocity = Vector2.ZERO
+	tem_esteira = false
+	# Mantém a máscara do chão. Desativa a detecção do jogador por ameaças.
+	collision_layer = 0
+	disable_sword_hitbox()
+	animated_sprite.flip_h = false
+	_play_exit_animation()
+
+	var frames := animated_sprite.sprite_frames
+	for frame in frames.get_frame_count(&"Running"):
+		var texture := frames.get_frame_texture(&"Running", frame)
+		if texture != null:
+			_exit_run_frame_size = _exit_run_frame_size.max(texture.get_size())
+
+
+func _process_exit_run(delta: float) -> void:
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+	var target_speed := _exit_run_speed if is_on_floor() else 0.0
+	velocity.x = move_toward(velocity.x, target_speed, EXIT_RUN_ACCELERATION * delta)
+	move_and_slide()
+	_play_exit_animation()
+	if not is_on_floor():
+		return
+
+	# Usa o maior quadro da corrida para que nenhuma troca de frame volte a
+	# colocar um pixel na tela depois de sinalizar a saída.
+	var origin := animated_sprite.offset
+	if animated_sprite.centered:
+		origin -= _exit_run_frame_size * 0.5
+	var bounds := animated_sprite.get_global_transform_with_canvas() * Rect2(origin, _exit_run_frame_size)
+	if bounds.position.x >= get_viewport_rect().end.x:
+		set_physics_process(false)
+		left_screen_after_finish.emit()
+
+
+func _play_exit_animation() -> void:
+	if is_on_floor():
+		animated_sprite.play(&"Running")
+	elif velocity.y < 0.0:
+		animated_sprite.play(&"Jump")
+	else:
+		animated_sprite.play(&"Fall")
+
 
 func _is_on_car() -> bool:
 	if not is_on_floor():
