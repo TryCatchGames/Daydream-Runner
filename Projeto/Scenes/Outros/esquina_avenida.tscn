@@ -1,19 +1,20 @@
 [gd_scene format=3 uid="uid://dhf0e4spatvg"]
 
+[ext_resource type="Texture2D" uid="uid://dosepgakrclfr" path="res://Sprites/cenario/Predio_5.png" id="3_ay6yy"]
 [ext_resource type="PackedScene" uid="uid://dkwbitx5bmyh6" path="res://Scenes/Outros/esquina_volta.tscn" id="base"]
-[ext_resource type="Texture2D" uid="uid://3md1lwh7lka5" path="res://Sprites/cenario/Predio_COTADA.png" id="Predio_COTADA"]
 [ext_resource type="Texture2D" uid="uid://bnsly14eswlqk" path="res://Sprites/cenario/Predio_Tributo.png" id="Predio_Tributo"]
 
 [node name="EsquinaVolta2" unique_id=94795114 instance=ExtResource("base")]
 
 [node name="FachadaEsquerda" parent="." index="1" unique_id=107574677]
-position = Vector2(-438.88, 438.92)
+position = Vector2(-600.04065, 365)
+scale = Vector2(0.50761425, 0.50761425)
 texture = ExtResource("Predio_Tributo")
 
 [node name="FachadaDireita" parent="." index="2" unique_id=1570231955]
-position = Vector2(433.14108, 360)
+position = Vector2(327, 283)
 scale = Vector2(0.41922286, 0.4192229)
-texture = ExtResource("Predio_COTADA")
+texture = ExtResource("3_ay6yy")
 
 [node name="Semaforo" parent="." index="4" unique_id=1868731223]
 position = Vector2(209.17, 464.75494)

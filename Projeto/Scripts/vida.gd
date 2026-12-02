@@ -150,13 +150,13 @@ func _blink_heart(index: int, current_health: int) -> void:
 			return
 
 		heart.texture = blink_texture
-		await get_tree().create_timer(blink_interval).timeout
+		await get_tree().create_timer(blink_interval, false).timeout
 
 		if not _blink_is_current(heart, heart_id, version):
 			return
 
 		heart.texture = normal_texture
-		await get_tree().create_timer(blink_interval).timeout
+		await get_tree().create_timer(blink_interval, false).timeout
 
 	# Garante que a textura termine no estado correto.
 	if _blink_is_current(heart, heart_id, version):

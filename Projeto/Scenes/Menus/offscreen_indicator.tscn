@@ -1,40 +1,42 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://8k7t18xvf5ij"]
 
-[ext_resource type="Script" path="res://Scripts/offscreen_indicator.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://Sprites/HUD/ninjinha_head.png" id="2_cabeca"]
+[ext_resource type="Script" uid="uid://dru1d3gt5cakm" path="res://Scripts/offscreen_indicator.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bn7idq5ncn4hd" path="res://Sprites/HUD/ninjinha_head.png" id="2_cabeca"]
 
-[node name="OffscreenIndicator" type="Control"]
+[node name="OffscreenIndicator" type="Control" unique_id=591682027]
 z_index = 1
 texture_filter = 1
+layout_mode = 3
+anchors_preset = 0
 offset_right = 70.0
 offset_bottom = 66.0
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="Sombra" type="Polygon2D" parent="."]
+[node name="Sombra" type="Polygon2D" parent="." unique_id=1380787759]
 position = Vector2(42, 28)
 color = Color(0.063, 0.067, 0.114, 1)
 polygon = PackedVector2Array(-10, -27, 10, -27, 10, -25, 16, -25, 16, -22, 21, -22, 21, -17, 25, -17, 25, -11, 28, -11, 28, 11, 25, 11, 25, 17, 21, 17, 21, 22, 16, 22, 16, 25, 10, 25, 10, 27, -10, 27, -10, 25, -16, 25, -16, 22, -21, 22, -21, 17, -25, 17, -25, 11, -28, 11, -28, -11, -25, -11, -25, -17, -21, -17, -21, -22, -16, -22, -16, -25, -10, -25)
 
-[node name="Contorno" type="Polygon2D" parent="."]
+[node name="Contorno" type="Polygon2D" parent="." unique_id=1086799847]
 position = Vector2(42, 28)
-color = Color(1, 0.884, 0.697, 1)
+color = Color(0.7607843, 0, 0, 1)
 polygon = PackedVector2Array(-10, -25, 10, -25, 10, -23, 15, -23, 15, -20, 19, -20, 19, -16, 23, -16, 23, -10, 26, -10, 26, 10, 23, 10, 23, 16, 19, 16, 19, 20, 15, 20, 15, 23, 10, 23, 10, 25, -10, 25, -10, 23, -15, 23, -15, 20, -19, 20, -19, 16, -23, 16, -23, 10, -26, 10, -26, -10, -23, -10, -23, -16, -19, -16, -19, -20, -15, -20, -15, -23, -10, -23)
 
-[node name="Fundo" type="Polygon2D" parent="."]
+[node name="Fundo" type="Polygon2D" parent="." unique_id=1043555478]
 position = Vector2(42, 28)
 color = Color(0.149, 0.157, 0.235, 1)
 polygon = PackedVector2Array(-9, -22, 9, -22, 9, -20, 14, -20, 14, -17, 17, -17, 17, -14, 20, -14, 20, -9, 23, -9, 23, 9, 20, 9, 20, 14, 17, 14, 17, 17, 14, 17, 14, 20, 9, 20, 9, 22, -9, 22, -9, 20, -14, 20, -14, 17, -17, 17, -17, 14, -20, 14, -20, 9, -23, 9, -23, -9, -20, -9, -20, -14, -17, -14, -17, -17, -14, -17, -14, -20, -9, -20)
 
-[node name="SombraSeta" type="Polygon2D" parent="."]
+[node name="SombraSeta" type="Polygon2D" parent="." unique_id=1524801151]
 color = Color(0.063, 0.067, 0.114, 1)
 polygon = PackedVector2Array(0, 26, 3, 26, 3, 23, 6, 23, 6, 20, 9, 20, 9, 17, 14, 17, 14, 39, 9, 39, 9, 36, 6, 36, 6, 33, 3, 33, 3, 30, 0, 30)
 
-[node name="Seta" type="Polygon2D" parent="."]
-color = Color(1, 0.884, 0.697, 1)
+[node name="Seta" type="Polygon2D" parent="." unique_id=322378487]
+color = Color(1, 0.98039216, 1, 1)
 polygon = PackedVector2Array(3, 27, 6, 27, 6, 24, 9, 24, 9, 21, 12, 21, 12, 35, 9, 35, 9, 32, 6, 32, 6, 29, 3, 29)
 
-[node name="Cabeca" type="TextureRect" parent="."]
+[node name="Cabeca" type="TextureRect" parent="." unique_id=1410533850]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 11.0
@@ -45,7 +47,8 @@ texture = ExtResource("2_cabeca")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="MolduraBarra" type="ColorRect" parent="."]
+[node name="MolduraBarra" type="ColorRect" parent="." unique_id=1693337312]
+layout_mode = 0
 offset_left = 20.0
 offset_top = 56.0
 offset_right = 64.0
@@ -53,7 +56,8 @@ offset_bottom = 66.0
 mouse_filter = 2
 color = Color(0.063, 0.067, 0.114, 1)
 
-[node name="Trilho" type="ColorRect" parent="."]
+[node name="Trilho" type="ColorRect" parent="." unique_id=1393417960]
+layout_mode = 0
 offset_left = 22.0
 offset_top = 58.0
 offset_right = 62.0
@@ -61,7 +65,8 @@ offset_bottom = 64.0
 mouse_filter = 2
 color = Color(0.251, 0.259, 0.341, 1)
 
-[node name="Barra" type="ColorRect" parent="Trilho"]
+[node name="Barra" type="ColorRect" parent="Trilho" unique_id=752730471]
+layout_mode = 0
 offset_right = 40.0
 offset_bottom = 6.0
 mouse_filter = 2
