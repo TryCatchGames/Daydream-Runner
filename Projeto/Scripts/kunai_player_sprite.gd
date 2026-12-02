@@ -19,7 +19,7 @@ func _build_frames() -> SpriteFrames:
 	_add_numbered(frames, &"Fall", "Kunai-Jump", "kunai", 9, 12, 12.0, true)
 	_add_numbered(frames, &"Idle", "Kunai-Idle", "kunai", 1, 8, 12.0, true)
 	_add_numbered(frames, &"Jump", "Kunai-Jump", "kunai", 1, 12, 12.0, true)
-	_add_numbered(frames, &"Running", "Kunai-Move", "kunai", 1, 8, 12.0, true)
+	_add_numbered(frames, &"Running", "Kunai-Move", "kunai", 2, 8, 12.0, true)
 	return frames
 
 

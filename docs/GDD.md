@@ -59,6 +59,7 @@ A referência a **80 km/h** no resumo descreve a fantasia de velocidade. Ela nã
 
 ### Corrida e combate
 
+- **Revisão confirmada em 02/12/2026 a pedido da equipe.** A animação de corrida usa a cadência definida no recurso SpriteFrames, independentemente da direção do jogador e da velocidade da esteira.
 - Os trechos de corrida alternam com combates nas paradas em semáforos.
 - Pequenos demônios voadores aparecem para atacar o ninja durante esses encontros.
 - **Revisão da equipe em 28/11/2026:** o diabo voador se aproxima e mantém distância do ninja, dispara uma bola de fogo a cada **7 segundos**, e cada bola causa **1 ponto de dano**. A bola tem hitbox própria e não pode ser destruída por ataques do jogador.

@@ -57,7 +57,6 @@
 [ext_resource type="Texture2D" uid="uid://b22em584vnf27" path="res://Sprites/frames/Katana-Jump/06katana.png" id="48_feq18"]
 [ext_resource type="Texture2D" uid="uid://dk4fdfrp4ao68" path="res://Sprites/frames/Katana-Jump/07katana.png" id="49_wcnj3"]
 [ext_resource type="Texture2D" uid="uid://c8ubqomcir5ci" path="res://Sprites/frames/Katana-Jump/08katana.png" id="50_jsob3"]
-[ext_resource type="Texture2D" uid="uid://cklwu5xyvgjey" path="res://Sprites/frames/Katana-Move/01katana.png" id="51_run01"]
 [ext_resource type="Texture2D" uid="uid://g166fu765860" path="res://Sprites/frames/Katana-Move/02katana.png" id="52_qavoy"]
 [ext_resource type="Texture2D" uid="uid://ckdsx2bi8yccn" path="res://Sprites/frames/Katana-Move/03katana.png" id="53_w4w4b"]
 [ext_resource type="Texture2D" uid="uid://cb0d101fx2w4e" path="res://Sprites/frames/Katana-Move/04katana.png" id="54_h5cax"]
@@ -301,9 +300,6 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("51_run01")
-}, {
-"duration": 1.0,
 "texture": ExtResource("52_qavoy")
 }, {
 "duration": 1.0,
@@ -355,7 +351,8 @@ shape = SubResource("CapsuleShape2D_tgwyo")
 material = SubResource("ShaderMaterial_hit_flash")
 position = Vector2(-23, -56)
 sprite_frames = SubResource("SpriteFrames_vi3pc")
-animation = &"Shuriken"
+animation = &"Running"
+frame_progress = 0.8410151
 centered = false
 
 [node name="SwordHitBox" type="Area2D" parent="." unique_id=736865969]
