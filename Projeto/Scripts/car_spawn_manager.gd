@@ -28,6 +28,9 @@ const FALLBACK_HALF_WIDTH := 180.0
 @export var spawn_position := Vector2(1480.0, 497.0)
 @export var auto_start := true
 
+@export_category("Velocidade dos veículos")
+@export var car_speed := 700.0
+
 var rng := RandomNumberGenerator.new()
 var _spawn_enabled := false
 var _sequence_index := 0
@@ -143,6 +146,8 @@ func _spawn_sequence() -> int:
 		if total_criado > 0:
 			x = anterior_x + borda_direita_anterior - limites.x + maxf(distance_between_cars, 0.0)
 		carro.position = Vector2(x, spawn_position.y)
+		if "CAR_SPEED" in carro:
+			carro.set("CAR_SPEED",car_speed)
 		container.add_child(carro)
 		car_spawned.emit(carro, _sequence_index, indice)
 		total_criado += 1

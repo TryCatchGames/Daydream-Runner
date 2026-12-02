@@ -10,7 +10,7 @@ const SPEED_NO_CONVEYOR = 400.0
 const DRAG_ACCELERATION = 8000.0
 const JUMP_VELOCITY = -450.0
 # Velocidades do dash em px/s; use valores positivos para ambas as direções.
-const DASH_SPEED_RIGHT := 850.0
+const DASH_SPEED_RIGHT := 550.0
 const DASH_SPEED_LEFT := 850.0
 const DASH_COOLDOWN := 0.5 # Segundos de espera após o fim do dash.
 const MAX_HEALTH := 6

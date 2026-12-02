@@ -109,7 +109,7 @@ texture = SubResource("ceu")
 
 [node name="Esteira" type="Node2D" parent="." unique_id=1673447847 node_paths=PackedStringArray("fachadas")]
 script = ExtResource("esteira")
-CAR_SPEED = 520.0
+CAR_SPEED = 600.0
 fachadas = NodePath("Quadras")
 
 [node name="Horizonte" type="Node2D" parent="Esteira" unique_id=2125836805]
@@ -226,6 +226,7 @@ maximum_sequence_interval = 3.0
 initial_spawn_delay = 1.4
 spawn_container_path = NodePath("../Trafego")
 auto_start = false
+car_speed = 740.0
 
 [node name="Inimigos" type="Node2D" parent="." unique_id=125326895]
 
@@ -234,6 +235,8 @@ auto_start = false
 [node name="Player" parent="." unique_id=678022917 instance=ExtResource("player")]
 position = Vector2(365, 610)
 scale = Vector2(2.4, 2.4)
+SPEED_LEFT = 760.0
+DASH_SPEED_LEFT = 860.0
 shuriken_enabled = true
 
 [node name="HUD" parent="." unique_id=1257583012 instance=ExtResource("hud")]

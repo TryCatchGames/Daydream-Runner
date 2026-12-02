@@ -5,14 +5,14 @@ const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
 
 # --- VARIÁVEIS DE BALANCEAMENTO ---
 const SPEED_RIGHT = 100.0
-const SPEED_LEFT = 750.0
+@export var SPEED_LEFT = 750.0
 const SPEED_NO_CONVEYOR = 400.0
-const DRAG_SPEED = 520.0
+var esteira_node: Node2D = null
 const DRAG_ACCELERATION = 8000.0
 const EXIT_RUN_ACCELERATION := 1600.0
 const JUMP_VELOCITY = -450.0
 const DASH_SPEED_RIGHT := 550.0
-const DASH_SPEED_LEFT := 850.0
+@export var DASH_SPEED_LEFT := 850.0
 const DASH_COOLDOWN := 0.5 # Segundos de espera após o fim do dash.
 const MAX_HEALTH := 6
 const SWORD_DAMAGE := 1
@@ -394,7 +394,8 @@ func _damage_enemy(body: Node2D) -> void:
 func _ready() -> void:
 	platform_on_leave = PLATFORM_ON_LEAVE_DO_NOTHING
 	add_to_group("player")
-	tem_esteira = get_tree().get_first_node_in_group("esteira") != null
+	esteira_node = get_tree().get_first_node_in_group("esteira")
+	tem_esteira = esteira_node != null
 	animated_sprite.animation_changed.connect(update_collision)
 	animated_sprite.animation_changed.connect(update_sprite_offset)
 	animated_sprite.animation_changed.connect(update_sword_hitbox)
@@ -521,7 +522,10 @@ func _physics_process(delta: float) -> void:
 			target_speed = SPEED_RIGHT if direction > 0 else SPEED_LEFT
 		velocity.x = direction * target_speed
 	else:
-		var target_speed_x := -DRAG_SPEED if tem_esteira else 0.0
+		var current_drag := 0.0
+		if tem_esteira and is_instance_valid(esteira_node):
+			current_drag = esteira_node.get_scroll_speed()
+		var target_speed_x := -current_drag
 		velocity.x = move_toward(
 			velocity.x,
 			target_speed_x,
