@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/luz_fase_2d.gd" id="config"]
+
+[node name="LuzFase2D" type="Node2D"]
+script = ExtResource("config")
+
+[node name="Ambiente" type="CanvasModulate" parent="."]
+color = Color(1, 0.99, 0.96, 1)
+
+[node name="Sol" type="DirectionalLight2D" parent="."]
+color = Color(1, 0.93, 0.81, 1)
+energy = 0.12
+shadow_enabled = false

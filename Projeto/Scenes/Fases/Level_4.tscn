@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cfherqvaybn8m"]
 
+[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="background"]
 [ext_resource type="PackedScene" uid="uid://csha5h3a0y7xp" path="res://Scenes/Spawners/CarSpawnManager.tscn" id="car_spawn_manager"]
 [ext_resource type="PackedScene" uid="uid://dkwbitx5bmyh6" path="res://Scenes/Outros/esquina_volta.tscn" id="curva0"]
@@ -90,6 +91,13 @@ avenida_comercial = SubResource("trecho1")
 bairro_residencial = SubResource("trecho2")
 rua_de_casa = SubResource("trecho3")
 proxima_fase = "uid://orkdb4lh43or"
+
+[node name="IluminacaoSolar" parent="." instance=ExtResource("lighting")]
+cor_ambiente = Color(1, 0.95, 0.89, 1)
+cor_sol = Color(1, 0.84, 0.68, 1)
+energia_sol = 0.14
+rotacao_sol_graus = 24.0
+altura_sol = 0.75
 
 [node name="Tarde" type="TextureRect" parent="." unique_id=517172993]
 offset_right = 1280.0

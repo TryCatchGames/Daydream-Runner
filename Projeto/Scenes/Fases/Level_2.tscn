@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bhdmn2ikmtt1k"]
 
+[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="background"]
 [ext_resource type="Texture2D" uid="uid://ck16i1orixdiy" path="res://Sprites/cenario/Predio_1.png" id="building_1"]
 [ext_resource type="Texture2D" uid="uid://cgisxkj0hj00a" path="res://Sprites/cenario/Predio_2.png" id="building_2"]
@@ -43,6 +44,13 @@ inimigo_voador = ExtResource("flying_enemy")
 coleta_tempo_extra = ExtResource("extra_time")
 obstaculos = Array[PackedScene]([null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null])
 power_ups_de_corrida = Array[PackedScene]([ExtResource("heart"), ExtResource("invincibility"), ExtResource("double_points")])
+
+[node name="IluminacaoSolar" parent="." instance=ExtResource("lighting")]
+cor_ambiente = Color(1, 0.99, 0.96, 1)
+cor_sol = Color(1, 0.93, 0.81, 1)
+energia_sol = 0.12
+rotacao_sol_graus = -20.0
+altura_sol = 0.8
 
 [node name="Ceu" type="TextureRect" parent="." unique_id=692434971]
 offset_right = 1280.0

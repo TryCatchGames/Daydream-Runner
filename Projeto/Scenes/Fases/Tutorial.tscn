@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://b3st8uhycn7kp"]
 
+[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" uid="uid://d1bh14yqybb5f" path="res://Scripts/tutorial.gd" id="1_uply3"]
 [ext_resource type="Script" uid="uid://dx8rut8lukolj" path="res://Scripts/esteiraTutorial.gd" id="2_q68x7"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="2_uply3"]
@@ -38,6 +39,13 @@ script = ExtResource("1_uply3")
 esteira = NodePath("Esteira")
 player = NodePath("Player")
 label_tutorial = NodePath("CanvasLayer/LabelTutorial")
+
+[node name="IluminacaoSolar" parent="." instance=ExtResource("lighting")]
+cor_ambiente = Color(1, 0.99, 0.96, 1)
+cor_sol = Color(1, 0.93, 0.81, 1)
+energia_sol = 0.12
+rotacao_sol_graus = -20.0
+altura_sol = 0.8
 
 [node name="Esteira" type="Node2D" parent="." unique_id=361319778]
 position = Vector2(-3, -237)

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c4il6a1gbg8je"]
 
+[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" path="res://Scripts/percurso_esquinas.gd" id="percurso"]
 [ext_resource type="PackedScene" path="res://Scenes/Outros/esquina_ida.tscn" id="curva0"]
 [ext_resource type="Script" uid="uid://d1bh14yqybb5f" path="res://Scripts/tutorial.gd" id="1_mxa1e"]
@@ -40,6 +41,13 @@ script = ExtResource("1_mxa1e")
 esteira = NodePath("Esteira")
 player = NodePath("Player")
 label_tutorial = NodePath("CanvasLayer/LabelTutorial")
+
+[node name="IluminacaoSolar" parent="." instance=ExtResource("lighting")]
+cor_ambiente = Color(1, 0.99, 0.96, 1)
+cor_sol = Color(1, 0.93, 0.81, 1)
+energia_sol = 0.12
+rotacao_sol_graus = -20.0
+altura_sol = 0.8
 
 [node name="Esteira" type="Node2D" parent="." unique_id=1897819963 node_paths=PackedStringArray("fachadas")]
 position = Vector2(-3, -237)
