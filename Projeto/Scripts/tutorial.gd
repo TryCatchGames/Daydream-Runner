@@ -67,6 +67,8 @@ func _transicionar_para_proxima_fase() -> void:
 		push_error("A cena seguinte ao tutorial não foi encontrada: %s" % proxima_fase)
 		return
 	_transicao_iniciada = true
+	if is_instance_valid(player):
+		player.clear_jump_buffer()
 	var pontuacao := 0
 	var sistema_score := get_node_or_null("HUD/ScoreSystem")
 	if sistema_score != null and sistema_score.has_method("get_score"):

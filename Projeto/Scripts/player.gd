@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const FastFall := preload("res://Scripts/fast_fall.gd")
+const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
 
 # --- VARIÁVEIS DE BALANCEAMENTO ---
 const SPEED_RIGHT = 200.0
@@ -47,6 +48,10 @@ const SHOOT_OFFSET_LEFT = Vector2(-32, 0)
 @export_range(0.0, 1200.0, 1.0, "or_greater", "suffix:px/s") var fast_fall_initial_speed := FastFall.INITIAL_SPEED
 @export_range(1.0, 1200.0, 1.0, "or_greater", "suffix:px/s") var fast_fall_max_speed := FastFall.MAX_SPEED
 
+@export_group("Jump Buffering")
+@export var jump_buffer_enabled := true
+@export_range(0.0, 1.0, 0.01, "or_greater", "suffix:s") var jump_buffer_duration := JumpBuffer.DEFAULT_DURATION
+
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var sword_hitbox: Area2D = $SwordHitBox
@@ -80,6 +85,7 @@ var tem_esteira := false
 var esteira: Node = null
 var air_jump_available := true
 var _fast_fall := FastFall.new()
+var _jump_buffer := JumpBuffer.new()
 var dashing := false
 var dash_direction := 1.0
 var dash_cooldown_timer := 0.0
@@ -266,6 +272,7 @@ func die() -> void:
 	if health <= 0 or _exit_run_speed > 0.0:
 		return
 	health = 0
+	clear_jump_buffer()
 	health_changed.emit(health, get_max_health())
 	_explode_body()
 	died.emit()
@@ -435,6 +442,10 @@ func start_dash() -> void:
 	# Reproduz a animação do dash.
 	animated_sprite.play("Dash")
 
+func clear_jump_buffer() -> void:
+	_jump_buffer.reset()
+
+
 func _physics_process(delta: float) -> void:
 	if _exit_run_speed > 0.0:
 		_process_exit_run(delta)
@@ -451,6 +462,7 @@ func _physics_process(delta: float) -> void:
 		shoot_cooldown_timer = maxf(shoot_cooldown_timer - delta, 0.0)
 
 	if animated_sprite.animation == "Aparecendo":
+		clear_jump_buffer()
 		velocity = Vector2.ZERO
 		return
 	
@@ -463,6 +475,13 @@ func _physics_process(delta: float) -> void:
 	):
 		start_dash()
 
+	var jumping := _jump_buffer.should_jump(
+		Input.is_action_just_pressed("pular"),
+		not dashing and air_jump_available,
+		jump_buffer_duration if jump_buffer_enabled else 0.0,
+		delta
+	)
+
 	# Enquanto o dash estiver ativo, ignora o movimento normal.
 	if dashing:
 		var dash_speed := DASH_SPEED_RIGHT if dash_direction > 0 else DASH_SPEED_LEFT
@@ -473,7 +492,6 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# 1–2. O pulo tem prioridade e exige um novo toque para cancelar a subida.
-	var jumping := Input.is_action_just_pressed("pular") and air_jump_available
 	if not is_on_floor():
 		var gravity_step := get_gravity() * delta
 		if fast_fall_enabled and not jumping:
@@ -577,6 +595,7 @@ func _update_running_animation_speed() -> void:
 func start_exit_run(speed: float = SPEED_NO_CONVEYOR) -> void:
 	if _exit_run_speed > 0.0 or health <= 0:
 		return
+	clear_jump_buffer()
 	_exit_run_speed = maxf(speed, 1.0)
 	attacking = false
 	attack_held = false
