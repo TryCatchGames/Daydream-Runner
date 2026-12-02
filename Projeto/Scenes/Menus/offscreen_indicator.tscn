@@ -12,6 +12,7 @@ offset_right = 70.0
 offset_bottom = 66.0
 mouse_filter = 2
 script = ExtResource("1_script")
+inicio_urgencia = 1.5
 
 [node name="Sombra" type="Polygon2D" parent="." unique_id=1380787759]
 position = Vector2(42, 28)

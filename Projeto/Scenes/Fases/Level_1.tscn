@@ -28,7 +28,8 @@
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="21_355gw"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="22_loop"]
 [ext_resource type="Script" uid="uid://b41lx5ky0xuns" path="res://Scripts/playerTutorial.gd" id="23_fd16j"]
-[ext_resource type="PackedScene" path="res://Scenes/Outros/LeftScreenExitWatchdog.tscn" id="24_exit_watchdog"]
+[ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
+[ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_chao"]
 
@@ -240,9 +241,17 @@ scale = Vector2(2.4, 2.4)
 script = ExtResource("23_fd16j")
 can_move = true
 
-[node name="LeftScreenExitWatchdog" parent="." instance=ExtResource("24_exit_watchdog")]
-
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("18_1oqio")]
+
+[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1131994067, 723870440) index="0" instance=ExtResource("indicador")]
+visible = false
+layout_mode = 0
+
+[node name="SobrevivenciaForaDaTela" type="Node" parent="." node_paths=PackedStringArray("jogador", "indicador")]
+script = ExtResource("sobrevivencia")
+jogador = NodePath("../Player")
+indicador = NodePath("../HUD/PortadoCarro/OffscreenIndicator")
+detectar_sprite_no_viewport = true
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=496261033]
 process_mode = 3
@@ -266,3 +275,5 @@ label_settings = SubResource("LabelSettings_mxa1e")
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/_edit_use_anchors_ = true
+
+[editable path="HUD"]

@@ -244,14 +244,12 @@ shuriken_enabled = true
 [node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1257583012, 723870440) index="0" unique_id=2056332452 instance=ExtResource("indicador")]
 visible = false
 layout_mode = 0
-inicio_urgencia = 1.5
 
 [node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=1537005648 node_paths=PackedStringArray("jogador", "indicador")]
 process_physics_priority = 2
 script = ExtResource("sobrevivencia")
 jogador = NodePath("../Player")
 indicador = NodePath("../HUD/PortadoCarro/OffscreenIndicator")
-borda_do_vidro = PackedVector2Array(96, 46, 81, 68, 81, 175, 87, 215, 87, 278, 93, 315, 93, 382, 98, 426, 98, 481, 105, 510, 116, 540, 126, 550, 145, 560)
 
 [node name="Interface" type="CanvasLayer" parent="." unique_id=625212386]
 layer = 2

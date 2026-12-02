@@ -69,6 +69,10 @@ A referência a **80 km/h** no resumo descreve a fantasia de velocidade. Ela nã
 
 Além do encontro descrito na fase 2 da campanha, a equipe confirmou em **10/11/2026** uma parada de **60 segundos dentro da cena `Level_1`**, após **20 segundos de corrida**, retomando a corrida na mesma cena ao terminar. O tempo de corrida até a parada e a duração da parada devem ser configuráveis. Essa decisão se refere à cena atual; a duração dos semáforos do tutorial e da volta para casa na campanha ainda precisa ser validada. O Figma apresenta uma regra mais abrangente, registrada na seção 8.
 
+### Sobrevivência fora da tela
+
+**Revisão confirmada pela equipe em 02/12/2026.** O indicador da volta para casa é o padrão do jogo. As cenas `Level_1`, `Level_2` e `Level_4` compartilham a cabeça do Ninjinha, a seta e a barra de tempo. Na `Level_1` e na `Level_2`, continuam valendo os cinco segundos a partir da saída completa do quadro do sprite pela esquerda do viewport, com recuo livre. A `Level_4` mantém a detecção pela janela do carro e o limite de recuo.
+
 ### Pausa
 
 **Confirmado em 02/12/2026, a pedido da equipe.** Todas as fases podem ser pausadas durante a partida. A tela de pausa permite continuar do ponto em que o jogo parou ou encerrar a partida atual e voltar ao menu principal. Na implementação atual, a tecla Esc abre e fecha a tela.

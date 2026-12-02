@@ -2,6 +2,7 @@ extends Node2D
 
 const Leaderboard := preload("res://Scripts/leaderboard.gd")
 const CarSpawnManagerScript := preload("res://Scripts/car_spawn_manager.gd")
+const Sobrevivencia := preload("res://Scripts/offscreen_survival.gd")
 const RESULTADOS := preload("res://Scenes/Menus/leaderboard_results.tscn")
 const MENU := "res://Scenes/Menus/menu_principal.tscn"
 const FASE_3 := "res://Scenes/Fases/Level_3.tscn"
@@ -39,6 +40,7 @@ const POSICOES_COLETA := [Vector2(900, 442), Vector2(540, 520), Vector2(700, 390
 @onready var gerenciador_carros: CarSpawnManagerScript = $CarSpawnManager
 @onready var inimigos: Node2D = $Inimigos
 @onready var coletas: Node2D = $Coletas
+@onready var sobrevivencia: Sobrevivencia = $SobrevivenciaForaDaTela
 
 var restante := 0.0
 var decorrido_no_semaforo := 0.0
@@ -208,6 +210,7 @@ func _concluir() -> void:
 	if encerrada:
 		return
 	encerrada = true
+	sobrevivencia.desativar()
 	gerenciador_carros.stop_spawning()
 	var pontuacao_final := score.finish()
 	get_node("/root/SaveManager").complete_stage(FASE, pontuacao_final)

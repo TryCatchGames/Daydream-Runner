@@ -3,6 +3,9 @@
 const WATCHDOG_SCENE := preload("res://Scenes/Outros/LeftScreenExitWatchdog.tscn")
 const CORRIDA_SCENES := [
 	"res://Scenes/Fases/Tutorial.tscn",
+]
+const OFFICIAL_INDICATOR := "res://Scenes/Menus/offscreen_indicator.tscn"
+const OFFICIAL_INDICATOR_SCENES := [
 	"res://Scenes/Fases/Level_1.tscn",
 	"res://Scenes/Fases/Level_2.tscn",
 	"res://Scenes/Fases/Level_4.tscn",
@@ -119,9 +122,17 @@ func verificar() -> void:
 			conferir(false, "%s deixa o jogador acessivel para testar o limite" % scene_path.get_file())
 		scene.queue_free()
 		await process_frame
+	for scene_path in OFFICIAL_INDICATOR_SCENES:
+		var scene := (load(scene_path) as PackedScene).instantiate()
+		var indicador := scene.get_node_or_null("HUD/PortadoCarro/OffscreenIndicator")
+		var sobrevivencia := scene.get_node_or_null("SobrevivenciaForaDaTela")
+		conferir(indicador != null and indicador.scene_file_path == OFFICIAL_INDICATOR
+				and sobrevivencia != null and scene.get_node_or_null("LeftScreenExitWatchdog") == null,
+				"%s usa o indicador oficial com um controlador" % scene_path.get_file())
+		scene.free()
 	for scene_path in BATTLE_SCENES:
 		var scene := (load(scene_path) as PackedScene).instantiate()
-		conferir(scene.get_node_or_null("LeftScreenExitWatchdog") == null, "%s não recebe a mecânica" % scene_path.get_file())
+		conferir(scene.get_node_or_null("LeftScreenExitWatchdog") == null, "%s não usa o indicador antigo" % scene_path.get_file())
 		scene.free()
 
 	if falhas > 0:
