@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/DoublePoints.tscn" id="double"]
 [ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="esteira"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="estrada"]
-[ext_resource type="PackedScene" path="res://Scenes/Outros/LeftScreenExitWatchdog.tscn" id="exit_watchdog"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
@@ -33,6 +32,9 @@
 [ext_resource type="Texture2D" uid="uid://bnsly14eswlqk" path="res://Sprites/cenario/Predio_Tributo.png" id="Predio_Tributo"]
 [ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="ranged"]
 [ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho"]
+
+[ext_resource type="PackedScene" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
+[ext_resource type="Script" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
 
 [sub_resource type="Resource" id="trecho0"]
 resource_name = "Saída da escola"
@@ -84,13 +86,14 @@ fill_to = Vector2(0, 1)
 
 [sub_resource type="WorldBoundaryShape2D" id="chao"]
 
-[node name="Level_4" type="Node2D" unique_id=542931330]
+[node name="Level_4" type="Node2D" unique_id=542931330 node_paths=PackedStringArray("sobrevivencia")]
 process_physics_priority = 1
 script = ExtResource("level")
 saida_da_escola = SubResource("trecho0")
 avenida_comercial = SubResource("trecho1")
 bairro_residencial = SubResource("trecho2")
 rua_de_casa = SubResource("trecho3")
+sobrevivencia = NodePath("SobrevivenciaForaDaTela")
 
 [node name="IluminacaoSolar" parent="." unique_id=1850229120 instance=ExtResource("lighting")]
 cor_ambiente = Color(1, 0.95, 0.89, 1)
@@ -234,9 +237,18 @@ scale = Vector2(2.4, 2.4)
 shuriken_enabled = true
 sincronizar_corrida_com_piso = true
 
-[node name="LeftScreenExitWatchdog" parent="." unique_id=1232432399 instance=ExtResource("exit_watchdog")]
-
 [node name="HUD" parent="." unique_id=1257583012 instance=ExtResource("hud")]
+
+[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1257583012, 723870440) index="0" unique_id=2056332452 instance=ExtResource("indicador")]
+visible = false
+anchors_preset = 0
+
+[node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=1537005648 node_paths=PackedStringArray("jogador", "indicador")]
+process_physics_priority = 2
+script = ExtResource("sobrevivencia")
+jogador = NodePath("../Player")
+indicador = NodePath("../HUD/PortadoCarro/OffscreenIndicator")
+borda_do_vidro = PackedVector2Array(96, 46, 81, 68, 81, 175, 87, 215, 87, 278, 93, 315, 93, 382, 98, 426, 98, 481, 105, 510, 116, 540, 126, 550, 145, 560)
 
 [node name="Interface" type="CanvasLayer" parent="." unique_id=625212386]
 layer = 2
@@ -267,3 +279,5 @@ stream = ExtResource("music")
 volume_db = -31.0
 autoplay = true
 parameters/looping = true
+
+[editable path="HUD"]

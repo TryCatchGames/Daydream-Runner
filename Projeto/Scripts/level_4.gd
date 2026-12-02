@@ -1,5 +1,6 @@
 extends Node2D
 
+const Sobrevivencia := preload("res://Scripts/offscreen_survival.gd")
 const Trecho := preload("res://Scripts/trecho_volta.gd")
 const Leaderboard := preload("res://Scripts/leaderboard.gd")
 const CarSpawnManagerScript := preload("res://Scripts/car_spawn_manager.gd")
@@ -19,6 +20,9 @@ const ALTURAS_INIMIGOS := [450, 350, 510, 405]
 ## Deixe vazio para voltar ao menu após o mapa enquanto a fase 5 está em produção.
 @export_file("*.tscn") var proxima_fase := ""
 @export_range(100.0, 800.0, 10.0) var velocidade_corrida_final := 400.0
+
+@export_group("Janela do carro")
+@export var sobrevivencia: Sobrevivencia
 
 @onready var esteira := $Esteira
 @onready var player := $Player
@@ -203,6 +207,8 @@ func _concluir() -> void:
 	if encerrada:
 		return
 	encerrada = true
+	if sobrevivencia != null:
+		sobrevivencia.desativar()
 	gerenciador_carros.stop_spawning()
 	var pontuacao_final := score.finish()
 	get_node("/root/SaveManager").complete_stage(FASE, pontuacao_final)

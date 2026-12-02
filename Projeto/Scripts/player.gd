@@ -244,14 +244,23 @@ func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
 	if is_instance_valid(attacker):
 		_apply_knockback_from(attacker)
 
-	health = maxi(health - amount, 0)
 	audio_hurt.play()
 	_flash_white()
+	if amount >= health:
+		die()
+	else:
+		health -= amount
+		health_changed.emit(health, get_max_health())
+
+## Derrota direta, inclusive quando o motivo não causa dano convencional.
+func die() -> void:
+	if health <= 0 or _exit_run_speed > 0.0:
+		return
+	health = 0
 	health_changed.emit(health, get_max_health())
-	if health == 0:
-		_explode_body()
-		died.emit()
-		queue_free()
+	_explode_body()
+	died.emit()
+	queue_free()
 
 func get_max_health() -> int:
 	return ($PowerUps as PlayerPowerUps).get_health_capacity(MAX_HEALTH)
