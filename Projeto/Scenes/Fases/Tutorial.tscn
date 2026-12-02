@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="19_yyrf6"]
 [ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="20_f7or6"]
 [ext_resource type="Script" uid="uid://b41lx5ky0xuns" path="res://Scripts/playerTutorial.gd" id="21_hs30v"]
+[ext_resource type="PackedScene" path="res://Scenes/Outros/LeftScreenExitWatchdog.tscn" id="22_exit_watchdog"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8f704"]
 size = Vector2(99969, 119.25)
@@ -182,6 +183,8 @@ position = Vector2(99.00001, 613)
 scale = Vector2(2.4, 2.4)
 script = ExtResource("21_hs30v")
 can_move = true
+
+[node name="LeftScreenExitWatchdog" parent="." instance=ExtResource("22_exit_watchdog")]
 
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("19_yyrf6")]
 

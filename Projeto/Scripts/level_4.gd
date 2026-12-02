@@ -90,7 +90,7 @@ func _ao_chegar_na_esquina(esquina: Node2D, automatica: bool) -> void:
 func _physics_process(delta: float) -> void:
 	if encerrada:
 		return
-	player.position.x = clampf(player.position.x, 78, 1190)
+	player.position.x = minf(player.position.x, 1190)
 	if em_batalha:
 		restante -= delta
 	else:
@@ -205,6 +205,7 @@ func _concluir() -> void:
 	encerrada = true
 	gerenciador_carros.stop_spawning()
 	var pontuacao_final := score.finish()
+	get_node("/root/SaveManager").complete_stage(FASE, pontuacao_final)
 	player.start_exit_run(velocidade_corrida_final)
 	player.get_node("PowerUps").clear_effects()
 	_limpar(inimigos)
@@ -226,10 +227,10 @@ func _concluir() -> void:
 
 
 func _continuar() -> void:
-	var destino := MENU
-	if not proxima_fase.is_empty() and ResourceLoader.exists(proxima_fase):
-		destino = proxima_fase
-	PhaseTransition.begin(get_tree(), FASE, FASE + 1, destino)
+	if proxima_fase.is_empty() or not ResourceLoader.exists(proxima_fase):
+		get_tree().change_scene_to_file(MENU)
+		return
+	PhaseTransition.begin(get_tree(), FASE, FASE + 1, proxima_fase)
 
 
 func _desacelerar_esteira() -> void:

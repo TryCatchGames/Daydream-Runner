@@ -4,6 +4,7 @@ const Leaderboard := preload("res://Scripts/leaderboard.gd")
 const CarSpawnManagerScript := preload("res://Scripts/car_spawn_manager.gd")
 const RESULTADOS := preload("res://Scenes/Menus/leaderboard_results.tscn")
 const MENU := "res://Scenes/Menus/menu_principal.tscn"
+const FASE_3 := "res://Scenes/Fases/Level_3.tscn"
 const FASE := 2
 const RANKING_ID := "level_2"
 const ALTURAS_INIMIGOS := [450.0, 350.0, 510.0, 405.0]
@@ -25,8 +26,8 @@ const POSICOES_COLETA := [Vector2(900, 442), Vector2(540, 520), Vector2(700, 390
 @export_range(1.0, 60.0, 0.5) var intervalo_coletas_min := 8.0
 @export_range(1.0, 60.0, 0.5) var intervalo_coletas_max := 14.0
 @export_group("Destino")
-## A fase 3 ainda não tem uma cena de campanha; depois do mapa, retorna ao menu.
-@export_file("*.tscn") var proxima_fase := ""
+## Destino da transição após os resultados da ida à escola.
+@export_file("*.tscn") var proxima_fase := FASE_3
 
 @onready var esteira := $Esteira
 @onready var percurso := $Esteira/Percurso
@@ -64,7 +65,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if encerrada or not is_instance_valid(player):
 		return
-	player.position.x = clampf(player.position.x, 78.0, 1190.0)
+	player.position.x = minf(player.position.x, 1190.0)
 	if em_batalha:
 		_processar_semaforo(delta)
 	else:
@@ -209,6 +210,7 @@ func _concluir() -> void:
 	encerrada = true
 	gerenciador_carros.stop_spawning()
 	var pontuacao_final := score.finish()
+	get_node("/root/SaveManager").complete_stage(FASE, pontuacao_final)
 	esteira.set_scrolling_enabled(false)
 	player.set("tem_esteira", false)
 	player.set("can_move", false)

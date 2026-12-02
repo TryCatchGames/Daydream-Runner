@@ -243,6 +243,7 @@ position = Vector2(1270, 360)
 shape = SubResource("WallShape")
 
 [node name="Player" parent="." unique_id=1984303831 instance=ExtResource("5_player")]
+shuriken_enabled = false
 position = Vector2(260, 615)
 scale = Vector2(2.4, 2.4)
 collision_layer = 4

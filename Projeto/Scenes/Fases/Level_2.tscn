@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://bhdmn2ikmtt1k"]
 
-[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="background"]
 [ext_resource type="Texture2D" uid="uid://ck16i1orixdiy" path="res://Sprites/cenario/Predio_1.png" id="building_1"]
 [ext_resource type="Texture2D" uid="uid://cgisxkj0hj00a" path="res://Sprites/cenario/Predio_2.png" id="building_2"]
@@ -14,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://csha5h3a0y7xp" path="res://Scenes/Spawners/CarSpawnManager.tscn" id="car_spawn_manager"]
 [ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="conveyor_script"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/DoublePoints.tscn" id="double_points"]
+[ext_resource type="PackedScene" path="res://Scenes/Outros/LeftScreenExitWatchdog.tscn" id="exit_watchdog"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraTime.tscn" id="extra_time"]
 [ext_resource type="PackedScene" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
 [ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="flying_enemy"]
@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="invincibility"]
 [ext_resource type="Script" uid="uid://d0d8lbknpguu" path="res://Scripts/level_2.gd" id="level_script"]
+[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="loop_script"]
 [ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="music"]
 [ext_resource type="PackedScene" path="res://Scenes/Personagens/player_kunai.tscn" id="player"]
@@ -45,12 +46,7 @@ coleta_tempo_extra = ExtResource("extra_time")
 obstaculos = Array[PackedScene]([null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null])
 power_ups_de_corrida = Array[PackedScene]([ExtResource("heart"), ExtResource("invincibility"), ExtResource("double_points")])
 
-[node name="IluminacaoSolar" parent="." instance=ExtResource("lighting")]
-cor_ambiente = Color(1, 0.99, 0.96, 1)
-cor_sol = Color(1, 0.93, 0.81, 1)
-energia_sol = 0.12
-rotacao_sol_graus = -20.0
-altura_sol = 0.8
+[node name="IluminacaoSolar" parent="." unique_id=398829441 instance=ExtResource("lighting")]
 
 [node name="Ceu" type="TextureRect" parent="." unique_id=692434971]
 offset_right = 1280.0
@@ -155,7 +151,6 @@ shape = SubResource("GroundBoundary")
 
 [node name="CarSpawnManager" parent="." unique_id=326883251 instance=ExtResource("car_spawn_manager")]
 initial_spawn_delay = 2.0
-distance_between_cars = 85.0
 spawn_container_path = NodePath("../Trafego")
 
 [node name="Inimigos" type="Node2D" parent="." unique_id=1195666787]
@@ -166,6 +161,8 @@ spawn_container_path = NodePath("../Trafego")
 position = Vector2(365, 610)
 scale = Vector2(2.4, 2.4)
 can_move = true
+
+[node name="LeftScreenExitWatchdog" parent="." unique_id=580608488 instance=ExtResource("exit_watchdog")]
 
 [node name="HUD" parent="." unique_id=243049962 instance=ExtResource("hud")]
 

@@ -10,6 +10,9 @@ const EXIT_RUN_ACCELERATION := 1600.0
 const JUMP_VELOCITY = -450.0
 const DASH_SPEED_RIGHT := 550.0
 const DASH_SPEED_LEFT := 700.0
+const RUNNING_REFERENCE_GROUND_SPEED := 720.0 # 200 px/s do jogador + esteira de 520 px/s.
+const RUNNING_REFERENCE_FRAME_COUNT := 8.0 # Ciclo completo usado pela Fase 2.
+const RUNNING_REFERENCE_ANIMATION_FPS := 12.0
 const DASH_COOLDOWN := 0.5 # Segundos de espera após o fim do dash.
 const MAX_HEALTH := 6
 const SWORD_DAMAGE := 1
@@ -29,6 +32,12 @@ const SWORD_FLIP_FIX = 26.0
 const ATTACK1_OFFSET_LEFT = Vector2(-32, 0)
 const ATTACK2_OFFSET_LEFT = Vector2(-32, 0)
 const SHOOT_OFFSET_LEFT = Vector2(-32, 0)
+
+@export_group("Animação")
+@export var sincronizar_corrida_com_piso := false
+
+@export_group("Arsenal")
+@export var shuriken_enabled := false
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision: CollisionShape2D = $CollisionShape2D
@@ -60,6 +69,7 @@ var sword_hit_targets: Dictionary = {}
 var damage_flash_tween: Tween
 var knockback_velocity := Vector2.ZERO
 var tem_esteira := false
+var esteira: Node = null
 var air_jump_available := true
 var dashing := false
 var dash_direction := 1.0
@@ -120,6 +130,8 @@ func attack() -> void:
 
 
 func executar_disparo() -> void:
+	if not _has_shuriken_access():
+		return
 	if attacking or shooting or dashing or shoot_cooldown_timer > 0.0:
 		return
 
@@ -140,6 +152,13 @@ func executar_disparo() -> void:
 	if SHOOT_FRAME == 0:
 		shuriken_spawned = true
 		atirar()
+
+
+func _has_shuriken_access() -> bool:
+	if not shuriken_enabled:
+		return false
+	var save_manager := get_node_or_null("/root/SaveManager")
+	return save_manager != null and bool(save_manager.get("shuriken_unlocked"))
 
 func _on_frame_changed() -> void:
 	if shooting and animated_sprite.animation == "Shuriken":
@@ -357,11 +376,13 @@ func _damage_enemy(body: Node2D) -> void:
 func _ready() -> void:
 	platform_on_leave = PLATFORM_ON_LEAVE_DO_NOTHING
 	add_to_group("player")
-	tem_esteira = get_tree().get_first_node_in_group("esteira") != null
+	esteira = get_tree().get_first_node_in_group("esteira")
+	tem_esteira = esteira != null
 	animated_sprite.animation_changed.connect(update_collision)
 	animated_sprite.animation_changed.connect(update_sprite_offset)
 	animated_sprite.animation_changed.connect(update_sword_hitbox)
 	animated_sprite.animation_changed.connect(_on_attack_animation_changed)
+	animated_sprite.animation_changed.connect(_reset_non_running_animation_speed)
 	animated_sprite.frame_changed.connect(update_sword_hitbox)
 	animated_sprite.frame_changed.connect(_on_frame_changed)
 	animated_sprite.animation_finished.connect(_on_animation_finished)
@@ -494,9 +515,38 @@ func _physics_process(delta: float) -> void:
 
 		elif direction != 0:
 			animated_sprite.play("Running")
+			if sincronizar_corrida_com_piso:
+				_update_running_animation_speed()
 
 		else:
 			animated_sprite.play("Idle")
+
+func _reset_non_running_animation_speed() -> void:
+	if animated_sprite.animation != &"Running":
+		animated_sprite.speed_scale = 1.0
+
+func _update_running_animation_speed() -> void:
+	var frames := animated_sprite.sprite_frames
+	if frames == null or not frames.has_animation(&"Running"):
+		return
+
+	var frame_count := float(frames.get_frame_count(&"Running"))
+	var animation_fps := frames.get_animation_speed(&"Running")
+	if frame_count <= 0.0 or animation_fps <= 0.0:
+		return
+
+	var surface_speed := 0.0
+	if not _is_on_car() and is_instance_valid(esteira) and esteira.has_method("get_scroll_speed"):
+		surface_speed = float(esteira.call("get_scroll_speed"))
+
+	# Na Fase 2, 8 quadros a 12 FPS correspondem a 720 px/s (200 + 520).
+	var ground_speed := absf(velocity.x + surface_speed)
+	animated_sprite.speed_scale = (
+		ground_speed
+		* frame_count
+		* RUNNING_REFERENCE_ANIMATION_FPS
+		/ (RUNNING_REFERENCE_GROUND_SPEED * RUNNING_REFERENCE_FRAME_COUNT * animation_fps)
+	)
 
 ## A fase encerra seus eventos e deixa o chão disponível para a corrida.
 func start_exit_run(speed: float = SPEED_NO_CONVEYOR) -> void:
@@ -547,6 +597,8 @@ func _process_exit_run(delta: float) -> void:
 func _play_exit_animation() -> void:
 	if is_on_floor():
 		animated_sprite.play(&"Running")
+		if sincronizar_corrida_com_piso:
+			_update_running_animation_speed()
 	elif velocity.y < 0.0:
 		animated_sprite.play(&"Jump")
 	else:

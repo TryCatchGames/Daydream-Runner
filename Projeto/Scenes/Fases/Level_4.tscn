@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://cfherqvaybn8m"]
 
-[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="background"]
 [ext_resource type="PackedScene" uid="uid://csha5h3a0y7xp" path="res://Scenes/Spawners/CarSpawnManager.tscn" id="car_spawn_manager"]
 [ext_resource type="PackedScene" uid="uid://dkwbitx5bmyh6" path="res://Scenes/Outros/esquina_volta.tscn" id="curva0"]
@@ -9,11 +8,13 @@
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/DoublePoints.tscn" id="double"]
 [ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="esteira"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="estrada"]
+[ext_resource type="PackedScene" path="res://Scenes/Outros/LeftScreenExitWatchdog.tscn" id="exit_watchdog"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="inv"]
 [ext_resource type="Script" uid="uid://i3gbligbllbn" path="res://Scripts/level_4.gd" id="level"]
+[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="loop"]
 [ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="melee"]
 [ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="music"]
@@ -90,9 +91,8 @@ saida_da_escola = SubResource("trecho0")
 avenida_comercial = SubResource("trecho1")
 bairro_residencial = SubResource("trecho2")
 rua_de_casa = SubResource("trecho3")
-proxima_fase = "uid://orkdb4lh43or"
 
-[node name="IluminacaoSolar" parent="." instance=ExtResource("lighting")]
+[node name="IluminacaoSolar" parent="." unique_id=1850229120 instance=ExtResource("lighting")]
 cor_ambiente = Color(1, 0.95, 0.89, 1)
 cor_sol = Color(1, 0.84, 0.68, 1)
 energia_sol = 0.14
@@ -107,6 +107,7 @@ texture = SubResource("ceu")
 
 [node name="Esteira" type="Node2D" parent="." unique_id=1673447847 node_paths=PackedStringArray("fachadas")]
 script = ExtResource("esteira")
+CAR_SPEED = 520.0
 fachadas = NodePath("Quadras")
 
 [node name="Horizonte" type="Node2D" parent="Esteira" unique_id=2125836805]
@@ -220,7 +221,6 @@ shape = SubResource("chao")
 minimum_sequence_interval = 1.5
 maximum_sequence_interval = 3.0
 initial_spawn_delay = 1.4
-distance_between_cars = 85.0
 spawn_container_path = NodePath("../Trafego")
 auto_start = false
 
@@ -231,6 +231,10 @@ auto_start = false
 [node name="Player" parent="." unique_id=678022917 instance=ExtResource("player")]
 position = Vector2(365, 610)
 scale = Vector2(2.4, 2.4)
+shuriken_enabled = true
+sincronizar_corrida_com_piso = true
+
+[node name="LeftScreenExitWatchdog" parent="." unique_id=1232432399 instance=ExtResource("exit_watchdog")]
 
 [node name="HUD" parent="." unique_id=1257583012 instance=ExtResource("hud")]
 

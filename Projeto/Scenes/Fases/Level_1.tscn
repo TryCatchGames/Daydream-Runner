@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="21_355gw"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="22_loop"]
 [ext_resource type="Script" uid="uid://b41lx5ky0xuns" path="res://Scripts/playerTutorial.gd" id="23_fd16j"]
+[ext_resource type="PackedScene" path="res://Scenes/Outros/LeftScreenExitWatchdog.tscn" id="24_exit_watchdog"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_chao"]
 
@@ -41,6 +42,8 @@ script = ExtResource("1_mxa1e")
 esteira = NodePath("Esteira")
 player = NodePath("Player")
 label_tutorial = NodePath("CanvasLayer/LabelTutorial")
+progressao_automatica_ao_fim = true
+proxima_fase = "res://Scenes/Fases/Level_2.tscn"
 
 [node name="IluminacaoSolar" parent="." instance=ExtResource("lighting")]
 cor_ambiente = Color(1, 0.99, 0.96, 1)
@@ -236,6 +239,8 @@ position = Vector2(99.00001, 613)
 scale = Vector2(2.4, 2.4)
 script = ExtResource("23_fd16j")
 can_move = true
+
+[node name="LeftScreenExitWatchdog" parent="." instance=ExtResource("24_exit_watchdog")]
 
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("18_1oqio")]
 
