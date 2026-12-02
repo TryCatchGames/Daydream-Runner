@@ -89,7 +89,7 @@ func _add_score_source(source_id: StringName, points: int) -> void:
 
 
 func _intro_sequence() -> void:
-	await get_tree().create_timer(2.4).timeout
+	await get_tree().create_timer(2.4, false).timeout
 	if not ended and is_instance_valid(intro_label):
 		intro_label.hide()
 
@@ -134,7 +134,7 @@ func _on_boss_died() -> void:
 	end_overlay.show()
 	await boss.tree_exited
 	SaveManager.complete_stage(3, score_system.get_score())
-	await get_tree().create_timer(0.55).timeout
+	await get_tree().create_timer(0.55, false).timeout
 	var destination := next_stage_path
 	if destination.is_empty() or not ResourceLoader.exists(destination):
 		destination = MAIN_MENU

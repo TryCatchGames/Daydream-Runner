@@ -220,7 +220,7 @@ func _concluir() -> void:
 	_limpar(inimigos)
 	_limpar(coletas)
 	aviso.text = "FASE CONCLUÍDA"
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0, false).timeout
 	$HUD.hide()
 	var resultados := RESULTADOS.instantiate()
 	add_child(resultados)

@@ -18,8 +18,6 @@ var _transicao_iniciada := false
 
 func _ready() -> void:
 	add_to_group("tutorial_manager")
-	# Permite que APENAS este nó funcione enquanto o jogo estiver em get_tree().paused = true
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as CharacterBody2D

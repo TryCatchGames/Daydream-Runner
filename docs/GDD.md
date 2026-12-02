@@ -65,6 +65,10 @@ A referência a **80 km/h** no resumo descreve a fantasia de velocidade. Ela nã
 
 Além do encontro descrito na fase 2 da campanha, a equipe confirmou em **10/11/2026** uma parada de **60 segundos dentro da cena `Level_1`**, após **20 segundos de corrida**, retomando a corrida na mesma cena ao terminar. O tempo de corrida até a parada e a duração da parada devem ser configuráveis. Essa decisão se refere à cena atual; a duração dos semáforos do tutorial e da volta para casa na campanha ainda precisa ser validada. O Figma apresenta uma regra mais abrangente, registrada na seção 8.
 
+### Pausa
+
+**Confirmado em 02/12/2026, a pedido da equipe.** Todas as fases podem ser pausadas durante a partida. A tela de pausa permite continuar do ponto em que o jogo parou ou encerrar a partida atual e voltar ao menu principal. Na implementação atual, a tecla Esc abre e fecha a tela.
+
 ### Transições entre fases
 
 Ao concluir uma fase que tenha uma próxima fase, exibir uma cena de transição com o mapa e o Ninjinha correndo do ponto da fase concluída até o ponto da próxima. Ao terminar a animação, iniciar a fase seguinte. A quinta fase continua encerrando o jogo.

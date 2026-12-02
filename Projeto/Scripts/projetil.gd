@@ -11,7 +11,7 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 	
 	# Auto-destrói após 3 segundos caso não acerte nada
-	get_tree().create_timer(3.0).timeout.connect(queue_free)
+	get_tree().create_timer(3.0, false).timeout.connect(queue_free)
 
 func _physics_process(delta: float) -> void:
 	global_position += direction * speed * delta

@@ -11,6 +11,7 @@
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="inv"]
 [ext_resource type="Script" uid="uid://i3gbligbllbn" path="res://Scripts/level_4.gd" id="level"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
@@ -31,10 +32,8 @@
 [ext_resource type="Texture2D" uid="uid://c8we628jrkr1k" path="res://Sprites/cenario/Predio_Restaurante.png" id="Predio_Restaurante"]
 [ext_resource type="Texture2D" uid="uid://bnsly14eswlqk" path="res://Sprites/cenario/Predio_Tributo.png" id="Predio_Tributo"]
 [ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="ranged"]
+[ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
 [ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho"]
-
-[ext_resource type="PackedScene" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
-[ext_resource type="Script" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
 
 [sub_resource type="Resource" id="trecho0"]
 resource_name = "Saída da escola"
@@ -129,6 +128,7 @@ position = Vector2(-90, -108.00001)
 scale = Vector2(1.2, 1.2)
 script = ExtResource("loop")
 speed_multiplier = 0.85
+warn_overlaps = false
 
 [node name="Predio_COTADA2" type="Sprite2D" parent="Esteira/Quadras" unique_id=1233336069]
 position = Vector2(833.0475, 146.00002)
@@ -234,14 +234,15 @@ auto_start = false
 [node name="Player" parent="." unique_id=678022917 instance=ExtResource("player")]
 position = Vector2(365, 610)
 scale = Vector2(2.4, 2.4)
-shuriken_enabled = true
 sincronizar_corrida_com_piso = true
+shuriken_enabled = true
 
 [node name="HUD" parent="." unique_id=1257583012 instance=ExtResource("hud")]
 
 [node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1257583012, 723870440) index="0" unique_id=2056332452 instance=ExtResource("indicador")]
 visible = false
-anchors_preset = 0
+layout_mode = 0
+inicio_urgencia = 1.5
 
 [node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=1537005648 node_paths=PackedStringArray("jogador", "indicador")]
 process_physics_priority = 2

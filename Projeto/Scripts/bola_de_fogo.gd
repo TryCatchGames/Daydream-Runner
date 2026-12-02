@@ -12,7 +12,7 @@ var acertou_jogador := false
 func _ready() -> void:
 	sprite.flip_h = direction.x > 0.0
 	body_entered.connect(_on_body_entered)
-	get_tree().create_timer(6.0).timeout.connect(queue_free)
+	get_tree().create_timer(6.0, false).timeout.connect(queue_free)
 
 
 func _physics_process(delta: float) -> void:

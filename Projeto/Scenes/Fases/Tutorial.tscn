@@ -35,7 +35,6 @@ outline_size = 5
 outline_color = Color(0, 0, 0, 1)
 
 [node name="Tutorial" type="Node2D" unique_id=126600753 node_paths=PackedStringArray("esteira", "player", "label_tutorial")]
-process_mode = 3
 script = ExtResource("1_uply3")
 esteira = NodePath("Esteira")
 player = NodePath("Player")
