@@ -27,7 +27,7 @@ A campanha tem **cinco fases**, acompanhando o tutorial, a ida à escola, um con
 ### Experiência desejada
 
 - **Felicidade da infância:** transmitir a alegria de transformar situações cotidianas em aventuras imaginárias.
-- **Liberdade de movimento:** permitir saltos, pulo duplo, dash e deslocamento para frente e para trás durante a corrida.
+- **Liberdade de movimento:** permitir saltos, pulo duplo, dash, Fast Fall e deslocamento para frente e para trás durante a corrida.
 - **Ação rápida e lúdica:** combinar desvio de obstáculos, combate e progressão de armas.
 - **Mundo vivo e colorido:** representar a imaginação infantil e dar identidade local ao cenário.
 
@@ -47,6 +47,8 @@ A campanha tem **cinco fases**, acompanhando o tutorial, a ida à escola, um con
 
 - O jogador pode se deslocar para frente e para trás, pular, executar pulo duplo e usar dash.
 - Pulo duplo e dash estão disponíveis desde o início; o tutorial ensina essas ações.
+- **Fast Fall, revisão confirmada em 02/12/2026.** A queda acelerada faz parte da movimentação básica desde o início, em todas as fases e nas batalhas contra chefes. No ar, S ou ↓ interrompe a subida e acelera a queda. Soltar a tecla restaura a gravidade normal e preserva a velocidade adquirida. O dash e os pulos têm prioridade. Após pular, é preciso pressionar a ação novamente. A mecânica funciona fora da tela, respeita os bloqueios de movimentação do tutorial e não causa dano, consumo de recursos ou recarga.
+- **Balanceamento do Fast Fall a validar.** Os valores iniciais são gravidade de 2,5×, impulso descendente de 250 px/s e limite de 1200 px/s durante a aceleração. O grupo **Fast Fall** do Inspector permite ajustar esses valores e desabilitar a mecânica por instância.
 - As velocidades do dash para a direita e para a esquerda devem ser ajustáveis individualmente no início dos scripts do player, como as velocidades de corrida (pedido da equipe em **16/11/2026**). Os valores de balanceamento continuam a validar.
 - O dash deve ter recarga para impedir usos consecutivos que permitam planar pela fase (pedido da equipe em **16/11/2026**). **Ajuste provisório de implementação, a validar:** espera de 0,5 segundo após o fim do dash, configurável por `DASH_COOLDOWN` nos scripts do player e do tutorial; um dash em andamento não pode ser reiniciado.
 - Nas fases de corrida, os carros são obstáculos a superar com saltos para evitar dano.
@@ -165,7 +167,7 @@ A entrega da exposição tem escopo restrito à [fase 4](../Projeto/Scenes/Fases
 | Momento | Arma ou habilidade | Papel definido |
 | --- | --- | --- |
 | Início do jogo | Kunai | Arma inicial de combate. |
-| Início do jogo | Pulo duplo e dash | Recursos de movimentação disponíveis desde o começo. |
+| Início do jogo | Pulo duplo, dash e Fast Fall | Recursos de movimentação disponíveis desde o começo. |
 | Início da batalha da fase 3 | Katana vermelha | Nova arma recebida como auxílio imaginado pela criança. |
 | Vitória sobre o chefe da fase 3 | Shuriken | Recompensa deixada pelo chefe; torna-se arma secundária de disparo, utilizável a partir da fase 4. |
 

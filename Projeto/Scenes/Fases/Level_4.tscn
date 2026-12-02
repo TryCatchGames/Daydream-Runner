@@ -236,6 +236,7 @@ position = Vector2(365, 610)
 scale = Vector2(2.4, 2.4)
 sincronizar_corrida_com_piso = true
 shuriken_enabled = true
+fast_fall_enabled = true
 
 [node name="HUD" parent="." unique_id=1257583012 instance=ExtResource("hud")]
 
