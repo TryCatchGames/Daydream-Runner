@@ -75,35 +75,40 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3fiaa"]
-size = Vector2(29, 22)
+size = Vector2(30, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3l2vh"]
+size = Vector2(44, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_02j6r"]
+size = Vector2(54, 32)
 
 [node name="Spell" type="Node2D" unique_id=369683207]
 script = ExtResource("1_ku5p1")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=884177235]
+scale = Vector2(1, 2)
 sprite_frames = SubResource("SpriteFrames_3fiaa")
 animation = &"Spell"
-frame = 13
+frame = 0
 
 [node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1277056812]
 
 [node name="HittBox" type="Area2D" parent="." unique_id=146904685]
+collision_layer = 0
+collision_mask = 4
 
 [node name="Topo" type="CollisionShape2D" parent="HittBox" unique_id=1694247431]
-position = Vector2(-1.5, -1)
+position = Vector2(0, 0)
 shape = SubResource("RectangleShape2D_3fiaa")
 disabled = true
 
 [node name="Inicial" type="CollisionShape2D" parent="HittBox" unique_id=172528641]
-position = Vector2(-9, 17)
+position = Vector2(0, 30)
 shape = SubResource("RectangleShape2D_3l2vh")
 disabled = true
 
 [node name="Final" type="CollisionShape2D" parent="HittBox" unique_id=1448352760]
-position = Vector2(-7, 35)
+position = Vector2(0, 62)
 shape = SubResource("RectangleShape2D_02j6r")
 disabled = true
