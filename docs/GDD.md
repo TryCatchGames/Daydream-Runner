@@ -177,6 +177,8 @@ O jogo deve ser colorido e vivo, com ação rápida e lúdica que reflita a imag
 
 A direção musical busca uma atmosfera de **16 bits**. O resumo relata a seleção de músicas gratuitas encontradas no YouTube ou no itch.io por combinarem com essa proposta; não apresenta uma lista de faixas ou suas licenças. A descrição mais específica de pixel art aparece no rascunho do Figma, registrada na seção 8.
 
+**Revisão confirmada pela equipe em 02/12/2026.** O menu principal tem um alto-falante branco no canto inferior direito que silencia ou reativa sua trilha. O menu de pausa oferece volume de 0% a 100% e restaura o último volume audível das trilhas das fases. Os dois ajustes são independentes e salvos localmente entre sessões. Os efeitos sonoros têm volume independente.
+
 ## 7. Ideias em discussão
 
 Os itens abaixo são possibilidades, não requisitos aprovados nem funcionalidades garantidas para a entrega.

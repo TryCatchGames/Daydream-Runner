@@ -1,7 +1,7 @@
 extends CharacterBody2D
 
 # --- VARIÁVEIS DE BALANCEAMENTO ---
-const SPEED_RIGHT = 50.0
+const SPEED_RIGHT = 200.0
 const SPEED_LEFT = 700.0
 const SPEED_NO_CONVEYOR = 400.0
 const DRAG_SPEED = 520.0

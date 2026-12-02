@@ -13,7 +13,6 @@ var _contact_shape: CollisionShape2D
 
 func _ready() -> void:
 	player.connect("died", clear_effects)
-	player.tree_exiting.connect(clear_effects)
 	_contact = Area2D.new()
 	_contact.collision_layer = 0
 	_contact.collision_mask = 10
@@ -45,10 +44,10 @@ func activate_invincibility(duration: float) -> void:
 func is_invincible() -> bool:
 	return invincibility_remaining > 0.0
 
-func get_health_capacity(base_health: int) -> int:
+func get_health_capacity(normal_health: int) -> int:
 	# Um coração extra pela metade continua visível; ao esvaziar, desaparece.
-	var extra := maxi(0, int(player.get("health")) - base_health)
-	return base_health + ceili(extra / 2.0) * 2
+	var extra := maxi(0, int(player.get("health")) - normal_health)
+	return normal_health + ceili(extra / 2.0) * 2
 
 func restore_heart() -> void:
 	var health := int(player.get("health"))
@@ -66,16 +65,20 @@ func _defeat_on_contact(body: Node2D) -> void:
 
 ## Chamar também ao concluir uma fase sem remover o jogador da árvore.
 func clear_effects() -> void:
-	double_points_remaining = 0.0
-	invincibility_remaining = 0.0
+	_reset_effects()
 	if is_instance_valid(player):
-		player.set("health", mini(int(player.get("health")), base_health))
 		player.emit_signal("health_changed", int(player.get("health")), base_health)
 	queue_redraw()
 
 func _exit_tree() -> void:
+	# Na desmontagem da cena, o HUD já pode ter saído da árvore.
+	_reset_effects()
+
+func _reset_effects() -> void:
 	double_points_remaining = 0.0
 	invincibility_remaining = 0.0
+	if is_instance_valid(player):
+		player.set("health", mini(int(player.get("health")), base_health))
 
 func _draw() -> void:
 	if not is_invincible() or not is_instance_valid(body_shape):

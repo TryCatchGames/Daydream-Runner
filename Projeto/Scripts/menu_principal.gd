@@ -9,8 +9,11 @@ const WOBBLE_SPEED := 3.0
 const TITLE_LETTER_SCALE := 1.3
 const TITLE_LETTER_ANIMATION_DURATION := 0.05
 const TITLE_LETTER_GAP := 0.025
+const MENU_SPEAKER := preload("res://Sprites/HUD/menu_speaker.png")
+const MENU_SPEAKER_MUTED := preload("res://Sprites/HUD/menu_speaker_muted.png")
 
 @onready var title_label: Label = $Label
+@onready var _music_button: Button = $MusicMute
 
 var menu_buttons: Array[Button] = []
 var title_letters: Array[Label] = []
@@ -20,9 +23,11 @@ var button_wobble_times: Dictionary = {}
 
 func _ready() -> void:
 	_setup_title_letters()
+	_music_button.pressed.connect(_toggle_menu_music)
+	_update_music_button()
 
 	for child in get_children():
-		if child is Button:
+		if child is Button and child != _music_button:
 			var button := child as Button
 			button_wobble_times[button] = randf_range(0.0, TAU)
 			menu_buttons.append(button)
@@ -31,6 +36,17 @@ func _ready() -> void:
 			button.mouse_entered.connect(_on_button_mouse_entered.bind(button))
 			button.mouse_exited.connect(_on_button_mouse_exited.bind(button))
 			button.pressed.connect(_on_menu_button_pressed.bind(button))
+
+
+func _toggle_menu_music() -> void:
+	MusicSettings.toggle_menu_mute()
+	_update_music_button()
+
+
+func _update_music_button() -> void:
+	var muted := MusicSettings.is_menu_muted()
+	_music_button.icon = MENU_SPEAKER_MUTED if muted else MENU_SPEAKER
+	_music_button.tooltip_text = "Restaurar música do menu" if muted else "Silenciar música do menu"
 
 
 func _setup_title_letters() -> void:

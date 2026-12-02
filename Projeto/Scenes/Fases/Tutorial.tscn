@@ -199,7 +199,9 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=953670631]
+process_mode = 3
 stream = ExtResource("20_f7or6")
 volume_db = -31.0
 autoplay = true
+bus = &"Music"
 parameters/looping = true

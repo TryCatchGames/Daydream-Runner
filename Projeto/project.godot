@@ -17,6 +17,7 @@ config/icon="uid://dacm5nw2eovmy"
 
 [autoload]
 
+MusicSettings="*res://Scripts/music_settings.gd"
 MenuMusic="*res://Scripts/musica_menu.gd"
 SaveManager="*res://Scripts/save_manager.gd"
 

@@ -15,6 +15,7 @@ func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	_player.stream = music
 	_player.volume_db = -18.0
+	_player.bus = MusicSettings.MENU_BUS_NAME
 	add_child(_player)
 
 	get_tree().scene_changed.connect(_sync_with_current_scene)

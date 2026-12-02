@@ -176,7 +176,9 @@ func _criar_coleta() -> void:
 func _atualizar_aviso() -> void:
 	aviso.visible = em_batalha or restante > duracao_corrida - 3 or restante <= 3
 	if em_batalha:
-		aviso.text = "SEMÁFORO %d   %02d:%02d" % [percurso.paradas.find(esquina_atual) + 1, ceili(restante) / 60, ceili(restante) % 60]
+		var segundos := ceili(restante)
+		var minutos := int(segundos / 60.0)
+		aviso.text = "SEMÁFORO %d   %02d:%02d" % [percurso.paradas.find(esquina_atual) + 1, minutos, segundos % 60]
 	elif indice == trechos.size() - 1:
 		aviso.text = "CHEGANDO EM CASA"
 	elif restante <= 3:

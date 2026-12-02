@@ -3,12 +3,21 @@
 [ext_resource type="Script" uid="uid://cl6vspfsxlumq" path="res://Scripts/menu_principal.gd" id="1_menu"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="2_font"]
 [ext_resource type="Texture2D" uid="uid://btjgwwh3halnk" path="res://Sprites/HUD/Menu Background.png" id="3_background"]
+[ext_resource type="Texture2D" uid="uid://c7l227kjxqrrx" path="res://Sprites/HUD/menu_speaker.png" id="4_music"]
 
 [sub_resource type="LabelSettings" id="TitleSettings"]
 font = ExtResource("2_font")
 font_size = 64
 
 [sub_resource type="StyleBoxEmpty" id="ButtonStyle"]
+
+[sub_resource type="StyleBoxFlat" id="MusicFocus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.85)
 
 [node name="MenuPrincipal" type="Control" unique_id=57680211]
 layout_mode = 3
@@ -124,6 +133,7 @@ offset_right = -486.0
 offset_bottom = 107.0
 grow_horizontal = 2
 grow_vertical = 2
+focus_neighbor_bottom = NodePath("../MusicMute")
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("ButtonStyle")
@@ -132,3 +142,30 @@ theme_override_styles/hover = SubResource("ButtonStyle")
 theme_override_styles/disabled = SubResource("ButtonStyle")
 theme_override_styles/focus = SubResource("ButtonStyle")
 text = "Sair"
+
+[node name="MusicMute" type="Button" parent="." unique_id=1754587742]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -88.0
+offset_top = -125.0
+offset_right = -44.0
+offset_bottom = -81.0
+grow_horizontal = 0
+grow_vertical = 0
+scale = Vector2(2, 2)
+tooltip_text = "Silenciar música do menu"
+focus_neighbor_left = NodePath("../Sair")
+mouse_default_cursor_shape = 2
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 0.65)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 0.82)
+theme_override_styles/normal = SubResource("ButtonStyle")
+theme_override_styles/pressed = SubResource("ButtonStyle")
+theme_override_styles/hover = SubResource("ButtonStyle")
+theme_override_styles/focus = SubResource("MusicFocus")
+icon = ExtResource("4_music")
+icon_alignment = 1

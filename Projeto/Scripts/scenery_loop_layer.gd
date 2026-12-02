@@ -173,24 +173,24 @@ func _collect_rects(node: Node, parent_transform: Transform2D, parent_visible: b
 	if item.is_set_as_top_level():
 		issues.append("%s: Top Level ignora a transformação da camada; desative-o." % node.name)
 		return
-	var transform := parent_transform * item.get_transform()
+	var item_transform := parent_transform * item.get_transform()
 	var shown := parent_visible and item.visible
 	if shown and (node is Sprite2D or node is TextureRect):
 		if node.texture == null:
 			notices.append("%s: sem textura; não contribui para os limites." % node.name)
-		elif not is_zero_approx(transform.x.y) or not is_zero_approx(transform.y.x):
+		elif not is_zero_approx(item_transform.x.y) or not is_zero_approx(item_transform.y.x):
 			notices.append("%s: rotação ou inclinação usa limites retangulares; confira áreas transparentes na emenda." % node.name)
 	if shown and node is Sprite2D and node.texture != null:
-		var rect: Rect2 = transform * node.get_rect()
+		var rect: Rect2 = item_transform * node.get_rect()
 		if rect.size.x > 0.0:
 			rectangles.append(rect)
 	elif shown and node is TextureRect and node.texture != null:
 		if node.stretch_mode not in [TextureRect.STRETCH_SCALE, TextureRect.STRETCH_TILE]:
 			issues.append("%s: TextureRect deve usar Scale ou Tile para medir a área desenhada." % node.name)
 		else:
-			rectangles.append(transform * Rect2(Vector2.ZERO, node.size))
+			rectangles.append(item_transform * Rect2(Vector2.ZERO, node.size))
 	for child in node.get_children():
-		_collect_rects(child, transform, shown, rectangles, issues, notices)
+		_collect_rects(child, item_transform, shown, rectangles, issues, notices)
 
 
 func _layout_warnings(layout: Dictionary) -> PackedStringArray:

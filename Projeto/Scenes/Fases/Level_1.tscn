@@ -245,9 +245,11 @@ can_move = true
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("18_1oqio")]
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=496261033]
+process_mode = 3
 stream = ExtResource("19_g22in")
 volume_db = -31.0
 autoplay = true
+bus = &"Music"
 parameters/looping = true
 
 [node name="Invincibility" parent="." unique_id=412661681 instance=ExtResource("21_355gw")]

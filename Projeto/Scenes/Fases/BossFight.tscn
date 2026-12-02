@@ -86,9 +86,11 @@ zoom = Vector2(0.7, 0.7)
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("8_3smpa")]
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=2112129124]
+process_mode = 3
 stream = ExtResource("7_0lw3g")
 volume_db = -10.0
 autoplay = true
+bus = &"Music"
 parameters/looping = true
 
 [node name="Boss1" parent="." unique_id=1753334350 instance=ExtResource("8_0lw3g")]

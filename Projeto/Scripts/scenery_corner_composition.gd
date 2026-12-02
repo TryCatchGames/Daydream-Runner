@@ -64,7 +64,8 @@ func configurar(estrada: SceneryLoopLayer, fachadas: SceneryLoopLayer, percurso:
 	_fachadas.add_child(_fachadas_visiveis)
 	reservas.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.inicio < b.inicio)
 	var inicio := minf(_periodo_fachadas.position.x, 0.0)
-	var anterior: Texture2D
+	# A primeira quadra começa sem uma fachada de esquina à esquerda.
+	var anterior: Texture2D = null
 	for reserva in reservas:
 		if reserva.inicio > inicio:
 			_adicionar_quadra(inicio, reserva.inicio, anterior, reserva.primeira)
@@ -162,10 +163,14 @@ func _adicionar_quadra(inicio: float, fim: float, anterior: Texture2D, seguinte:
 func _planejar_fachadas(quantidade: int, anterior: Texture2D, seguinte: Texture2D) -> Array[Texture2D]:
 	var trocas: Array[Texture2D] = []
 	var periodo := _grupos.size()
+	if periodo == 0:
+		return trocas
 	var total := quantidade if quantidade >= 0 else periodo * 2
-	var penultima: Texture2D
-	var antepenultima: Texture2D
-	var inicio_repeticao: Texture2D
+	# O histórico começa apenas com a fachada anterior, quando houver.
+	var penultima: Texture2D = null
+	var antepenultima: Texture2D = null
+	# A primeira textura do ciclo repetido é conhecida ao planejar sua entrada.
+	var inicio_repeticao: Texture2D = null
 	var avisou := false
 	for i in total:
 		var grupo := _grupos[i % periodo]

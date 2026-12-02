@@ -276,9 +276,11 @@ theme_override_fonts/font = ExtResource("font")
 text = "TENTAR DE NOVO"
 
 [node name="Musica" type="AudioStreamPlayer" parent="." unique_id=1982864932]
+process_mode = 3
 stream = ExtResource("music")
 volume_db = -31.0
 autoplay = true
+bus = &"Music"
 parameters/looping = true
 
 [editable path="HUD"]

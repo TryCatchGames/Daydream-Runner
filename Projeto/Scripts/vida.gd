@@ -19,27 +19,35 @@ const HEART_BLINK_HALF: Texture2D = preload("res://Sprites/HUD/blink_half_heart.
 var player: Node
 var previous_health: int = -1
 
-# Identifica animações antigas para que possam ser canceladas.
-var blink_versions: Dictionary = {}
-var blink_generation := 0
+var _blink_tween: Tween
+
+
+func _enter_tree() -> void:
+	call_deferred("_connect_to_player")
 
 
 func _ready() -> void:
 	add_theme_constant_override("separation", heart_spacing)
-	call_deferred("_connect_to_player")
+
+
+func _exit_tree() -> void:
+	_cancel_blink()
+	if is_instance_valid(player) and player.is_connected("health_changed", _on_health_changed):
+		player.disconnect("health_changed", _on_health_changed)
+	player = null
+	previous_health = -1
 
 
 func _connect_to_player() -> void:
+	if not is_inside_tree() or is_instance_valid(player):
+		return
 	player = get_tree().get_first_node_in_group("player")
 
 	if player == null:
 		push_error("HUD: nenhum jogador encontrado no grupo 'player'.")
 		return
 
-	var callback := Callable(self, "_on_health_changed")
-
-	if not player.is_connected("health_changed", callback):
-		player.connect("health_changed", callback)
+	player.connect("health_changed", _on_health_changed)
 
 	# Inicializa os corações sem executar a animação de dano.
 	_on_health_changed(
@@ -49,6 +57,9 @@ func _connect_to_player() -> void:
 
 
 func _on_health_changed(current_health: int, max_health: int) -> void:
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+	_cancel_blink()
 	var tomou_dano := (
 		previous_health >= 0
 		and current_health < previous_health
@@ -77,9 +88,6 @@ func _on_health_changed(current_health: int, max_health: int) -> void:
 		remove_child(last_heart)
 		last_heart.queue_free()
 
-	# Cura e remoção de extras também invalidam animações de dano antigas.
-	blink_generation += 1
-	blink_versions.clear()
 	# Atualiza o estado normal de todos os corações.
 	for i in range(heart_count):
 		var heart := get_child(i) as TextureRect
@@ -127,49 +135,23 @@ func _get_blink_texture(
 
 
 func _blink_heart(index: int, current_health: int) -> void:
-	if index < 0 or index >= get_child_count():
+	if blink_cycles <= 0:
 		return
-
 	var heart := get_child(index) as TextureRect
-
-	if heart == null:
-		return
-
-	var heart_id: int = heart.get_instance_id()
-
-	# Invalida uma animação anterior deste mesmo coração.
-	var version := blink_generation
-	blink_versions[heart_id] = version
-
 	var blink_texture := _get_blink_texture(index, current_health)
 	var normal_texture := _get_heart_texture(index, current_health)
 
-	# Alterna entre a textura piscante e a textura normal.
+	heart.texture = blink_texture
+	_blink_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	for cycle in range(blink_cycles):
-		if not _blink_is_current(heart, heart_id, version):
-			return
-
-		heart.texture = blink_texture
-		await get_tree().create_timer(blink_interval, false).timeout
-
-		if not _blink_is_current(heart, heart_id, version):
-			return
-
-		heart.texture = normal_texture
-		await get_tree().create_timer(blink_interval, false).timeout
-
-	# Garante que a textura termine no estado correto.
-	if _blink_is_current(heart, heart_id, version):
-		heart.texture = normal_texture
-		blink_versions.erase(heart_id)
+		if cycle > 0:
+			_blink_tween.tween_interval(blink_interval)
+			_blink_tween.tween_callback(heart.set.bind("texture", blink_texture))
+		_blink_tween.tween_interval(blink_interval)
+		_blink_tween.tween_callback(heart.set.bind("texture", normal_texture))
 
 
-func _blink_is_current(
-	heart,
-	heart_id: int,
-	version: int
-) -> bool:
-	return (
-		is_instance_valid(heart)
-		and int(blink_versions.get(heart_id, -1)) == version
-	)
+func _cancel_blink() -> void:
+	if _blink_tween != null:
+		_blink_tween.kill()
+		_blink_tween = null
