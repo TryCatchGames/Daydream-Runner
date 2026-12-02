@@ -96,9 +96,10 @@ func align_segments() -> void:
 	var layout := _measure_layout()
 	if not layout.issues.is_empty() or layout.entries.is_empty():
 		return
-	var history: EditorUndoRedoManager
+	var history: Object
 	if Engine.is_editor_hint():
-		history = EditorInterface.get_editor_undo_redo()
+		# O singleton do editor não existe nas versões exportadas.
+		history = Engine.get_singleton(&"EditorInterface").get_editor_undo_redo()
 		history.create_action("Encaixar trechos do cenário", UndoRedo.MERGE_DISABLE, self)
 	var cursor: float = layout.entries[0].rect.position.x
 	for entry in layout.entries:
