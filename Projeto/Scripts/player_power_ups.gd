@@ -16,7 +16,7 @@ func _ready() -> void:
 	player.tree_exiting.connect(clear_effects)
 	_contact = Area2D.new()
 	_contact.collision_layer = 0
-	_contact.collision_mask = 2
+	_contact.collision_mask = 10
 	_contact_shape = CollisionShape2D.new()
 	_contact_shape.shape = body_shape.shape.duplicate()
 	# Uma margem pequena detecta também corpos que a física mantém separados.

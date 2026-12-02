@@ -1,0 +1,160 @@
+extends Node2D
+
+const STAGE_FOUR := "res://Scenes/Fases/Level_4.tscn"
+const MAIN_MENU := "res://Scenes/Menus/menu_principal.tscn"
+const TRANSITION_SCRIPT: Script = preload("res://Scripts/transicao_fase.gd")
+
+@export_group("Limites da arena")
+@export_range(0.0, 200.0, 1.0) var arena_left_limit := 30.0
+@export_range(1080.0, 1280.0, 1.0) var arena_right_limit := 1250.0
+@export_range(450.0, 700.0, 1.0) var floor_height := 615.0
+
+@export_group("Pontuação da batalha")
+@export_range(0, 99999, 1) var points_per_boss_hit := 25
+@export_range(0, 99999, 1) var points_for_victory := 500
+
+@export_group("Progressão")
+@export_file("*.tscn") var next_stage_path := STAGE_FOUR
+
+@onready var player: CharacterBody2D = $Player
+@onready var boss: Boss1 = $Boss1
+@onready var camera: Camera2D = $Camera2D
+@onready var floor_body: StaticBody2D = $Arena/Floor
+@onready var floor_shape: CollisionShape2D = $Arena/Floor/CollisionShape2D
+@onready var left_wall: StaticBody2D = $Arena/WallLeft
+@onready var right_wall: StaticBody2D = $Arena/WallRight
+@onready var left_wall_shape: CollisionShape2D = $Arena/WallLeft/CollisionShape2D
+@onready var right_wall_shape: CollisionShape2D = $Arena/WallRight/CollisionShape2D
+@onready var score_system: ScoreSystem = $HUD/ScoreSystem
+@onready var boss_health_bar: ProgressBar = $BossHUD/BossHealth
+@onready var boss_health_text: Label = $BossHUD/BossHealthText
+@onready var intro_label: Label = $Interface/Intro
+@onready var end_overlay: ColorRect = $Interface/EndOverlay
+@onready var end_title: Label = $Interface/EndOverlay/Center/Panel/Content/Title
+@onready var end_message: Label = $Interface/EndOverlay/Center/Panel/Content/Message
+@onready var retry_button: Button = $Interface/EndOverlay/Center/Panel/Content/Retry
+@onready var menu_button: Button = $Interface/EndOverlay/Center/Panel/Content/Menu
+
+var ended := false
+var last_boss_health := 20
+
+
+func _ready() -> void:
+	_configure_arena()
+	camera.position = Vector2(640.0, 360.0)
+	camera.zoom = Vector2.ONE
+	camera.enabled = true
+	player.set("tem_esteira", false)
+	$HUD/PortadoCarro.hide()
+
+	last_boss_health = boss.health
+	boss_health_bar.max_value = boss.max_health
+	boss_health_bar.value = boss.health
+	_update_boss_health_text(boss.health, boss.max_health)
+	boss.health_changed.connect(_on_boss_health_changed)
+	boss.died.connect(_on_boss_died)
+	player.connect("died", Callable(self, "_on_player_died"))
+	retry_button.pressed.connect(_retry)
+	menu_button.pressed.connect(_return_to_menu)
+	_add_battle_score_sources()
+	_intro_sequence()
+
+
+func _configure_arena() -> void:
+	var wall_shape := left_wall_shape.shape as RectangleShape2D
+	var right_shape := right_wall_shape.shape as RectangleShape2D
+	var ground_rectangle := floor_shape.shape as RectangleShape2D
+	if wall_shape != null:
+		left_wall.position = Vector2(arena_left_limit - wall_shape.size.x * 0.5, 360.0)
+		left_wall_shape.position = Vector2.ZERO
+	if right_shape != null:
+		right_wall.position = Vector2(arena_right_limit + right_shape.size.x * 0.5, 360.0)
+		right_wall_shape.position = Vector2.ZERO
+	if ground_rectangle != null:
+		floor_body.position = Vector2(640.0, floor_height + ground_rectangle.size.y * 0.5)
+		floor_shape.position = Vector2.ZERO
+	$Backdrop/FloorVisual.position.y = floor_height
+
+
+func _add_battle_score_sources() -> void:
+	_add_score_source(&"boss_hit", points_per_boss_hit)
+	_add_score_source(&"boss_defeated", points_for_victory)
+
+
+func _add_score_source(source_id: StringName, points: int) -> void:
+	var source := ScoreSource.new()
+	source.id = source_id
+	source.points = points
+	score_system.sources.append(source)
+
+
+func _intro_sequence() -> void:
+	await get_tree().create_timer(2.4).timeout
+	if not ended and is_instance_valid(intro_label):
+		intro_label.hide()
+
+
+func _on_boss_health_changed(current_health: int, maximum_health: int) -> void:
+	boss_health_bar.max_value = maximum_health
+	boss_health_bar.value = current_health
+	_update_boss_health_text(current_health, maximum_health)
+	if current_health < last_boss_health and not ended:
+		score_system.award(&"boss_hit")
+	last_boss_health = current_health
+
+
+func _update_boss_health_text(current_health: int, maximum_health: int) -> void:
+	boss_health_text.text = "BOSS1   %02d / %02d" % [current_health, maximum_health]
+
+
+func _on_player_died() -> void:
+	if ended:
+		return
+	ended = true
+	_stop_battle()
+	end_title.text = "FIM DE JOGO"
+	end_message.text = "PONTUAÇÃO %05d" % score_system.get_score()
+	retry_button.show()
+	end_overlay.show()
+	retry_button.grab_focus()
+
+
+func _on_boss_died() -> void:
+	if ended:
+		return
+	ended = true
+	score_system.award(&"boss_defeated")
+	player.set_physics_process(false)
+	_clear_spells()
+	boss_health_bar.get_parent().hide()
+	end_title.text = "VITÓRIA!"
+	end_message.text = "SHURIKEN OBTIDA\nPONTUAÇÃO %05d" % score_system.get_score()
+	retry_button.hide()
+	menu_button.hide()
+	end_overlay.show()
+	await boss.tree_exited
+	SaveManager.complete_stage(3, score_system.get_score())
+	await get_tree().create_timer(0.55).timeout
+	var destination := next_stage_path
+	if destination.is_empty() or not ResourceLoader.exists(destination):
+		destination = MAIN_MENU
+	TRANSITION_SCRIPT.begin(get_tree(), 3, 4, destination)
+
+
+func _stop_battle() -> void:
+	player.set_physics_process(false)
+	boss.call("stop_battle")
+	_clear_spells()
+
+
+func _clear_spells() -> void:
+	for spell in get_tree().get_nodes_in_group("boss_spell"):
+		spell.queue_free()
+
+
+func _retry() -> void:
+	get_tree().reload_current_scene()
+
+
+func _return_to_menu() -> void:
+	get_tree().change_scene_to_file(MAIN_MENU)

@@ -193,7 +193,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("40_dx6x6")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"Idle",
 "speed": 5.0
 }, {
@@ -222,13 +222,13 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("64_n4753")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"Walk",
 "speed": 5.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3l2vh"]
-size = Vector2(46, 58)
+size = Vector2(46, 54)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3fiaa"]
 size = Vector2(45, 20)
@@ -237,6 +237,8 @@ size = Vector2(45, 20)
 size = Vector2(77, 79)
 
 [node name="Boss1" type="CharacterBody2D" unique_id=1753334350]
+collision_layer = 8
+collision_mask = 5
 script = ExtResource("1_qchuw")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=589474534]
@@ -249,6 +251,9 @@ shape = SubResource("RectangleShape2D_3l2vh")
 
 [node name="Area2D" type="Area2D" parent="." unique_id=1017827403]
 position = Vector2(-35, -18)
+collision_layer = 0
+collision_mask = 4
+monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1518842040]
 position = Vector2(34.5, -22)

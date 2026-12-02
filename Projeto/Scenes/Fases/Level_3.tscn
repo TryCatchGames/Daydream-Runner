@@ -1,0 +1,361 @@
+[gd_scene format=3 uid="uid://cigyrmk7sat0y"]
+
+[ext_resource type="Script" uid="uid://cdecc3y3p6i0h" path="res://Scripts/level_3.gd" id="1_level"]
+[ext_resource type="Texture2D" uid="uid://3md1lwh7lka5" path="res://Sprites/cenario/Predio_COTADA.png" id="3_school"]
+[ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="5_player"]
+[ext_resource type="PackedScene" uid="uid://bw0oa8uxxoox0" path="res://Scenes/Personagens/boss1.tscn" id="6_boss"]
+[ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="7_hud"]
+[ext_resource type="AudioStream" uid="uid://bdijn4agy1i0n" path="res://Sound Effects/BossBattle.mp3" id="8_music"]
+[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="9_font"]
+
+[sub_resource type="RectangleShape2D" id="FloorShape"]
+size = Vector2(1360, 80)
+
+[sub_resource type="RectangleShape2D" id="WallShape"]
+size = Vector2(40, 800)
+
+[sub_resource type="StyleBoxFlat" id="BossBarBackground"]
+bg_color = Color(0.1, 0.08, 0.16, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.91, 0.82, 0.64, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="BossBarFill"]
+bg_color = Color(0.77, 0.18, 0.27, 1)
+border_color = Color(0.77, 0.18, 0.27, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="EndPanelStyle"]
+bg_color = Color(0.09, 0.1, 0.16, 0.97)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.96, 0.72, 0.31, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Level_3" type="Node2D" unique_id=1082111738]
+script = ExtResource("1_level")
+
+[node name="Backdrop" type="Node2D" parent="." unique_id=462297249]
+
+[node name="RoomWall" type="Polygon2D" parent="Backdrop" unique_id=2014753665]
+z_index = -100
+color = Color(0.89, 0.82, 0.67, 1)
+polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 720, 0, 720)
+
+[node name="OutsideSky" type="Polygon2D" parent="Backdrop" unique_id=2019184254]
+z_index = -99
+color = Color(0.42, 0.72, 0.91, 1)
+polygon = PackedVector2Array(126, 98, 1154, 98, 1154, 510, 126, 510)
+
+[node name="Sun" type="Polygon2D" parent="Backdrop" unique_id=1580066842]
+z_index = -98
+color = Color(1, 0.83, 0.43, 1)
+polygon = PackedVector2Array(988, 148, 1006, 153, 1019, 166, 1024, 184, 1019, 202, 1006, 215, 988, 220, 970, 215, 957, 202, 952, 184, 957, 166, 970, 153)
+
+[node name="CloudLeft" type="Polygon2D" parent="Backdrop" unique_id=292708878]
+z_index = -98
+color = Color(0.9, 0.96, 0.96, 1)
+polygon = PackedVector2Array(214, 175, 220, 164, 232, 160, 242, 164, 247, 153, 261, 149, 275, 154, 281, 166, 296, 166, 305, 173, 306, 183, 212, 183)
+
+[node name="CloudRight" type="Polygon2D" parent="Backdrop" unique_id=1623382508]
+z_index = -98
+color = Color(0.9, 0.96, 0.96, 1)
+polygon = PackedVector2Array(845, 244, 851, 234, 863, 231, 874, 236, 879, 226, 892, 222, 906, 228, 911, 240, 926, 240, 934, 247, 934, 256, 843, 256)
+
+[node name="FarHill" type="Polygon2D" parent="Backdrop" unique_id=670372940]
+z_index = -97
+color = Color(0.35, 0.63, 0.56, 1)
+polygon = PackedVector2Array(126, 397, 294, 345, 440, 376, 594, 332, 758, 372, 920, 337, 1154, 390, 1154, 510, 126, 510)
+
+[node name="NearHill" type="Polygon2D" parent="Backdrop" unique_id=1842379212]
+z_index = -96
+color = Color(0.25, 0.52, 0.45, 1)
+polygon = PackedVector2Array(126, 437, 301, 395, 465, 426, 626, 389, 800, 428, 983, 392, 1154, 433, 1154, 510, 126, 510)
+
+[node name="School" type="Sprite2D" parent="Backdrop" unique_id=1267571372]
+z_index = -95
+position = Vector2(650, 412)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("3_school")
+
+[node name="TopWall" type="Polygon2D" parent="Backdrop" unique_id=452560807]
+z_index = -90
+color = Color(0.89, 0.82, 0.67, 1)
+polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 72, 0, 72)
+
+[node name="LeftWall" type="Polygon2D" parent="Backdrop" unique_id=1432753254]
+z_index = -90
+color = Color(0.89, 0.82, 0.67, 1)
+polygon = PackedVector2Array(0, 72, 99, 72, 99, 615, 0, 615)
+
+[node name="RightWall" type="Polygon2D" parent="Backdrop" unique_id=1394060187]
+z_index = -90
+color = Color(0.89, 0.82, 0.67, 1)
+polygon = PackedVector2Array(1181, 72, 1280, 72, 1280, 615, 1181, 615)
+
+[node name="WindowLowerWall" type="Polygon2D" parent="Backdrop" unique_id=439644248]
+z_index = -90
+color = Color(0.89, 0.82, 0.67, 1)
+polygon = PackedVector2Array(99, 538, 1181, 538, 1181, 615, 99, 615)
+
+[node name="WindowFrame" type="Polygon2D" parent="Backdrop" unique_id=1631151238]
+z_index = -85
+color = Color(0.12, 0.2, 0.31, 1)
+polygon = PackedVector2Array(99, 72, 1181, 72, 1181, 98, 99, 98)
+
+[node name="WindowFrameLeft" type="Polygon2D" parent="Backdrop" unique_id=368149537]
+z_index = -84
+color = Color(0.12, 0.2, 0.31, 1)
+polygon = PackedVector2Array(99, 98, 126, 98, 126, 511, 99, 511)
+
+[node name="WindowFrameRight" type="Polygon2D" parent="Backdrop" unique_id=601368881]
+z_index = -84
+color = Color(0.12, 0.2, 0.31, 1)
+polygon = PackedVector2Array(1154, 98, 1181, 98, 1181, 511, 1154, 511)
+
+[node name="WindowGlassTint" type="Polygon2D" parent="Backdrop" unique_id=1721689074]
+z_index = -83
+color = Color(0.85, 0.95, 0.96, 0.12)
+polygon = PackedVector2Array(126, 98, 1154, 98, 1154, 511, 126, 511)
+
+[node name="WindowSill" type="Polygon2D" parent="Backdrop" unique_id=662163942]
+z_index = -82
+color = Color(0.79, 0.66, 0.45, 1)
+polygon = PackedVector2Array(88, 511, 1192, 511, 1180, 544, 100, 544)
+
+[node name="WindowSillHighlight" type="Polygon2D" parent="Backdrop" unique_id=1226582504]
+z_index = -81
+color = Color(0.96, 0.86, 0.65, 1)
+polygon = PackedVector2Array(99, 511, 1181, 511, 1181, 518, 99, 518)
+
+[node name="WindowVerticalBar" type="Polygon2D" parent="Backdrop" unique_id=1102515945]
+z_index = -80
+color = Color(0.12, 0.2, 0.31, 1)
+polygon = PackedVector2Array(628, 98, 652, 98, 652, 511, 628, 511)
+
+[node name="WindowHorizontalBar" type="Polygon2D" parent="Backdrop" unique_id=267341838]
+z_index = -80
+color = Color(0.12, 0.2, 0.31, 1)
+polygon = PackedVector2Array(126, 285, 1154, 285, 1154, 307, 126, 307)
+
+[node name="WindowMullionHighlight" type="Polygon2D" parent="Backdrop" unique_id=478341717]
+z_index = -79
+color = Color(0.49, 0.68, 0.75, 1)
+polygon = PackedVector2Array(632, 99, 636, 99, 636, 511, 632, 511)
+
+[node name="ChalkboardFrame" type="Polygon2D" parent="Backdrop" unique_id=1789122400]
+z_index = -86
+color = Color(0.55, 0.39, 0.22, 1)
+polygon = PackedVector2Array(12, 214, 87, 214, 87, 411, 12, 411)
+
+[node name="Chalkboard" type="Polygon2D" parent="Backdrop" unique_id=1730456138]
+z_index = -85
+color = Color(0.16, 0.34, 0.3, 1)
+polygon = PackedVector2Array(18, 220, 81, 220, 81, 402, 18, 402)
+
+[node name="ChalkLine1" type="Line2D" parent="Backdrop" unique_id=381210768]
+z_index = -84
+points = PackedVector2Array(29, 251, 67, 251)
+width = 3.0
+default_color = Color(0.82, 0.88, 0.72, 1)
+
+[node name="ChalkLine2" type="Line2D" parent="Backdrop" unique_id=1323109636]
+z_index = -84
+points = PackedVector2Array(29, 272, 61, 272)
+width = 3.0
+default_color = Color(0.82, 0.88, 0.72, 1)
+
+[node name="FloorVisual" type="Node2D" parent="Backdrop" unique_id=323521968]
+z_index = -2
+position = Vector2(0, 615)
+
+[node name="Surface" type="Polygon2D" parent="Backdrop/FloorVisual" unique_id=262790129]
+color = Color(0.63, 0.43, 0.27, 1)
+polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 105, 0, 105)
+
+[node name="FloorPlank1" type="Line2D" parent="Backdrop/FloorVisual" unique_id=2094445790]
+points = PackedVector2Array(0, 3, 1280, 3)
+width = 4.0
+default_color = Color(0.83, 0.63, 0.39, 1)
+
+[node name="FloorPlank2" type="Line2D" parent="Backdrop/FloorVisual" unique_id=1381173382]
+points = PackedVector2Array(0, 34, 1280, 34)
+width = 2.0
+default_color = Color(0.43, 0.29, 0.2, 1)
+
+[node name="FloorPlank3" type="Line2D" parent="Backdrop/FloorVisual" unique_id=225778410]
+points = PackedVector2Array(0, 69, 1280, 69)
+width = 2.0
+default_color = Color(0.43, 0.29, 0.2, 1)
+
+[node name="FloorSeam1" type="Line2D" parent="Backdrop/FloorVisual" unique_id=1857862784]
+points = PackedVector2Array(190, 4, 190, 34, 64, 35, 64, 69, 190, 70, 190, 105)
+width = 2.0
+default_color = Color(0.43, 0.29, 0.2, 1)
+
+[node name="FloorSeam2" type="Line2D" parent="Backdrop/FloorVisual" unique_id=1678065930]
+points = PackedVector2Array(510, 4, 510, 34, 384, 35, 384, 69, 510, 70, 510, 105)
+width = 2.0
+default_color = Color(0.43, 0.29, 0.2, 1)
+
+[node name="FloorSeam3" type="Line2D" parent="Backdrop/FloorVisual" unique_id=1797947249]
+points = PackedVector2Array(830, 4, 830, 34, 704, 35, 704, 69, 830, 70, 830, 105)
+width = 2.0
+default_color = Color(0.43, 0.29, 0.2, 1)
+
+[node name="FloorSeam4" type="Line2D" parent="Backdrop/FloorVisual" unique_id=568470383]
+points = PackedVector2Array(1150, 4, 1150, 34, 1024, 35, 1024, 69, 1150, 70, 1150, 105)
+width = 2.0
+default_color = Color(0.43, 0.29, 0.2, 1)
+
+[node name="Arena" type="Node2D" parent="." unique_id=927665465]
+
+[node name="Floor" type="StaticBody2D" parent="Arena" unique_id=1327221786]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Arena/Floor" unique_id=1269899947]
+position = Vector2(640, 655)
+shape = SubResource("FloorShape")
+
+[node name="WallLeft" type="StaticBody2D" parent="Arena" unique_id=1592788188]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Arena/WallLeft" unique_id=828121031]
+position = Vector2(10, 360)
+shape = SubResource("WallShape")
+
+[node name="WallRight" type="StaticBody2D" parent="Arena" unique_id=1065194094]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Arena/WallRight" unique_id=1024159713]
+position = Vector2(1270, 360)
+shape = SubResource("WallShape")
+
+[node name="Player" parent="." unique_id=1984303831 instance=ExtResource("5_player")]
+position = Vector2(260, 615)
+scale = Vector2(2.4, 2.4)
+collision_layer = 4
+collision_mask = 11
+
+[node name="Boss1" parent="." unique_id=429354807 instance=ExtResource("6_boss")]
+position = Vector2(963, 550)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=179879160]
+position = Vector2(640, 360)
+
+[node name="HUD" parent="." unique_id=1103568795 instance=ExtResource("7_hud")]
+
+[node name="BossHUD" type="CanvasLayer" parent="." unique_id=1207852479]
+layer = 2
+
+[node name="BossHealthText" type="Label" parent="BossHUD" unique_id=657590096]
+offset_left = 410.0
+offset_top = 6.0
+offset_right = 870.0
+offset_bottom = 36.0
+theme_override_colors/font_color = Color(1, 0.93, 0.73, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 18
+text = "BOSS1   20 / 20"
+horizontal_alignment = 1
+
+[node name="BossHealth" type="ProgressBar" parent="BossHUD" unique_id=1294698214]
+offset_left = 390.0
+offset_top = 42.0
+offset_right = 890.0
+offset_bottom = 63.0
+theme_override_styles/background = SubResource("BossBarBackground")
+theme_override_styles/fill = SubResource("BossBarFill")
+value = 20.0
+show_percentage = false
+
+[node name="BattleMusic" type="AudioStreamPlayer" parent="." unique_id=1533478988]
+stream = ExtResource("8_music")
+volume_db = -10.0
+autoplay = true
+parameters/looping = true
+
+[node name="Interface" type="CanvasLayer" parent="." unique_id=543996530]
+layer = 3
+
+[node name="Intro" type="Label" parent="Interface" unique_id=79441330]
+offset_left = 250.0
+offset_top = 132.0
+offset_right = 1030.0
+offset_bottom = 176.0
+theme_override_colors/font_color = Color(1, 0.91, 0.67, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.1, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 18
+text = "FASE 3  •  JANELA DA ESCOLA"
+horizontal_alignment = 1
+
+[node name="EndOverlay" type="ColorRect" parent="Interface" unique_id=1997131458]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.02, 0.045, 0.78)
+
+[node name="Center" type="CenterContainer" parent="Interface/EndOverlay" unique_id=161303263]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Interface/EndOverlay/Center" unique_id=1518205113]
+layout_mode = 2
+theme_override_styles/panel = SubResource("EndPanelStyle")
+
+[node name="Content" type="VBoxContainer" parent="Interface/EndOverlay/Center/Panel" unique_id=1622255236]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Title" type="Label" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1127324427]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.48, 1)
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 28
+text = "FIM DE JOGO"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1294450746]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 15
+text = "PONTUAÇÃO 00000"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Retry" type="Button" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1423289508]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 16
+text = "TENTAR DE NOVO"
+
+[node name="Menu" type="Button" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=613637548]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 14
+text = "MENU PRINCIPAL"

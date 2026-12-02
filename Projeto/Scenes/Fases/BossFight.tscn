@@ -76,6 +76,8 @@ shape = SubResource("RectangleShape2D_sqan1")
 [node name="Player" parent="." unique_id=362024797 instance=ExtResource("5_76lv4")]
 position = Vector2(96, 617)
 scale = Vector2(2.4, 2.4)
+collision_layer = 4
+collision_mask = 11
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1800718385]
 position = Vector2(916, 229)
@@ -91,6 +93,6 @@ parameters/looping = true
 
 [node name="Boss1" parent="." unique_id=1753334350 instance=ExtResource("8_0lw3g")]
 position = Vector2(1070, 478)
-scale = Vector2(5, 5)
+boss_scale = Vector2(1.8, 1.8)
 
 [connection signal="died" from="Boss1" to="." method="_on_boss_died"]
