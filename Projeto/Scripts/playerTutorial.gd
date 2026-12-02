@@ -5,7 +5,7 @@ const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
 
 # --- VARIÁVEIS DE BALANCEAMENTO ---
 const SPEED_RIGHT = 200.0
-const SPEED_LEFT = 600.0
+const SPEED_LEFT = 750.0
 const SPEED_NO_CONVEYOR = 400.0
 const DRAG_ACCELERATION = 8000.0
 const JUMP_VELOCITY = -450.0

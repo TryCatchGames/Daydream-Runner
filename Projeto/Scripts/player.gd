@@ -4,15 +4,15 @@ const FastFall := preload("res://Scripts/fast_fall.gd")
 const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
 
 # --- VARIÁVEIS DE BALANCEAMENTO ---
-const SPEED_RIGHT = 200.0
-const SPEED_LEFT = 700.0
+const SPEED_RIGHT = 100.0
+const SPEED_LEFT = 750.0
 const SPEED_NO_CONVEYOR = 400.0
 const DRAG_SPEED = 520.0
 const DRAG_ACCELERATION = 8000.0
 const EXIT_RUN_ACCELERATION := 1600.0
 const JUMP_VELOCITY = -450.0
 const DASH_SPEED_RIGHT := 550.0
-const DASH_SPEED_LEFT := 700.0
+const DASH_SPEED_LEFT := 850.0
 const DASH_COOLDOWN := 0.5 # Segundos de espera após o fim do dash.
 const MAX_HEALTH := 6
 const SWORD_DAMAGE := 1
