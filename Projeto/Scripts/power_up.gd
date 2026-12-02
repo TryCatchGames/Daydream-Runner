@@ -1,9 +1,10 @@
 extends Area2D
 ## Base das cenas herdadas. Instancie como irmã da esteira, em coordenadas da fase.
 
-enum Kind { DOUBLE_POINTS, HEART, INVINCIBILITY }
+enum Kind { DOUBLE_POINTS, HEART, INVINCIBILITY, EXTRA_TIME }
 @export var kind: Kind = Kind.DOUBLE_POINTS
 @export_range(0.1, 120.0, 0.1, "or_greater") var duration := 10.0
+@export_range(1.0, 60.0, 1.0) var extra_time_seconds := 10.0
 @export_range(0.0, 100.0, 0.5, "or_greater") var float_amplitude := 15.0
 @export_range(0.0, 20.0, 0.1, "or_greater") var float_speed := 2.0
 @export_range(0.0, 1500.0, 1.0, "or_greater") var scroll_speed := 390.0
@@ -33,11 +34,21 @@ func _collect(body: Node2D) -> void:
 	var effects := body.get_node_or_null("PowerUps") as PlayerPowerUps
 	if effects == null or int(body.get("health")) <= 0:
 		return
+	if kind == Kind.EXTRA_TIME:
+		var phase := get_tree().current_scene
+		if (
+			phase == null
+			or not phase.has_method("can_collect_extra_time")
+			or not bool(phase.call("can_collect_extra_time"))
+		):
+			return
+		phase.call("add_battle_time", extra_time_seconds)
 	_collected = true
 	set_deferred("monitoring", false)
-	match kind:
-		Kind.DOUBLE_POINTS: effects.activate_double_points(duration)
-		Kind.HEART: effects.restore_heart()
-		Kind.INVINCIBILITY: effects.activate_invincibility(duration)
+	if kind != Kind.EXTRA_TIME:
+		match kind:
+			Kind.DOUBLE_POINTS: effects.activate_double_points(duration)
+			Kind.HEART: effects.restore_heart()
+			Kind.INVINCIBILITY: effects.activate_invincibility(duration)
 	hide()
 	queue_free()

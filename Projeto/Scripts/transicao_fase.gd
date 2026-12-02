@@ -6,7 +6,7 @@ const TRANSITION_DATA_META: StringName = &"phase_transition_data"
 const PHASE_NAMES := [
 	"Tutorial",
 	"Ida à escola",
-	"Sala de aula",
+	"Janela da escola",
 	"A volta para casa",
 	"Batalha Final",
 ]

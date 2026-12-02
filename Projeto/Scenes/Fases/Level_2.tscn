@@ -1,0 +1,192 @@
+[gd_scene format=3 uid="uid://bhdmn2ikmtt1k"]
+
+[ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="background"]
+[ext_resource type="Texture2D" uid="uid://ck16i1orixdiy" path="res://Sprites/cenario/Predio_1.png" id="building_1"]
+[ext_resource type="Texture2D" uid="uid://cgisxkj0hj00a" path="res://Sprites/cenario/Predio_2.png" id="building_2"]
+[ext_resource type="Texture2D" uid="uid://bh4igwp66n0l2" path="res://Sprites/cenario/Predio_3.png" id="building_3"]
+[ext_resource type="Texture2D" uid="uid://c2ekn0h6a2fcp" path="res://Sprites/cenario/Predio_4.png" id="building_4"]
+[ext_resource type="Texture2D" uid="uid://dosepgakrclfr" path="res://Sprites/cenario/Predio_5.png" id="building_5"]
+[ext_resource type="Texture2D" uid="uid://cm5arc8fpmeb5" path="res://Sprites/cenario/Predio_67.png" id="building_67"]
+[ext_resource type="Texture2D" uid="uid://3md1lwh7lka5" path="res://Sprites/cenario/Predio_COTADA.png" id="building_cotada"]
+[ext_resource type="Texture2D" uid="uid://c8we628jrkr1k" path="res://Sprites/cenario/Predio_Restaurante.png" id="building_restaurant"]
+[ext_resource type="Texture2D" uid="uid://bnsly14eswlqk" path="res://Sprites/cenario/Predio_Tributo.png" id="building_tribute"]
+[ext_resource type="PackedScene" uid="uid://csha5h3a0y7xp" path="res://Scenes/Spawners/CarSpawnManager.tscn" id="car_spawn_manager"]
+[ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="conveyor_script"]
+[ext_resource type="PackedScene" path="res://Scenes/PowerUps/DoublePoints.tscn" id="double_points"]
+[ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraTime.tscn" id="extra_time"]
+[ext_resource type="PackedScene" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
+[ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="flying_enemy"]
+[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
+[ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
+[ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="invincibility"]
+[ext_resource type="Script" uid="uid://d0d8lbknpguu" path="res://Scripts/level_2.gd" id="level_script"]
+[ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="loop_script"]
+[ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="music"]
+[ext_resource type="PackedScene" path="res://Scenes/Personagens/player_kunai.tscn" id="player"]
+[ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="road"]
+[ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="route_script"]
+[ext_resource type="PackedScene" path="res://Scenes/Outros/esquina_ida.tscn" id="school_crossing"]
+
+[sub_resource type="Gradient" id="SkyGradient"]
+colors = PackedColorArray(0.46, 0.76, 0.94, 1, 0.76, 0.87, 0.97, 1)
+
+[sub_resource type="GradientTexture2D" id="SkyTexture"]
+gradient = SubResource("SkyGradient")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="WorldBoundaryShape2D" id="GroundBoundary"]
+
+[node name="Level_2" type="Node2D" unique_id=664523029]
+script = ExtResource("level_script")
+inimigo_voador = ExtResource("flying_enemy")
+coleta_tempo_extra = ExtResource("extra_time")
+obstaculos = Array[PackedScene]([null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null])
+power_ups_de_corrida = Array[PackedScene]([ExtResource("heart"), ExtResource("invincibility"), ExtResource("double_points")])
+
+[node name="Ceu" type="TextureRect" parent="." unique_id=692434971]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = SubResource("SkyTexture")
+
+[node name="Esteira" type="Node2D" parent="." unique_id=242441764 node_paths=PackedStringArray("fachadas")]
+script = ExtResource("conveyor_script")
+CAR_SPEED = 520.0
+fachadas = NodePath("Quadras")
+
+[node name="Horizonte" type="Node2D" parent="Esteira" unique_id=434324812]
+modulate = Color(1, 1, 1, 0.82)
+script = ExtResource("loop_script")
+speed_multiplier = 0.22
+
+[node name="Cidade" type="Sprite2D" parent="Esteira/Horizonte" unique_id=1626367330]
+position = Vector2(725, 563)
+scale = Vector2(0.75, 1.2043982)
+texture = ExtResource("background")
+
+[node name="Quadras" type="Node2D" parent="Esteira" unique_id=438341764]
+position = Vector2(-90, -108.00001)
+scale = Vector2(1.2, 1.2)
+script = ExtResource("loop_script")
+speed_multiplier = 0.85
+
+[node name="Predio_COTADA" type="Sprite2D" parent="Esteira/Quadras" unique_id=1245263214]
+position = Vector2(833.0475, 146.00002)
+scale = Vector2(0.8670756, 0.8670757)
+texture = ExtResource("building_cotada")
+
+[node name="Predio_3" type="Sprite2D" parent="Esteira/Quadras" unique_id=1134566985]
+position = Vector2(214.99998, 295)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("building_3")
+
+[node name="Predio_4" type="Sprite2D" parent="Esteira/Quadras" unique_id=421068373]
+position = Vector2(1556.135, 317.65)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("building_4")
+
+[node name="Predio_Tributo" type="Sprite2D" parent="Esteira/Quadras" unique_id=1701399920]
+position = Vector2(2117.7, 388.76)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("building_tribute")
+
+[node name="Predio_67" type="Sprite2D" parent="Esteira/Quadras" unique_id=335300042]
+position = Vector2(2657.04, 314.5)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("building_67")
+
+[node name="Predio_1" type="Sprite2D" parent="Esteira/Quadras" unique_id=1253097327]
+position = Vector2(2943.7, 292.05)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("building_1")
+
+[node name="Predio_Restaurante" type="Sprite2D" parent="Esteira/Quadras" unique_id=1693038200]
+position = Vector2(3272.99, 415.98)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("building_restaurant")
+
+[node name="Predio_2" type="Sprite2D" parent="Esteira/Quadras" unique_id=1811395696]
+position = Vector2(3625.06, 299.1)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("building_2")
+
+[node name="Predio_5" type="Sprite2D" parent="Esteira/Quadras" unique_id=1251451521]
+position = Vector2(3941.7, 310)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("building_5")
+
+[node name="Estrada" type="Node2D" parent="Esteira" unique_id=1952817512]
+position = Vector2(-19305.28, 0)
+script = ExtResource("loop_script")
+warn_vertical_seams = true
+
+[node name="Rua" type="Sprite2D" parent="Esteira/Estrada" unique_id=1846571724]
+position = Vector2(5200, 619)
+scale = Vector2(1.1731528, 0.61)
+texture = ExtResource("road")
+
+[node name="RuaSeguinte" type="Sprite2D" parent="Esteira/Estrada" unique_id=612086346]
+position = Vector2(15600, 619)
+scale = Vector2(1.1731528, 0.61)
+texture = ExtResource("road")
+
+[node name="Percurso" type="Node2D" parent="Esteira" unique_id=1322132779]
+script = ExtResource("route_script")
+modelos = Array[PackedScene]([ExtResource("school_crossing")])
+
+[node name="Adicionais" type="Node2D" parent="Esteira/Percurso" unique_id=1234610861]
+
+[node name="Chao" type="StaticBody2D" parent="Esteira" unique_id=1208649825]
+
+[node name="Piso" type="CollisionShape2D" parent="Esteira/Chao" unique_id=824348329]
+position = Vector2(0, 615)
+shape = SubResource("GroundBoundary")
+
+[node name="Trafego" type="Node2D" parent="." unique_id=1513575328]
+
+[node name="CarSpawnManager" parent="." unique_id=326883251 instance=ExtResource("car_spawn_manager")]
+initial_spawn_delay = 2.0
+distance_between_cars = 85.0
+spawn_container_path = NodePath("../Trafego")
+
+[node name="Inimigos" type="Node2D" parent="." unique_id=1195666787]
+
+[node name="Coletas" type="Node2D" parent="." unique_id=1923010184]
+
+[node name="Player" parent="." unique_id=1801481714 instance=ExtResource("player")]
+position = Vector2(365, 610)
+scale = Vector2(2.4, 2.4)
+can_move = true
+
+[node name="HUD" parent="." unique_id=243049962 instance=ExtResource("hud")]
+
+[node name="Interface" type="CanvasLayer" parent="." unique_id=459886768]
+layer = 2
+
+[node name="Aviso" type="Label" parent="Interface" unique_id=745637540]
+offset_left = 220.0
+offset_top = 54.0
+offset_right = 1060.0
+offset_bottom = 82.0
+theme_override_colors/font_outline_color = Color(0.17, 0.11, 0.15, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "IDA À ESCOLA"
+horizontal_alignment = 1
+
+[node name="Reiniciar" type="Button" parent="Interface" unique_id=1224509045]
+visible = false
+offset_left = 480.0
+offset_top = 326.0
+offset_right = 800.0
+offset_bottom = 386.0
+theme_override_fonts/font = ExtResource("font")
+text = "TENTAR DE NOVO"
+
+[node name="Musica" type="AudioStreamPlayer" parent="." unique_id=1837633939]
+stream = ExtResource("music")
+volume_db = -31.0
+autoplay = true
+parameters/looping = true

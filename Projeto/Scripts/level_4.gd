@@ -2,6 +2,7 @@ extends Node2D
 
 const Trecho := preload("res://Scripts/trecho_volta.gd")
 const Leaderboard := preload("res://Scripts/leaderboard.gd")
+const CarSpawnManagerScript := preload("res://Scripts/car_spawn_manager.gd")
 const RESULTADOS := preload("res://Scenes/Menus/leaderboard_results.tscn")
 const MENU := "res://Scenes/Menus/menu_principal.tscn"
 const FASE := 4
@@ -25,6 +26,7 @@ const ALTURAS_INIMIGOS := [450, 350, 510, 405]
 @onready var percurso := $Esteira/Percurso
 @onready var casa := $Esteira/EventosVisuais/Casa
 @onready var trafego := $Trafego
+@onready var gerenciador_carros: CarSpawnManagerScript = $CarSpawnManager
 @onready var inimigos := $Inimigos
 @onready var coletas := $Coletas
 @onready var score: ScoreSystem = $HUD/ScoreSystem
@@ -67,6 +69,7 @@ func _iniciar_corrida() -> void:
 	ate_coleta = minf(6.0, trecho.intervalo_coleta)
 	coleta = 0
 	_atualizar_aviso()
+	gerenciador_carros.start_spawning()
 
 func _ao_chegar_na_esquina(esquina: Node2D, automatica: bool) -> void:
 	esquina_atual = esquina
@@ -74,6 +77,7 @@ func _ao_chegar_na_esquina(esquina: Node2D, automatica: bool) -> void:
 	if indice == 3:
 		trecho = bairro_residencial
 	em_batalha = true
+	gerenciador_carros.stop_spawning()
 	restante = trecho.batalha
 	esteira.set_scrolling_enabled(false)
 	player.tem_esteira = false
@@ -129,13 +133,14 @@ func _tempo_ate_destino() -> float:
 
 func _criar_obstaculo() -> void:
 	var cena := trecho.obstaculos[obstaculo % trecho.obstaculos.size()]
-	var item := cena.instantiate() as Node2D
-	if item is Area2D:
-		item.position = Vector2(1480, 598)
-		item.body_entered.connect(_tocar_obstaculo.bind(item))
-	else:
-		item.position = Vector2(1480, 497)
-	trafego.add_child(item)
+	if cena != null:
+		var item := cena.instantiate() as Node2D
+		if item is Area2D:
+			item.position = Vector2(1480, 598)
+			item.body_entered.connect(_tocar_obstaculo.bind(item))
+		else:
+			item.position = Vector2(1480, 497)
+		trafego.add_child(item)
 	ate_obstaculo = 3.0 if trecho.intervalos.is_empty() else maxf(0.8, trecho.intervalos[obstaculo % trecho.intervalos.size()])
 	obstaculo += 1
 
@@ -181,6 +186,7 @@ func _limpar(grupo: Node) -> void:
 
 func _derrota() -> void:
 	encerrada = true
+	gerenciador_carros.stop_spawning()
 	esteira.set_scrolling_enabled(false)
 	_limpar(trafego)
 	_limpar(inimigos)
@@ -197,6 +203,7 @@ func _concluir() -> void:
 	if encerrada:
 		return
 	encerrada = true
+	gerenciador_carros.stop_spawning()
 	var pontuacao_final := score.finish()
 	player.start_exit_run(velocidade_corrida_final)
 	player.get_node("PowerUps").clear_effects()

@@ -2,6 +2,7 @@ extends SceneTree
 ## Executar com --headless --fixed-fps 60. Simula o percurso em tempo de jogo.
 
 const LEVEL := preload("res://Scenes/Fases/Level_4.tscn")
+const CAR_SPAWN_MANAGER := preload("res://Scripts/car_spawn_manager.gd")
 var falhas := 0
 
 func _initialize() -> void:
@@ -48,6 +49,8 @@ func testar() -> void:
 	primeira.get_node("Interface/Reiniciar").pressed.emit()
 	await scene_changed
 	var fase = current_scene
+	var gerenciador_carros := fase.get_node("CarSpawnManager") as CAR_SPAWN_MANAGER
+	gerenciador_carros.rng.seed = 1
 	var jogador = fase.player
 	var efeitos = jogador.get_node("PowerUps")
 	var score = fase.get_node("HUD/ScoreSystem")
@@ -113,7 +116,8 @@ func testar() -> void:
 				cenas[alvo.scene_file_path] = true
 		else:
 			if estava_parado:
-				conferir(fase.esteira.get_scroll_speed() == 520 and jogador.tem_esteira, "retomada")
+				conferir(is_equal_approx(fase.esteira.get_scroll_speed(), fase.esteira.CAR_SPEED)
+						and jogador.tem_esteira, "retomada")
 				jogador.health = 6
 				pista_sem_ataque = false
 			if fase.inimigos.get_child_count() == 0 and fase.restante < fase.duracao_corrida - 6:

@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/PowerUps/PowerUp.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://Sprites/PowerUps/extra_time.png" id="2_icon"]
+
+[node name="ExtraTime" instance=ExtResource("1_base")]
+kind = 3
+extra_time_seconds = 10.0
+
+[node name="Sprite2D" parent="." index="0"]
+texture = ExtResource("2_icon")

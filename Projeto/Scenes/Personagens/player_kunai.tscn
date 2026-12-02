@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Personagens/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://Scripts/playerTutorial.gd" id="2_player_script"]
+[ext_resource type="Script" path="res://Scripts/kunai_player_sprite.gd" id="3_kunai_sprite"]
+
+[node name="PlayerKunai" instance=ExtResource("1_player")]
+script = ExtResource("2_player_script")
+
+[node name="AnimatedSprite2D" parent="." index="1"]
+script = ExtResource("3_kunai_sprite")

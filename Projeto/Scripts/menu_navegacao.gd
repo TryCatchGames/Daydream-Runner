@@ -65,6 +65,8 @@ func _on_button_pressed(button: Button) -> void:
 				get_tree().change_scene_to_file("res://Scenes/Menus/menu_principal.tscn")
 		"OK":
 			$PopupOverlay.hide()
+		"Nivel2":
+			get_tree().change_scene_to_file("res://Scenes/Fases/Level_2.tscn")
 		"Nivel4":
 			get_tree().change_scene_to_file("res://Scenes/Fases/Level_4.tscn")
 

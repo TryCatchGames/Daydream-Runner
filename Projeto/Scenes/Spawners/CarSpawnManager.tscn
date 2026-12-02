@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://csha5h3a0y7xp"]
+
+[ext_resource type="PackedScene" uid="uid://dxoj6oae71kbr" path="res://Scenes/Carros/carro_preto.tscn" id="car_black"]
+[ext_resource type="PackedScene" uid="uid://b1ib7tv7u1d1g" path="res://Scenes/Carros/carro_azul.tscn" id="car_blue"]
+[ext_resource type="PackedScene" uid="uid://bpqs3p04tpfe" path="res://Scenes/Carros/carro_jipe_verde.tscn" id="car_jeep"]
+[ext_resource type="PackedScene" uid="uid://mwj6j1g0pgv4" path="res://Scenes/Carros/carro_vermelho.tscn" id="car_red"]
+[ext_resource type="PackedScene" uid="uid://5sgqq5x8ngmb" path="res://Scenes/Carros/carroShiny.tscn" id="car_shiny"]
+[ext_resource type="PackedScene" uid="uid://dwnk6vhhfvbjl" path="res://Scenes/Carros/carro_branco.tscn" id="car_white"]
+[ext_resource type="Script" uid="uid://d14j61g00jtqe" path="res://Scripts/car_spawn_manager.gd" id="manager_script"]
+
+[node name="CarSpawnManager" type="Node2D" unique_id=1279035960]
+script = ExtResource("manager_script")
+distance_between_cars = 85.0
+available_car_scenes = Array[PackedScene]([ExtResource("car_blue"), ExtResource("car_white"), ExtResource("car_black"), ExtResource("car_red"), ExtResource("car_jeep"), ExtResource("car_shiny")])
+shiny_car_scene = ExtResource("car_shiny")
+
+[node name="SequenceTimer" type="Timer" parent="." unique_id=1045030774]
+one_shot = true

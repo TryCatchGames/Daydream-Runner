@@ -4,11 +4,14 @@ Arraste uma destas cenas para a fase, como filha da raiz e irmã da esteira:
 
 | Cena | Efeito | Parâmetros |
 | --- | --- | --- |
+| [ExtraTime.tscn](../Projeto/Scenes/PowerUps/ExtraTime.tscn) | Acrescenta 10 segundos ao semáforo ativo. | Extra Time Seconds: 10. Só pode ser coletado durante o combate. |
 | [DoublePoints.tscn](../Projeto/Scenes/PowerUps/DoublePoints.tscn) | Dobra a fonte `enemy_defeated` no `ScoreSystem` existente. | `Duration`: 10 segundos. |
 | [ExtraHeart.tscn](../Projeto/Scenes/PowerUps/ExtraHeart.tscn) | Cura 2 pontos, até a capacidade atual. Se já estiver cheia, concede um coração extra. | No jogador, selecione `PowerUps`: `Max Extra Hearts` começa em 3. |
 | [Invincibility.tscn](../Projeto/Scenes/PowerUps/Invincibility.tscn) | Bloqueia dano e derrota inimigos comuns por contato, usando a morte e a pontuação existentes. Exibe uma aura vermelha. | `Duration`: 10 segundos. |
 
 As três herdam [PowerUp.tscn](../Projeto/Scenes/PowerUps/PowerUp.tscn). No nó raiz, `Float Amplitude` regula a distância vertical em pixels; `Float Speed`, a frequência angular em radianos por segundo; `Scroll Speed`, o deslocamento horizontal em pixels por segundo (400 inicialmente). Os sprites existentes são reduzidos para aproximadamente 50 × 50 pixels. A coleta usa `Area2D`, exige um jogador vivo e possui trava contra chamadas repetidas.
+
+**Cena ExtraTime.tscn:** herda PowerUp.tscn e acrescenta 10 segundos ao cronômetro do semáforo ativo. O controlador da fase deve fornecer os métodos can_collect_extra_time() e add_battle_time(); assim, a coleta é recusada fora do combate e o HUD do tempo é atualizado imediatamente. O valor inicial de 10 segundos pode ser alterado no Inspetor.
 
 ## Vida, duração e HUD
 
@@ -31,6 +34,8 @@ $Player/PowerUps.clear_effects()
 Essa chamada não restaura a vida perdida nem zera o score. Para reinício completo, prefira recarregar a cena; `ScoreSystem.reset()` continua sendo apenas uma operação de pontuação.
 
 **Estado verificado em 12/11/2026:** `Level_1` não possui controlador de conclusão nem semáforo ativo. O script antigo `level_1.gd` está desconectado e referencia recursos ausentes. Esta entrega fornece as cenas prontas para posicionamento/instanciação, sem ligar esse controlador antigo ou adicionar geração aleatória. A cena de teste `FaseBatalha` usa o mesmo jogador e HUD e aceita os mesmos itens.
+
+**Revisão técnica em 01/12/2026:** a cena ExtraTime.tscn foi adicionada à base reutilizável. A fase Level_2 escolhe coração, Invencibilidade e Double Points aleatoriamente na corrida, e oferece Extra Time somente no semáforo. Os tempos de aparecimento definidos para esse protótipo estão identificados como provisórios no GDD.
 
 ## Validação
 

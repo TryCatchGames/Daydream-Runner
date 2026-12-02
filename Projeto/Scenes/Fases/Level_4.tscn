@@ -1,8 +1,7 @@
 [gd_scene format=3 uid="uid://cfherqvaybn8m"]
 
-[ext_resource type="PackedScene" uid="uid://b1ib7tv7u1d1g" path="res://Scenes/Carros/carro_azul.tscn" id="azul"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="background"]
-[ext_resource type="PackedScene" uid="uid://dwnk6vhhfvbjl" path="res://Scenes/Carros/carro_branco.tscn" id="branco"]
+[ext_resource type="PackedScene" uid="uid://csha5h3a0y7xp" path="res://Scenes/Spawners/CarSpawnManager.tscn" id="car_spawn_manager"]
 [ext_resource type="PackedScene" uid="uid://dkwbitx5bmyh6" path="res://Scenes/Outros/esquina_volta.tscn" id="curva0"]
 [ext_resource type="PackedScene" uid="uid://dhf0e4spatvg" path="res://Scenes/Outros/esquina_avenida.tscn" id="curva1"]
 [ext_resource type="PackedScene" uid="uid://brhtrfjilycq" path="res://Scenes/Outros/esquina_bairro.tscn" id="curva2"]
@@ -13,7 +12,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="inv"]
-[ext_resource type="PackedScene" uid="uid://bpqs3p04tpfe" path="res://Scenes/Carros/carro_jipe_verde.tscn" id="jipe"]
 [ext_resource type="Script" uid="uid://i3gbligbllbn" path="res://Scripts/level_4.gd" id="level"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="loop"]
 [ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="melee"]
@@ -31,17 +29,14 @@
 [ext_resource type="Texture2D" uid="uid://3md1lwh7lka5" path="res://Sprites/cenario/Predio_COTADA.png" id="Predio_COTADA"]
 [ext_resource type="Texture2D" uid="uid://c8we628jrkr1k" path="res://Sprites/cenario/Predio_Restaurante.png" id="Predio_Restaurante"]
 [ext_resource type="Texture2D" uid="uid://bnsly14eswlqk" path="res://Sprites/cenario/Predio_Tributo.png" id="Predio_Tributo"]
-[ext_resource type="PackedScene" uid="uid://dxoj6oae71kbr" path="res://Scenes/Carros/carro_preto.tscn" id="preto"]
 [ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="ranged"]
-[ext_resource type="PackedScene" uid="uid://5sgqq5x8ngmb" path="res://Scenes/Carros/carroShiny.tscn" id="shiny"]
 [ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho"]
-[ext_resource type="PackedScene" uid="uid://mwj6j1g0pgv4" path="res://Scenes/Carros/carro_vermelho.tscn" id="vermelho"]
 
 [sub_resource type="Resource" id="trecho0"]
 resource_name = "Saída da escola"
 script = ExtResource("trecho")
 intervalos = PackedFloat32Array(2.8, 3.6, 2.2, 4)
-obstaculos = Array[PackedScene]([ExtResource("azul"), ExtResource("poste"), ExtResource("branco"), ExtResource("jipe")])
+obstaculos = Array[PackedScene]([null, ExtResource("poste"), null, null])
 batalha = 30.5
 inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ranged"), ExtResource("melee")])
 intervalo_coleta = 13.0
@@ -51,7 +46,7 @@ coletas = Array[PackedScene]([ExtResource("heart"), ExtResource("double"), ExtRe
 resource_name = "Avenida comercial"
 script = ExtResource("trecho")
 intervalos = PackedFloat32Array(1.7, 3.4, 3.2, 2, 2.6, 3.8)
-obstaculos = Array[PackedScene]([ExtResource("preto"), ExtResource("vermelho"), ExtResource("poste"), ExtResource("jipe"), ExtResource("branco"), ExtResource("poste")])
+obstaculos = Array[PackedScene]([null, null, ExtResource("poste"), null, null, ExtResource("poste")])
 limite = 5
 reposicao = 3.8
 inimigos = Array[PackedScene]([ExtResource("ranged"), ExtResource("melee"), ExtResource("melee"), ExtResource("ranged")])
@@ -62,7 +57,7 @@ resource_name = "Bairro residencial"
 script = ExtResource("trecho")
 corrida = 30.0
 intervalos = PackedFloat32Array(1.45, 2.9, 3.1, 1.65, 2.8, 3.4)
-obstaculos = Array[PackedScene]([ExtResource("jipe"), ExtResource("shiny"), ExtResource("poste"), ExtResource("vermelho"), ExtResource("azul"), ExtResource("poste")])
+obstaculos = Array[PackedScene]([null, null, ExtResource("poste"), null, null, ExtResource("poste")])
 limite = 7
 reposicao = 2.8
 inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ranged"), ExtResource("melee"), ExtResource("ranged"), ExtResource("melee")])
@@ -74,7 +69,7 @@ resource_name = "Rua de casa"
 script = ExtResource("trecho")
 corrida = 15.0
 intervalos = PackedFloat32Array(3, 2.3, 3)
-obstaculos = Array[PackedScene]([ExtResource("poste"), ExtResource("branco"), ExtResource("shiny")])
+obstaculos = Array[PackedScene]([ExtResource("poste"), null, null])
 intervalo_coleta = 8.0
 coletas = Array[PackedScene]([ExtResource("heart"), ExtResource("inv")])
 
@@ -104,7 +99,6 @@ texture = SubResource("ceu")
 
 [node name="Esteira" type="Node2D" parent="." unique_id=1673447847 node_paths=PackedStringArray("fachadas")]
 script = ExtResource("esteira")
-CAR_SPEED = 10000.0
 fachadas = NodePath("Quadras")
 
 [node name="Horizonte" type="Node2D" parent="Esteira" unique_id=2125836805]
@@ -213,6 +207,14 @@ position = Vector2(0, 615)
 shape = SubResource("chao")
 
 [node name="Trafego" type="Node2D" parent="." unique_id=505050339]
+
+[node name="CarSpawnManager" parent="." unique_id=866139829 instance=ExtResource("car_spawn_manager")]
+minimum_sequence_interval = 1.5
+maximum_sequence_interval = 3.0
+initial_spawn_delay = 1.4
+distance_between_cars = 85.0
+spawn_container_path = NodePath("../Trafego")
+auto_start = false
 
 [node name="Inimigos" type="Node2D" parent="." unique_id=125326895]
 

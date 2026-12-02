@@ -1,14 +1,23 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://Sprites/cenario/poste_quebrado1.png" id="poste"]
+[ext_resource type="Shader" path="res://Shaders/poste_alerta.gdshader" id="alerta"]
+[ext_resource type="Script" path="res://Scripts/poste_caido_visual.gd" id="visual"]
 
 [sub_resource type="RectangleShape2D" id="forma"]
 size = Vector2(158, 18)
+
+[sub_resource type="ShaderMaterial" id="material_alerta"]
+resource_local_to_scene = true
+shader = ExtResource("alerta")
+shader_parameter/flash_tint = Color(1, 1, 1, 0)
 
 [node name="PosteCaido" type="Area2D"]
 collision_layer = 0
 
 [node name="Poste" type="Sprite2D" parent="."]
+script = ExtResource("visual")
+material = SubResource("material_alerta")
 texture = ExtResource("poste")
 rotation = -1.46
 scale = Vector2(0.48, 0.48)
