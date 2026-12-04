@@ -10,6 +10,10 @@ var button_status_labels: Dictionary = {}
 var button_hover_tweens: Dictionary = {}
 var button_wobble_times: Dictionary = {}
 
+@onready var _back: Button = $Voltar
+@onready var _options: CenterContainer = $CenterContainer
+@onready var _notice := get_node_or_null("PopupOverlay") as Control
+
 
 func _ready() -> void:
 	_collect_buttons(self)
@@ -27,6 +31,20 @@ func _ready() -> void:
 		button.mouse_entered.connect(_on_button_mouse_entered.bind(button))
 		button.mouse_exited.connect(_on_button_mouse_exited.bind(button))
 		button.pressed.connect(_on_button_pressed.bind(button))
+	for button in menu_buttons:
+		if not button.disabled and button.is_visible_in_tree():
+			button.grab_focus()
+			break
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed(&"ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	if _notice != null and _notice.visible:
+		_set_notice_open(false)
+	else:
+		_on_button_pressed(_back)
 
 
 func _process(delta: float) -> void:
@@ -57,18 +75,31 @@ func _on_button_pressed(button: Button) -> void:
 			if bool(get_tree().get_meta("terminou", false)):
 				get_tree().change_scene_to_file("res://Scenes/Menus/selecao_fases.tscn")
 			else:
-				$PopupOverlay.show()
+				_set_notice_open(true)
 		"Voltar":
 			if name == "SelecaoFases":
 				get_tree().change_scene_to_file("res://Scenes/Menus/extras.tscn")
 			else:
 				get_tree().change_scene_to_file("res://Scenes/Menus/menu_principal.tscn")
 		"OK":
-			$PopupOverlay.hide()
+			_set_notice_open(false)
+		"Nivel1":
+			get_tree().change_scene_to_file("res://Scenes/Fases/Level_1.tscn")
 		"Nivel2":
 			get_tree().change_scene_to_file("res://Scenes/Fases/Level_2.tscn")
+		"Nivel3":
+			get_tree().change_scene_to_file("res://Scenes/Fases/Level_3.tscn")
 		"Nivel4":
 			get_tree().change_scene_to_file("res://Scenes/Fases/Level_4.tscn")
+
+
+func _set_notice_open(open: bool) -> void:
+	_notice.visible = open
+	var behavior := Control.FOCUS_BEHAVIOR_DISABLED if open else Control.FOCUS_BEHAVIOR_INHERITED
+	_options.focus_behavior_recursive = behavior
+	_back.focus_behavior_recursive = behavior
+	var target: Control = %OK if open else %SelecionarFase
+	target.grab_focus()
 
 
 func _credits_scene_path() -> String:

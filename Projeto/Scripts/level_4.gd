@@ -205,6 +205,11 @@ func _derrota() -> void:
 func _reiniciar() -> void:
 	get_tree().reload_current_scene()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if $Interface/Reiniciar.visible and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		get_tree().change_scene_to_file(MENU)
+
 func _concluir() -> void:
 	if encerrada:
 		return

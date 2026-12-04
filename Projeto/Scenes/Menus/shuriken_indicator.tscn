@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://bsi2cj8lfxwuf"]
+
+[ext_resource type="Script" uid="uid://byma5wt4dug4f" path="res://Scripts/shuriken_indicator.gd" id="1_indicator"]
+[ext_resource type="Shader" uid="uid://b7mgilmyksxbh" path="res://Shaders/shuriken_indicator.gdshader" id="2_fill"]
+[ext_resource type="Texture2D" uid="uid://bdibfcxnn6u24" path="res://Sprites/frames/Shuriken/Shuriken 0%.png" id="3_empty"]
+[ext_resource type="Texture2D" uid="uid://uxcgeqaskou3" path="res://Sprites/frames/Shuriken/Shuriken pronta 2.png" id="4_full"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fill"]
+resource_local_to_scene = true
+shader = ExtResource("2_fill")
+shader_parameter/full_texture = ExtResource("4_full")
+shader_parameter/progress = 0.0
+
+[node name="ShurikenIndicator" type="Control" unique_id=1699581216]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 80.0
+offset_bottom = 80.0
+mouse_filter = 2
+script = ExtResource("1_indicator")
+empty_texture = ExtResource("3_empty")
+full_texture = ExtResource("4_full")
+
+[node name="Sprite" type="TextureRect" parent="." unique_id=936790177]
+texture_filter = 1
+material = SubResource("ShaderMaterial_fill")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_empty")
+expand_mode = 1
+stretch_mode = 5

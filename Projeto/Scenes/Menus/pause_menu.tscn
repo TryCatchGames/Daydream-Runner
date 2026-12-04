@@ -114,5 +114,13 @@ text = "Voltar ao menu"
 [node name="MusicVolume" parent="Backdrop/Center/Panel/Options" instance=ExtResource("3_music")]
 layout_mode = 2
 
+[node name="Mute" parent="Backdrop/Center/Panel/Options/MusicVolume/Contents/VolumeRow" index="0"]
+focus_neighbor_top = NodePath("../../../../MainMenu")
+
+[node name="Volume" parent="Backdrop/Center/Panel/Options/MusicVolume/Contents/VolumeRow" index="1"]
+focus_neighbor_top = NodePath("../../../../MainMenu")
+
 [connection signal="pressed" from="Backdrop/Center/Panel/Options/Resume" to="." method="_resume"]
 [connection signal="pressed" from="Backdrop/Center/Panel/Options/MainMenu" to="." method="_return_to_menu"]
+
+[editable path="Backdrop/Center/Panel/Options/MusicVolume"]

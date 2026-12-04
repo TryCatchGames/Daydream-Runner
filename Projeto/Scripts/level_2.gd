@@ -252,6 +252,12 @@ func _reiniciar() -> void:
 	get_tree().reload_current_scene()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if reiniciar.visible and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		get_tree().change_scene_to_file(MENU)
+
+
 func _continuar() -> void:
 	var destino := MENU
 	if not proxima_fase.is_empty() and ResourceLoader.exists(proxima_fase):

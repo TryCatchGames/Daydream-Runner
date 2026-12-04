@@ -75,7 +75,13 @@ Além do encontro descrito na fase 2 da campanha, a equipe confirmou em **10/11/
 
 ### Pausa
 
-**Confirmado em 02/12/2026, a pedido da equipe.** Todas as fases podem ser pausadas durante a partida. A tela de pausa permite continuar do ponto em que o jogo parou ou encerrar a partida atual e voltar ao menu principal. Na implementação atual, a tecla Esc abre e fecha a tela.
+**Confirmado em 02/12/2026, a pedido da equipe.** Todas as fases podem ser pausadas durante a partida. A tela de pausa permite continuar do ponto em que o jogo parou ou encerrar a partida atual e voltar ao menu principal. Esc, Start/Menu e Options abrem e fecham a tela. B/Círculo também retoma a partida quando a pausa está aberta.
+
+### Controles
+
+**Revisão confirmada em 02/12/2026, a pedido da equipe.** A campanha e suas interfaces podem ser usadas com controle ou com teclado e mouse. No controle, o analógico esquerdo e o direcional movem o Ninjinha, e pressionar para baixo ativa o Fast Fall. A/Cruz salta, X/Quadrado ataca, RB/R1 executa o dash e RT/R2 lança a shuriken. O analógico direito aponta a shuriken em qualquer direção. Na posição neutra, o projétil segue na horizontal para o lado em que o Ninjinha está olhando. Com teclado e mouse, a mira segue o cursor.
+
+Nas interfaces, o analógico esquerdo e o direcional movem o foco, A/Cruz confirma e B/Círculo volta. No campo de iniciais do ranking, esquerda e direita selecionam uma posição, cima e baixo percorrem as letras de A a Z, A/Cruz avança ou salva a última letra e B/Círculo recua ou sai do campo. A digitação pelo teclado continua disponível.
 
 ### Transições entre fases
 
@@ -223,7 +229,7 @@ As referências a HUD, recuperação de vida e power-ups das páginas 6 e 7 deix
 
 Estas lacunas indicam decisões necessárias para detalhar a implementação, sem sugerir soluções obrigatórias:
 
-- **Controles e movimento:** teclas ou botões, funcionamento da corrida, velocidades, altura dos saltos, duração e recarga do dash.
+- **Movimento:** funcionamento da corrida, velocidades, altura dos saltos, duração e recarga do dash.
 - **Vida e falha:** balanceamento definitivo da vida inicial e máxima da campanha, dano dos carros e inimigos, efeitos do dano, condições de derrota, reinício e continuidade entre fases. A representação e a regra do coração da entrega inicial estão na seção 3.
 - **Combate:** valores e limites das armas, ataques concretos dos inimigos e chefes, intervalos e quantidades de aparecimento.
 - **Fases:** duração total dos percursos, posicionamento de obstáculos, critérios precisos de conclusão e posições definitivas no mapa de transição. Para a cena atual `Level_1`, já estão confirmados 20 segundos de corrida até a parada e 60 segundos de parada, ambos configuráveis. A exibição da transição após uma fase concluída foi confirmada em 17/11/2026.

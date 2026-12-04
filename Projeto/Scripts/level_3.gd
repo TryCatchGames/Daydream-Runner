@@ -142,6 +142,12 @@ func _on_boss_died() -> void:
 	TRANSITION_SCRIPT.begin(get_tree(), 3, 4, destination)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if end_overlay.visible and menu_button.visible and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_return_to_menu()
+
+
 func _stop_battle() -> void:
 	player.set_physics_process(false)
 	boss.call("stop_battle")

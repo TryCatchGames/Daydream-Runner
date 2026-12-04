@@ -1,5 +1,6 @@
 extends Node2D
 
+const GameInputService := preload("res://Scripts/game_input.gd")
 const Conveyor := preload("res://Scripts/esteira.gd")
 const PhaseTransitionScript := preload("res://Scripts/transicao_fase.gd")
 const LEVEL_2_PATH := "res://Scenes/Fases/Level_2.tscn"
@@ -14,6 +15,8 @@ var current_state: State = State.MOVE_STEP
 @export var progressao_automatica_ao_fim := false
 @export_file("*.tscn") var proxima_fase := LEVEL_2_PATH
 
+@onready var _game_input: GameInputService = get_node("/root/GameInput")
+
 var _transicao_iniciada := false
 
 func _ready() -> void:
@@ -25,14 +28,17 @@ func _ready() -> void:
 	esteira.set_scrolling_enabled(false)
 	if player:
 		player.can_move = false
+	_game_input.input_device_changed.connect(_update_prompt)
 	if label_tutorial:
-		label_tutorial.text = "Aperte D para se mover para frente"
+		_update_prompt()
 		label_tutorial.visible = true
 
-func _process(_delta: float) -> void:
+func _update_tutorial_step() -> void:
+	if not _game_input.accepts_gameplay_presses():
+		return
 	match current_state:
 		State.MOVE_STEP:
-			if Input.is_action_just_pressed("mover_frente") or Input.is_key_pressed(KEY_D):
+			if Input.is_action_just_pressed(&"mover_frente") or Input.is_action_just_pressed(&"mover_tras") or Input.is_key_pressed(KEY_D):
 				esteira.set_scrolling_enabled(true)
 				if player:
 					player.can_move = true
@@ -41,7 +47,7 @@ func _process(_delta: float) -> void:
 				current_state = State.WAITING_CAR
 
 		State.JUMP_STEP:
-			if Input.is_action_just_pressed("pular") or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_SPACE):
+			if Input.is_action_just_pressed(&"pular") or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_SPACE):
 				esteira.set_scrolling_enabled(true)
 				if player:
 					player.can_move = true
@@ -50,6 +56,7 @@ func _process(_delta: float) -> void:
 				current_state = State.FINISHED
 
 func _physics_process(_delta: float) -> void:
+	_update_tutorial_step()
 	if is_instance_valid(player):
 		player.position.x = minf(player.position.x, get_viewport_rect().end.x - 90.0)
 	if not progressao_automatica_ao_fim or _transicao_iniciada or current_state != State.FINISHED:
@@ -83,5 +90,16 @@ func trigger_car_tutorial() -> void:
 		if player:
 			player.can_move = false
 		if label_tutorial:
-			label_tutorial.text = "Aperte Espaço/W para pular.\nAperte de novo no ar para o pulo duplo."
+			_update_prompt()
 			label_tutorial.visible = true
+
+
+func _update_prompt() -> void:
+	if label_tutorial == null:
+		return
+	match current_state:
+		State.MOVE_STEP:
+			label_tutorial.text = "Analógico esquerdo ou\ndirecional para a direita" if _game_input.using_gamepad() else "Aperte D para se mover para frente"
+		State.JUMP_STEP:
+			var command := "A/Cruz" if _game_input.using_gamepad() else "Espaço/W"
+			label_tutorial.text = "Aperte %s para pular.\nRepita no ar para o pulo duplo." % command

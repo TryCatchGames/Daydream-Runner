@@ -20,6 +20,7 @@ config/icon="uid://dacm5nw2eovmy"
 MusicSettings="*res://Scripts/music_settings.gd"
 MenuMusic="*res://Scripts/musica_menu.gd"
 SaveManager="*res://Scripts/save_manager.gd"
+GameInput="*res://Scripts/game_input.gd"
 
 [display]
 
