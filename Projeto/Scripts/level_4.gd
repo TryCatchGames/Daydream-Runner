@@ -157,7 +157,10 @@ func _repor_inimigo() -> void:
 	var novo := trecho.inimigos[inimigo % trecho.inimigos.size()].instantiate() as Node2D
 	# A primeira entrada vem da borda mais distante; as seguintes alternam.
 	var direita: bool = (player.position.x < 640) if inimigo == 0 else inimigo % 2 == 0
-	novo.position = Vector2(1340 if direita else -65, ALTURAS_INIMIGOS[inimigo % ALTURAS_INIMIGOS.size()])
+	var altura: float = ALTURAS_INIMIGOS[inimigo % ALTURAS_INIMIGOS.size()]
+	if novo.has_method("is_ground_enemy") and bool(novo.call("is_ground_enemy")):
+		altura = player.global_position.y
+	novo.position = Vector2(1340 if direita else -65, altura)
 	inimigos.add_child(novo)
 	inimigo += 1
 	ate_inimigo = trecho.reposicao

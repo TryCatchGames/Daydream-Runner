@@ -25,7 +25,7 @@ func _build_frames() -> SpriteFrames:
 
 func _add_numbered(
 	frames: SpriteFrames,
-	animation: StringName,
+	animation_name: StringName,
 	folder: String,
 	suffix: String,
 	first_frame: int,
@@ -33,9 +33,9 @@ func _add_numbered(
 	speed: float,
 	loop: bool
 ) -> void:
-	frames.add_animation(animation)
-	frames.set_animation_speed(animation, speed)
-	frames.set_animation_loop(animation, loop)
+	frames.add_animation(animation_name)
+	frames.set_animation_speed(animation_name, speed)
+	frames.set_animation_loop(animation_name, loop)
 	for frame_number in range(first_frame, last_frame + 1):
 		var texture_path := "res://Sprites/frames/%s/%02d%s.png" % [
 			folder,
@@ -46,4 +46,4 @@ func _add_numbered(
 		if frame_texture == null:
 			push_error("Quadro de animação ausente: %s" % texture_path)
 			continue
-		frames.add_frame(animation, frame_texture)
+		frames.add_frame(animation_name, frame_texture)

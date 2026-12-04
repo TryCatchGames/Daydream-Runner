@@ -1,23 +1,27 @@
 extends Node2D
 
-const GameInputService := preload("res://Scripts/game_input.gd")
 const Conveyor := preload("res://Scripts/esteira.gd")
 const PhaseTransitionScript := preload("res://Scripts/transicao_fase.gd")
+const TutorialKeycap := preload("res://Scripts/tutorial_keycap.gd")
 const LEVEL_2_PATH := "res://Scenes/Fases/Level_2.tscn"
 
-enum State { MOVE_STEP, WAITING_CAR, JUMP_STEP, FINISHED }
+enum State { MOVE_STEP, WAITING_CAR, JUMP_STEP, FIRST_JUMP_STEP, DOUBLE_JUMP_STEP, SECOND_JUMP_STEP, DASH_STEP, FINISHED }
 var current_state: State = State.MOVE_STEP
+
+signal movement_tutorial_completed
+
+const ACOES_TUTORIAL_TECLADO := [&"mover_direita", &"pular", &"dash", &"attack"]
 
 @export var esteira: Conveyor
 @export var player: CharacterBody2D
 @export var label_tutorial: Label
+@export var key_hints: HBoxContainer
 @export_group("Progressão")
 @export var progressao_automatica_ao_fim := false
 @export_file("*.tscn") var proxima_fase := LEVEL_2_PATH
 
-@onready var _game_input: GameInputService = get_node("/root/GameInput")
-
 var _transicao_iniciada := false
+var _teclas_pressionadas: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group("tutorial_manager")
@@ -28,35 +32,71 @@ func _ready() -> void:
 	esteira.set_scrolling_enabled(false)
 	if player:
 		player.can_move = false
-	_game_input.input_device_changed.connect(_update_prompt)
+		player.set("tutorial_right_only", true)
+		player.set("tutorial_horizontal_locked", false)
 	if label_tutorial:
-		_update_prompt()
+		_set_prompt("Aperte para andar à direita.", "mover_direita")
 		label_tutorial.visible = true
 
-func _update_tutorial_step() -> void:
-	if not _game_input.accepts_gameplay_presses():
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
 		return
+	for action: StringName in ACOES_TUTORIAL_TECLADO:
+		if event.is_action(action):
+			_teclas_pressionadas[action] = true
+
+
+func _process(_delta: float) -> void:
 	match current_state:
 		State.MOVE_STEP:
-			if Input.is_action_just_pressed(&"mover_frente") or Input.is_action_just_pressed(&"mover_tras") or Input.is_key_pressed(KEY_D):
+			if _tecla_pressionada("mover_direita"):
 				esteira.set_scrolling_enabled(true)
 				if player:
 					player.can_move = true
 				if label_tutorial:
 					label_tutorial.visible = false
+				if key_hints:
+					key_hints.hide()
 				current_state = State.WAITING_CAR
 
 		State.JUMP_STEP:
-			if Input.is_action_just_pressed(&"pular") or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_SPACE):
+			if _tecla_pressionada("pular"):
+				current_state = State.FIRST_JUMP_STEP
+
+		State.FIRST_JUMP_STEP:
+			if player and not player.is_on_floor() and player.velocity.y >= 0.0:
+				player.set("tutorial_vertical_locked", true)
+				_set_prompt("No ar, aperte novamente para o pulo duplo.", "pular")
+				current_state = State.DOUBLE_JUMP_STEP
+
+		State.DOUBLE_JUMP_STEP:
+			if _tecla_pressionada("pular") and player and not player.is_on_floor():
+				player.call("tutorial_double_jump")
+				current_state = State.SECOND_JUMP_STEP
+
+		State.SECOND_JUMP_STEP:
+			if player and not player.is_on_floor() and player.velocity.y >= 0.0:
+				player.set("tutorial_vertical_locked", true)
+				_set_prompt("Agora use o dash para continuar.", "dash")
+				current_state = State.DASH_STEP
+
+		State.DASH_STEP:
+			if _tecla_pressionada("dash") and player:
+				player.set("tutorial_vertical_locked", false)
+				player.set("tutorial_horizontal_locked", false)
+				player.set("tutorial_right_only", false)
+				player.call("start_dash")
+			if player and bool(player.get("dashing")):
 				esteira.set_scrolling_enabled(true)
-				if player:
-					player.can_move = true
 				if label_tutorial:
 					label_tutorial.visible = false
+				if key_hints:
+					key_hints.hide()
 				current_state = State.FINISHED
+				movement_tutorial_completed.emit()
+	_teclas_pressionadas.clear()
 
 func _physics_process(_delta: float) -> void:
-	_update_tutorial_step()
 	if is_instance_valid(player):
 		player.position.x = minf(player.position.x, get_viewport_rect().end.x - 90.0)
 	if not progressao_automatica_ao_fim or _transicao_iniciada or current_state != State.FINISHED:
@@ -88,18 +128,35 @@ func trigger_car_tutorial() -> void:
 		current_state = State.JUMP_STEP
 		esteira.set_scrolling_enabled(false)
 		if player:
-			player.can_move = false
-		if label_tutorial:
-			_update_prompt()
-			label_tutorial.visible = true
+			player.can_move = true
+			player.set("tutorial_right_only", false)
+			player.set("tutorial_horizontal_locked", true)
+			player.set("tutorial_vertical_locked", false)
+		_set_prompt("Aperte para pular.", "pular")
 
 
-func _update_prompt() -> void:
-	if label_tutorial == null:
+func _tecla_pressionada(action: StringName) -> bool:
+	return bool(_teclas_pressionadas.get(action, false))
+
+
+func _set_prompt(message: String, action: StringName) -> void:
+	if label_tutorial:
+		label_tutorial.text = message
+		label_tutorial.visible = true
+	if not key_hints:
 		return
-	match current_state:
-		State.MOVE_STEP:
-			label_tutorial.text = "Analógico esquerdo ou\ndirecional para a direita" if _game_input.using_gamepad() else "Aperte D para se mover para frente"
-		State.JUMP_STEP:
-			var command := "A/Cruz" if _game_input.using_gamepad() else "Espaço/W"
-			label_tutorial.text = "Aperte %s para pular.\nRepita no ar para o pulo duplo." % command
+	for child in key_hints.get_children():
+		child.queue_free()
+	var key_labels := TutorialKeycap.get_action_key_labels(action)
+	for index in key_labels.size():
+		if index > 0:
+			var separator := Label.new()
+			separator.text = "/"
+			separator.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			separator.add_theme_font_override("font", TutorialKeycap.FONT)
+			separator.add_theme_font_size_override("font_size", 13)
+			separator.add_theme_color_override("font_color", Color("f5f0e7"))
+			key_hints.add_child(separator)
+		var key_label: String = key_labels[index]
+		key_hints.add_child(TutorialKeycap.create(key_label))
+	key_hints.show()

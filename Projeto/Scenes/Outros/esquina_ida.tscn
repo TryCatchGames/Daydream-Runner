@@ -1,10 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://csgtmstr8td4b"]
 
 [ext_resource type="Texture2D" uid="uid://clfire1vroncd" path="res://Sprites/cenario/esquina.png" id="12_cmf74"]
 [ext_resource type="Texture2D" uid="uid://c0dqmkrhvak4p" path="res://Sprites/cenario/Semaforo.png" id="13_h7au3"]
-[node name="EsquinaIda" type="Node2D"]
 
-[node name="Profundidade" type="Sprite2D" parent="."]
+[node name="EsquinaIda" type="Node2D" unique_id=2030552575]
+
+[node name="Profundidade" type="Sprite2D" parent="." unique_id=2083546747]
 texture_filter = 1
 position = Vector2(0, -224.15)
 offset = Vector2(0, -24)
@@ -15,9 +16,7 @@ scale = Vector2(0.99994355, 0.46377957)
 texture = ExtResource("12_cmf74")
 
 [node name="Semáforo" type="Sprite2D" parent="." unique_id=1460623741]
-z_index = 2
 position = Vector2(219, -314.00006)
 scale = Vector2(0.27321985, 0.26757813)
 texture = ExtResource("13_h7au3")
 flip_h = true
-

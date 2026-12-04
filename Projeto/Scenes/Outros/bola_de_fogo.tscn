@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cfg4fq5e0rpm6"]
+
+[ext_resource type="Script" uid="uid://cskbky0u3ceok" path="res://Scripts/bola_de_fogo.gd" id="1_obbtk"]
+[ext_resource type="Texture2D" uid="uid://cnht3kcu7mnwa" path="res://Sprites/frames/Flying Demon 2D Pixel Art/Sprites/projectile.png" id="2_ykrqd"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_fire"]
+
+[node name="BolaDeFogo" type="Area2D" unique_id=116289622]
+collision_layer = 0
+script = ExtResource("1_obbtk")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1341616868]
+texture = ExtResource("2_ykrqd")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2079591414]
+shape = SubResource("CircleShape2D_fire")

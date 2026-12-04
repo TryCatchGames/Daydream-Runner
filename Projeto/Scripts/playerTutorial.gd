@@ -73,6 +73,9 @@ var sword_hit_targets: Dictionary = {}
 var damage_flash_tween: Tween
 var knockback_velocity := Vector2.ZERO
 var tem_esteira := false
+var tutorial_horizontal_locked := false
+var tutorial_vertical_locked := false
+var tutorial_right_only := false
 var esteira_node: Node2D = null
 var air_jump_available := true
 var _fast_fall := FastFall.new()
@@ -110,6 +113,11 @@ func clear_jump_buffer() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if tutorial_vertical_locked:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+
 	if is_on_floor():
 		air_jump_available = true
 		_fast_fall.reset()
@@ -181,9 +189,16 @@ func _physics_process(delta: float) -> void:
 
 	# 4. Direção do eixo X
 	var direction := _game_input.horizontal_direction()
+	if tutorial_horizontal_locked:
+		direction = 0.0
+	elif tutorial_right_only:
+		direction = float(Input.is_action_pressed(&"mover_direita"))
 	
 	# 5. Movimento horizontal sincronizado com a esteira
-	if not is_zero_approx(knockback_velocity.x):
+	if tutorial_horizontal_locked:
+		knockback_velocity.x = 0.0
+		velocity.x = 0.0
+	elif not is_zero_approx(knockback_velocity.x):
 		velocity.x = knockback_velocity.x
 	elif _is_on_car():
 		# move_and_slide transporta o jogador; aqui só entra o movimento relativo.
@@ -314,6 +329,16 @@ func start_dash() -> void:
 	velocity = Vector2(dash_direction * dash_speed, 0.0)
 	disable_sword_hitbox()
 	animated_sprite.play("Dash")
+
+
+func tutorial_double_jump() -> void:
+	if not tutorial_vertical_locked or dashing:
+		return
+	tutorial_vertical_locked = false
+	_jump_buffer.reset()
+	_fast_fall.reset()
+	air_jump_available = false
+	velocity.y = JUMP_VELOCITY
 
 func enable_sword_hitbox() -> void:
 	sword_hitbox.monitoring = true

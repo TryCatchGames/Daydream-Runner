@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://nsabvuwfehl7" path="res://Sprites/frames/Skeleton/Sprite Sheets/Skeleton Dead.png" id="3_etus1"]
 [ext_resource type="Texture2D" uid="uid://bl58p1sw3phos" path="res://Sprites/frames/Skeleton/Sprite Sheets/Skeleton Idle.png" id="4_v6xcy"]
 [ext_resource type="Texture2D" uid="uid://bxqlokl2oh7rv" path="res://Sprites/frames/Skeleton/Sprite Sheets/Skeleton Walk.png" id="5_bj4gt"]
+[ext_resource type="Script" uid="uid://1vu7n002wc6b" path="res://Scripts/inimigo_Esqueleto.gd" id="skeleton_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3fiaa"]
 size = Vector2(18, 26)
@@ -492,72 +493,30 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="Animation" id="Animation_yom4g"]
-resource_name = "Attack"
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("AnimatedSprite2D:position")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector2(9, -2)]
-}
-
-[sub_resource type="Animation" id="Animation_mwv1m"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("AnimatedSprite2D:position")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector2(9, -2)]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_nglb1"]
-_data = {
-&"Attack": SubResource("Animation_yom4g"),
-&"RESET": SubResource("Animation_mwv1m")
-}
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yom4g"]
-size = Vector2(35, 11)
+size = Vector2(36, 24)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_mwv1m"]
-size = Vector2(21.5, 26)
-
-[node name="Esqueleto" type="CharacterBody2D" unique_id=2024473737]
+[node name="Esqueleto" type="CharacterBody2D" unique_id=2024473737 groups=["inimigo_terrestre"]]
+scale = Vector2(2.2, 2.2)
+collision_layer = 2
+script = ExtResource("skeleton_script")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=729519685]
-position = Vector2(-1, 3)
+position = Vector2(0, -13)
 shape = SubResource("RectangleShape2D_3fiaa")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1356185645]
-position = Vector2(9, -2)
+position = Vector2(0, -18)
 sprite_frames = SubResource("SpriteFrames_3l2vh")
 animation = &"Attack"
-frame = 8
+frame_progress = 0.78717524
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=865161419]
-libraries/ = SubResource("AnimationLibrary_nglb1")
+[node name="AttackArea" type="Area2D" parent="." unique_id=217887841]
+position = Vector2(0, -18)
+collision_layer = 0
+monitoring = false
 
-[node name="Area2D" type="Area2D" parent="." unique_id=217887841]
-position = Vector2(-35, -18)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=163886550]
-position = Vector2(42.5, 2.5)
+[node name="AttackShape" type="CollisionShape2D" parent="AttackArea" unique_id=163886550]
+position = Vector2(22, 0)
 shape = SubResource("RectangleShape2D_yom4g")
-disabled = true
-
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="Area2D" unique_id=196895915]
-position = Vector2(54.25, 21)
-shape = SubResource("RectangleShape2D_mwv1m")
 disabled = true

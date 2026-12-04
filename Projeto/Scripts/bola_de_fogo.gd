@@ -11,6 +11,8 @@ var acertou_jogador := false
 
 func _ready() -> void:
 	sprite.flip_h = direction.x > 0.0
+	var orientacao_base := 0.0 if sprite.flip_h else PI
+	sprite.rotation = wrapf(direction.angle() - orientacao_base, -PI, PI)
 	body_entered.connect(_on_body_entered)
 	get_tree().create_timer(6.0, false).timeout.connect(queue_free)
 

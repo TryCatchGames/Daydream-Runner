@@ -1,8 +1,40 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cwlu2yqygdsti"]
 
-[ext_resource type="Script" path="res://Scripts/pause_menu.gd" id="1_script"]
-[ext_resource type="FontFile" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="2_font"]
+[ext_resource type="Script" uid="uid://j42r1k5hpjth" path="res://Scripts/pause_menu.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="2_font"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/music_volume_control.tscn" id="3_music"]
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.79, 0.61, 1)
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(0.4, 0.245, 0.347, 1)
+border_width_bottom = 4
+border_color = Color(0.89, 0.52, 0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+bg_color = Color(0.16, 0.123, 0.227, 1)
+border_width_bottom = 4
+border_color = Color(0.286, 0.224, 0.357, 1)
+
+[sub_resource type="StyleBoxFlat" id="Pressed"]
+bg_color = Color(0.26, 0.15, 0.25, 1)
+border_width_top = 4
+border_color = Color(0.52, 0.29, 0.36, 1)
+
+[sub_resource type="Theme" id="Arcade"]
+default_font = ExtResource("2_font")
+default_font_size = 16
+Button/colors/font_color = Color(1, 0.95, 0.93, 1)
+Button/styles/focus = SubResource("Focus")
+Button/styles/hover = SubResource("Hover")
+Button/styles/normal = SubResource("Button")
+Button/styles/pressed = SubResource("Pressed")
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
 content_margin_left = 32.0
@@ -19,50 +51,18 @@ shadow_color = Color(0.025, 0.018, 0.06, 0.85)
 shadow_size = 10
 shadow_offset = Vector2(0, 6)
 
-[sub_resource type="StyleBoxFlat" id="Button"]
-bg_color = Color(0.16, 0.123, 0.227, 1)
-border_width_bottom = 4
-border_color = Color(0.286, 0.224, 0.357, 1)
-
 [sub_resource type="StyleBoxFlat" id="Resume"]
 bg_color = Color(0.53, 0.214, 0.26, 1)
 border_width_bottom = 4
 border_color = Color(0.33, 0.12, 0.19, 1)
 
-[sub_resource type="StyleBoxFlat" id="Hover"]
-bg_color = Color(0.4, 0.245, 0.347, 1)
-border_width_bottom = 4
-border_color = Color(0.89, 0.52, 0.5, 1)
-
-[sub_resource type="StyleBoxFlat" id="Pressed"]
-bg_color = Color(0.26, 0.15, 0.25, 1)
-border_width_top = 4
-border_color = Color(0.52, 0.29, 0.36, 1)
-
-[sub_resource type="StyleBoxFlat" id="Focus"]
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.79, 0.61, 1)
-
-[sub_resource type="Theme" id="Arcade"]
-default_font = ExtResource("2_font")
-default_font_size = 16
-Button/colors/font_color = Color(1, 0.95, 0.93, 1)
-Button/styles/normal = SubResource("Button")
-Button/styles/hover = SubResource("Hover")
-Button/styles/pressed = SubResource("Pressed")
-Button/styles/focus = SubResource("Focus")
-
-[node name="PauseMenu" type="CanvasLayer"]
+[node name="PauseMenu" type="CanvasLayer" unique_id=1439905108]
 process_mode = 3
 layer = 9
 visible = false
 script = ExtResource("1_script")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1454408132]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -70,7 +70,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.035, 0.026, 0.084, 0.76)
 
-[node name="Center" type="CenterContainer" parent="Backdrop"]
+[node name="Center" type="CenterContainer" parent="Backdrop" unique_id=261624001]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -79,24 +79,24 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="Backdrop/Center"]
+[node name="Panel" type="PanelContainer" parent="Backdrop/Center" unique_id=1047796961]
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme = SubResource("Arcade")
 theme_override_styles/panel = SubResource("Panel")
 
-[node name="Options" type="VBoxContainer" parent="Backdrop/Center/Panel"]
+[node name="Options" type="VBoxContainer" parent="Backdrop/Center/Panel" unique_id=1735283945]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="Backdrop/Center/Panel/Options"]
+[node name="Title" type="Label" parent="Backdrop/Center/Panel/Options" unique_id=966394747]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.79, 0.61, 1)
 theme_override_font_sizes/font_size = 28
 text = "PAUSA"
 horizontal_alignment = 1
 
-[node name="Resume" type="Button" parent="Backdrop/Center/Panel/Options"]
+[node name="Resume" type="Button" parent="Backdrop/Center/Panel/Options" unique_id=722663645]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
@@ -104,14 +104,18 @@ focus_neighbor_bottom = NodePath("../MainMenu")
 theme_override_styles/normal = SubResource("Resume")
 text = "Continuar"
 
-[node name="MainMenu" type="Button" parent="Backdrop/Center/Panel/Options"]
+[node name="MainMenu" type="Button" parent="Backdrop/Center/Panel/Options" unique_id=313941179]
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 focus_neighbor_top = NodePath("../Resume")
 focus_neighbor_bottom = NodePath("../MusicVolume/Contents/VolumeRow/Mute")
 text = "Voltar ao menu"
 
-[node name="MusicVolume" parent="Backdrop/Center/Panel/Options" instance=ExtResource("3_music")]
+[node name="Sair" type="Button" parent="Backdrop/Center/Panel/Options" unique_id=104620526]
+layout_mode = 2
+text = "Sair"
+
+[node name="MusicVolume" parent="Backdrop/Center/Panel/Options" unique_id=757330010 instance=ExtResource("3_music")]
 layout_mode = 2
 
 [node name="Mute" parent="Backdrop/Center/Panel/Options/MusicVolume/Contents/VolumeRow" index="0"]
@@ -122,5 +126,6 @@ focus_neighbor_top = NodePath("../../../../MainMenu")
 
 [connection signal="pressed" from="Backdrop/Center/Panel/Options/Resume" to="." method="_resume"]
 [connection signal="pressed" from="Backdrop/Center/Panel/Options/MainMenu" to="." method="_return_to_menu"]
+[connection signal="pressed" from="Backdrop/Center/Panel/Options/Sair" to="." method="_on_sair_pressed"]
 
 [editable path="Backdrop/Center/Panel/Options/MusicVolume"]

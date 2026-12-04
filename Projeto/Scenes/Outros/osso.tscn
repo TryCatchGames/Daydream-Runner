@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://7ty6n1qg8wgj"]
+
+[ext_resource type="Texture2D" uid="uid://cakcurj3d0f3l" path="res://Sprites/frames/Ghoul_Enemy/frames/bone/bone_00.png" id="1_u7gvd"]
+[ext_resource type="Texture2D" uid="uid://dggl1q1e5t4tv" path="res://Sprites/frames/Ghoul_Enemy/frames/bone/bone_01.png" id="2_x1pj7"]
+[ext_resource type="Texture2D" uid="uid://cbxwkyo06o5yi" path="res://Sprites/frames/Ghoul_Enemy/frames/bone/bone_02.png" id="3_vy16g"]
+[ext_resource type="Script" uid="uid://1835u1is6bh4" path="res://Scripts/osso.gd" id="bone_script"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_3l2vh"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_u7gvd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_x1pj7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_vy16g")
+}],
+"loop": 1,
+"name": &"Osso",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_3fiaa"]
+radius = 8.0
+
+[node name="Osso" type="Area2D" unique_id=242495227]
+collision_layer = 0
+script = ExtResource("bone_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=595408816]
+sprite_frames = SubResource("SpriteFrames_3l2vh")
+animation = &"Osso"
+frame_progress = 0.73407227
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1311092866]
+shape = SubResource("CircleShape2D_3fiaa")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=2100482922]
+rect = Rect2(-32, -32, 64, 64)

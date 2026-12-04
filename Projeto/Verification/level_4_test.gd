@@ -147,7 +147,14 @@ func testar() -> void:
 	conferir(pousou_no_carro, "pouso no teto")
 	conferir(pista_com_dano == 0, "travessia dos obstáculos, danos: %d" % pista_com_dano)
 	conferir(paradas == 3 and limites == [3, 5, 7], "lotação: %s" % str(limites))
-	conferir(cenas.size() == 2 and tipos.size() == 3 and score.get_score() > 0, "variedade, reposição e pontuação")
+	conferir(
+		cenas.size() == 4
+		and cenas.has("res://Scenes/Personagens/inimigo_Esqueleto.tscn")
+		and cenas.has("res://Scenes/Personagens/inimigo_chupacu.tscn")
+		and tipos.size() == 3
+		and score.get_score() > 0,
+		"variedade de inimigos, reposição e pontuação"
+	)
 	conferir(absi(frame - roundi(tempo_previsto * 60)) < 12 and fase.indice == 3, "duração total: %d frames" % frame)
 	if fase.indice == 3 and is_instance_valid(jogador) and fase.encerrada:
 		var pontuacao_final: int = score.get_score()
