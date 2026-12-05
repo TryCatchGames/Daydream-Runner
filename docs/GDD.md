@@ -66,7 +66,7 @@ A referência a **80 km/h** no resumo descreve a fantasia de velocidade. Ela nã
 - **Revisão da equipe em 28/11/2026:** o diabo voador se aproxima e mantém distância do ninja, dispara uma bola de fogo a cada **7 segundos**, e cada bola causa **1 ponto de dano**. A bola tem hitbox própria e não pode ser destruída por ataques do jogador.
 - Derrotar inimigos gera pontuação. No semáforo da fase 2, o objetivo é derrotar o maior número possível em **60 segundos**.
 - A fase 3 interrompe a corrida para uma batalha contra chefe com ataques predefinidos, executados independentemente das ações do jogador.
-- A fase 5 contém o chefe final e encerra o jogo; seu comportamento ainda está em discussão.
+- A fase 5 contém o chefe final e encerra o jogo. **Revisão confirmada pela equipe em 05/12/2026:** o chefe tem duas fases de combate, com reservas independentes de 30 e 40 HP. A segunda fase usa seu conjunto de animações próprio e inclui uma investida periódica a cada 15 segundos, cujo deslocamento começa no quadro 9. Ao entrar no alcance, o chefe inicia os ataques normais sem espera inicial longa e mantém intervalos curtos entre ações. O contato corporal causa 1 HP sem colisão física entre os personagens; cada golpe válido do jogador causa 1 HP, com proteção do chefe após dois golpes. O intervalo de proteção do jogador começa em 0,75 s e é ajustável no Inspector. Os parâmetros de ataques, hitboxes e transição estão na cena e nos scripts do chefe final.
 
 Além do encontro descrito na fase 2 da campanha, a equipe confirmou em **10/11/2026** uma parada de **60 segundos dentro da cena `Level_1`**, após **20 segundos de corrida**, retomando a corrida na mesma cena ao terminar. O tempo de corrida até a parada e a duração da parada devem ser configuráveis. Essa decisão se refere à cena atual; a duração dos semáforos do tutorial e da volta para casa na campanha ainda precisa ser validada. O Figma apresenta uma regra mais abrangente, registrada na seção 8.
 
@@ -206,7 +206,7 @@ Os itens abaixo são possibilidades, não requisitos aprovados nem funcionalidad
 | --- | --- |
 | Nome da criança | Escolher um nome ou manter a identificação “A Criança”. |
 | Cutscenes | Incluir uma apresentação para contextualizar a aventura. É desejável, mas depende do tempo disponível; narrativa e cutscenes não são o núcleo do jogo. |
-| Fase e chefe finais | Desenvolver o conceito da última fase e do adversário. Sua posição como confronto final está confirmada; os detalhes não estão. |
+| Fase final | Desenvolver o conceito e a cena da última fase. A posição do confronto e as regras de combate do chefe final estão confirmadas na seção 3; o restante da fase segue em discussão. |
 | Power-up de dash ofensivo | Fazer o dash causar dano. Não implica dano no dash padrão. |
 
 Os quatro efeitos da entrega inicial e a renovação de Invencibilidade e Double Points foram confirmados e estão na seção 3. Permanecem em discussão outros power-ups e os valores finais de chances de aparição, durações dos efeitos, capacidade de vida e balanceamento.
@@ -222,7 +222,7 @@ O Ten-Pager foi acessado e lido. Os pontos abaixo aparecem nele, mas não estão
 | Duração dos semáforos | Encontros de 60 segundos como regra geral. | Página 4. O resumo confirma esse tempo para o encontro da fase 2; a revisão da equipe de 10/11/2026 também confirma 60 segundos para a parada da cena atual `Level_1`. A generalização para as demais fases da campanha continua a validar. |
 | População de inimigos | Máximo de cinco inimigos simultâneos; reposição pode ocorrer fora da tela após uma eliminação. | Páginas 4 e 8. Quantidades e lógica de aparecimento a validar. |
 | Fim do semáforo | Inimigos sobreviventes perseguem o ninja quando a corrida recomeça. | Página 4. Comportamento ausente do resumo, a validar. |
-| Padrões dos chefes | Ataques predefinidos para os chefes das fases 3 e 5. | Página 4. A página 8 e o resumo deixam o chefe final em definição; manter seus ataques em aberto. |
+| Padrões dos chefes | Ataques predefinidos para chefes. | Página 4. A equipe confirmou em 05/12/2026 as regras próprias do chefe final, registradas na seção 3; a proposta do rascunho não altera os chefes existentes. |
 | Moedas | Recolher moedas também gera pontuação. | Página 7. Sistema adicional ausente do resumo, a validar. |
 | Variedade de inimigos | Novos tipos de inimigos nas fases posteriores. | Página 8. Validar escopo e comportamentos antes de considerar novos tipos obrigatórios. |
 | Distribuição e apresentação | Projeto acadêmico para exposição nos computadores da turma, sem comercialização, microtransações ou conteúdos pagos previstos. Distribuição pública posterior a decidir. | Páginas 9 e 10. Contexto e escopo de distribuição a validar. |
@@ -236,7 +236,7 @@ Estas lacunas indicam decisões necessárias para detalhar a implementação, se
 
 - **Movimento:** funcionamento da corrida, velocidades, altura dos saltos, duração e recarga do dash.
 - **Vida e falha:** balanceamento definitivo da vida inicial e máxima da campanha, dano dos carros e inimigos, efeitos do dano, condições de derrota, reinício e continuidade entre fases. A representação e a regra do coração da entrega inicial estão na seção 3.
-- **Combate:** valores e limites das armas, ataques concretos dos inimigos e chefes, intervalos e quantidades de aparecimento.
+- **Combate:** valores e limites das armas, comportamento de outros chefes, intervalos e quantidades de aparecimento. As regras do chefe final estão confirmadas na seção 3.
 - **Fases:** duração total dos percursos, posicionamento de obstáculos, critérios precisos de conclusão e posições definitivas no mapa de transição. Para a cena atual `Level_1`, já estão confirmados 20 segundos de corrida até a parada e 60 segundos de parada, ambos configuráveis. A exibição da transição após uma fase concluída foi confirmada em 17/11/2026.
 - **Pontuação e ranking:** valores finais por fonte e eventual pontuação de moedas. As regras do Top 5 para a exposição estão na seção 3.
 - **Progressão:** outros poderes além dos descritos, regras de troca de armas e eventual salvamento do progresso.

@@ -4,16 +4,11 @@
 [ext_resource type="Texture2D" uid="uid://c0dqmkrhvak4p" path="res://Sprites/cenario/Semaforo.png" id="3_ctb8x"]
 [ext_resource type="Texture2D" uid="uid://3md1lwh7lka5" path="res://Sprites/cenario/Predio_COTADA.png" id="3_ypxbo"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="6_irl65"]
-[ext_resource type="PackedScene" uid="uid://dxoj6oae71kbr" path="res://Scenes/Carros/carro_preto.tscn" id="7_jwfex"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="8_ctb8x"]
 [ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="8_d2lvc"]
-[ext_resource type="PackedScene" uid="uid://dwnk6vhhfvbjl" path="res://Scenes/Carros/carro_branco.tscn" id="8_muw3t"]
 [ext_resource type="AudioStream" uid="uid://c4g6qh833prsn" path="res://Sound Effects/Battle.mp3" id="10_80trf"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="11_abyke"]
-[ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="12_esbgw"]
-[ext_resource type="PackedScene" uid="uid://c0a5spouro4ou" path="res://Scenes/Personagens/inimigo_demonio_machado.tscn" id="13_8rcay"]
-[ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="14_u2qrq"]
-[ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="15_ksy62"]
+[ext_resource type="PackedScene" uid="uid://b4ck5asjlu7om" path="res://Scenes/Personagens/inimigo_bossfinal.tscn" id="16_ksy62"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xns8o"]
@@ -75,16 +70,11 @@ texture = ExtResource("6_irl65")
 position = Vector2(49984.004, -19)
 shape = SubResource("RectangleShape2D_xns8o")
 
-[node name="CarroPreto" parent="." unique_id=372714669 instance=ExtResource("7_jwfex")]
-position = Vector2(310.00003, 506.00003)
-rotation = -0.0026607008
-
-[node name="CarroBranco" parent="." unique_id=131080336 instance=ExtResource("8_muw3t")]
-position = Vector2(782, 506)
-
 [node name="Player" parent="." unique_id=362024797 instance=ExtResource("8_d2lvc")]
 position = Vector2(350, 498.00003)
 scale = Vector2(2.4, 2.4)
+collision_layer = 4
+shuriken_enabled = true
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2131787483]
 position = Vector2(916, 229)
@@ -103,13 +93,6 @@ parameters/looping = true
 [node name="Invincibility" parent="." unique_id=565337905 instance=ExtResource("11_abyke")]
 position = Vector2(510, 422)
 
-[node name="diaboVoador" parent="." unique_id=588935947 instance=ExtResource("12_esbgw")]
-
-[node name="DemonioMachado" parent="." unique_id=1186457632 instance=ExtResource("13_8rcay")]
-position = Vector2(1318, 495)
-
-[node name="InimigoChupacu" parent="." unique_id=722759612 instance=ExtResource("14_u2qrq")]
-position = Vector2(1805, 315)
-
-[node name="Esqueleto" parent="." unique_id=2024473737 instance=ExtResource("15_ksy62")]
-position = Vector2(2385, 378)
+[node name="inimigo_bossfinal" parent="." unique_id=962925367 instance=ExtResource("16_ksy62")]
+position = Vector2(1053, 234)
+scale = Vector2(2.5, 2.5)
