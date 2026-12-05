@@ -14,7 +14,7 @@ func conferir(ok: bool, mensagem: String) -> void:
 		printerr("FALHA: ", mensagem)
 
 func testar() -> void:
-	change_scene_to_file("res://Scenes/Fases/BossFight.tscn")
+	change_scene_to_file("res://Scenes/Fases/Level_3.tscn")
 	await scene_changed
 	current_scene.get_node("Boss1").take_damage(9999)
 	for i in 600:
@@ -148,9 +148,10 @@ func testar() -> void:
 	conferir(pista_com_dano == 0, "travessia dos obstáculos, danos: %d" % pista_com_dano)
 	conferir(paradas == 3 and limites == [3, 5, 7], "lotação: %s" % str(limites))
 	conferir(
-		cenas.size() == 4
+		cenas.size() == 5
 		and cenas.has("res://Scenes/Personagens/inimigo_Esqueleto.tscn")
 		and cenas.has("res://Scenes/Personagens/inimigo_chupacu.tscn")
+		and cenas.has("res://Scenes/Personagens/inimigo_demonio_machado.tscn")
 		and tipos.size() == 3
 		and score.get_score() > 0,
 		"variedade de inimigos, reposição e pontuação"

@@ -5,10 +5,13 @@
 [ext_resource type="PackedScene" uid="uid://dkwbitx5bmyh6" path="res://Scenes/Outros/esquina_volta.tscn" id="curva0"]
 [ext_resource type="PackedScene" uid="uid://dhf0e4spatvg" path="res://Scenes/Outros/esquina_avenida.tscn" id="curva1"]
 [ext_resource type="PackedScene" uid="uid://brhtrfjilycq" path="res://Scenes/Outros/esquina_bairro.tscn" id="curva2"]
+[ext_resource type="PackedScene" uid="uid://c0a5spouro4ou" path="res://Scenes/Personagens/inimigo_demonio_machado.tscn" id="demonio_machado"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/DoublePoints.tscn" id="double"]
 [ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="esteira"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="estrada"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
+[ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="ground_melee"]
+[ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="ground_ranged"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
@@ -17,8 +20,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="loop"]
 [ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="melee"]
-[ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="ground_melee"]
-[ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="ground_ranged"]
 [ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="music"]
 [ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="percurso"]
 [ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="player"]
@@ -43,7 +44,9 @@ script = ExtResource("trecho")
 intervalos = PackedFloat32Array(2.8, 3.6, 2.2, 4)
 obstaculos = Array[PackedScene]([null, ExtResource("poste"), null, null])
 batalha = 30.5
-inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ranged"), ExtResource("ground_melee")])
+limite = 5
+reposicao = 2.5
+inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ranged"), ExtResource("ground_melee"), ExtResource("demonio_machado")])
 intervalo_coleta = 13.0
 coletas = Array[PackedScene]([ExtResource("heart"), ExtResource("double"), ExtResource("inv")])
 
@@ -52,9 +55,9 @@ resource_name = "Avenida comercial"
 script = ExtResource("trecho")
 intervalos = PackedFloat32Array(1.7, 3.4, 3.2, 2, 2.6, 3.8)
 obstaculos = Array[PackedScene]([null, null, ExtResource("poste"), null, null, ExtResource("poste")])
-limite = 5
-reposicao = 3.8
-inimigos = Array[PackedScene]([ExtResource("ranged"), ExtResource("ground_melee"), ExtResource("melee"), ExtResource("ground_ranged"), ExtResource("ranged")])
+limite = 7
+reposicao = 2.0
+inimigos = Array[PackedScene]([ExtResource("ranged"), ExtResource("ground_melee"), ExtResource("melee"), ExtResource("ground_ranged"), ExtResource("ranged"), ExtResource("demonio_machado")])
 coletas = Array[PackedScene]([ExtResource("double"), ExtResource("inv"), ExtResource("heart")])
 
 [sub_resource type="Resource" id="trecho2"]
@@ -65,7 +68,7 @@ intervalos = PackedFloat32Array(1.45, 2.9, 3.1, 1.65, 2.8, 3.4)
 obstaculos = Array[PackedScene]([null, null, ExtResource("poste"), null, null, ExtResource("poste")])
 limite = 7
 reposicao = 2.8
-inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ground_melee"), ExtResource("ranged"), ExtResource("ground_ranged"), ExtResource("melee"), ExtResource("ranged"), ExtResource("ground_melee")])
+inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ground_melee"), ExtResource("ranged"), ExtResource("ground_ranged"), ExtResource("demonio_machado"), ExtResource("ranged"), ExtResource("ground_melee")])
 intervalo_coleta = 10.0
 coletas = Array[PackedScene]([ExtResource("inv"), ExtResource("double"), ExtResource("heart")])
 

@@ -47,6 +47,7 @@ func _run() -> void:
 	add_child(player)
 	await _physics_frames(2)
 	await _test_skeleton()
+	await _test_demonio_machado()
 	await _test_chupacu_and_bone()
 	await _test_real_player_damage()
 	await _test_wave_integration()
@@ -105,6 +106,37 @@ func _test_skeleton() -> void:
 	_check(attack_shape.disabled and not attack_area.monitoring, "hitbox desliga após o golpe")
 	skeleton.queue_free()
 	await _physics_frames(2)
+
+
+func _test_demonio_machado() -> void:
+	player.damage_total = 0
+	var scene := preload("res://Scenes/Personagens/inimigo_demonio_machado.tscn")
+	var demonio := scene.instantiate() as CharacterBody2D
+	demonio.position = Vector2(490.0, 300.0)
+	add_child(demonio)
+	var sprite := demonio.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	var attack_area := demonio.get_node("AttackArea") as Area2D
+	await _physics_frames(15)
+	_check(demonio.is_on_floor() and demonio.position.x < 490.0 and sprite.flip_h,
+		"demônio se aproxima do jogador pelo chão e vira para a esquerda")
+	await _physics_frames(25)
+	_check(sprite.animation == &"Attack" and not attack_area.monitoring and player.damage_total == 0,
+		"primeiro golpe tem uma preparação sem dano")
+	await _physics_frames(25)
+	_check(player.damage_total == 1, "primeiro golpe acerta uma vez no impacto")
+	await _physics_frames(35)
+	_check(not attack_area.monitoring and player.damage_total == 1,
+		"machado desativa a hitbox após o impacto e respeita a recarga")
+	await _physics_frames(70)
+	_check(sprite.animation == &"Attack2" and player.damage_total == 2,
+		"o golpe alternativo também acerta uma única vez")
+	demonio.call("take_damage", 1, player)
+	demonio.call("take_damage", 1, player)
+	await _physics_frames(2)
+	_check(sprite.animation == &"Dead" and not attack_area.monitoring and demonio.collision_layer == 0,
+		"morte cancela o golpe e retira o demônio das colisões")
+	await _physics_frames(36)
+	_check(not is_instance_valid(demonio), "demônio é removido após a animação de morte")
 
 
 func _test_chupacu_and_bone() -> void:
@@ -202,6 +234,19 @@ func _test_wave_integration() -> void:
 	spawned_chupacu.call("take_damage", 99, player)
 	_check(spawned_chupacu.get("health") == 0 and enemy_death_signals == 2,
 		"Chupacu morre e emite o sinal de morte")
+	level_4.set("trecho", waves[2])
+	level_4.set("inimigo", 4)
+	level_4.call("_repor_inimigo")
+	var demonio: Node2D = level_4.get_node("Inimigos").get_child(2)
+	_check(demonio.scene_file_path == "res://Scenes/Personagens/inimigo_demonio_machado.tscn"
+		and is_equal_approx(demonio.position.y, level_player.global_position.y),
+		"demônio entra como inimigo terrestre no semáforo do bairro residencial")
+	var score_before_demonio := score_system.get_score()
+	demonio.call("take_damage", 99, player)
+	var score_after_demonio := score_system.get_score()
+	demonio.call("take_damage", 99, player)
+	_check(score_after_demonio > score_before_demonio and score_system.get_score() == score_after_demonio,
+		"Fase 4 contabiliza a derrota do demônio uma única vez")
 	level_4.free()
 
 

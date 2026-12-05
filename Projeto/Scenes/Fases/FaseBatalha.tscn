@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://orkdb4lh43or"]
 
-[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="1_ctb8x"]
 [ext_resource type="Texture2D" uid="uid://c0dqmkrhvak4p" path="res://Sprites/cenario/Semaforo.png" id="3_ctb8x"]
 [ext_resource type="Texture2D" uid="uid://3md1lwh7lka5" path="res://Sprites/cenario/Predio_COTADA.png" id="3_ypxbo"]
@@ -12,13 +11,15 @@
 [ext_resource type="AudioStream" uid="uid://c4g6qh833prsn" path="res://Sound Effects/Battle.mp3" id="10_80trf"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="11_abyke"]
 [ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="12_esbgw"]
+[ext_resource type="PackedScene" uid="uid://c0a5spouro4ou" path="res://Scenes/Personagens/inimigo_demonio_machado.tscn" id="13_8rcay"]
+[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xns8o"]
 size = Vector2(99969, 119.25)
 
 [node name="FaseBatalha" type="Node2D" unique_id=558237694]
 
-[node name="IluminacaoSolar" parent="." instance=ExtResource("lighting")]
+[node name="IluminacaoSolar" parent="." unique_id=951842570 instance=ExtResource("lighting")]
 cor_ambiente = Color(1, 0.92, 0.82, 1)
 cor_sol = Color(1, 0.8, 0.59, 1)
 energia_sol = 0.16
@@ -101,3 +102,6 @@ parameters/looping = true
 position = Vector2(510, 422)
 
 [node name="diaboVoador" parent="." unique_id=588935947 instance=ExtResource("12_esbgw")]
+
+[node name="DemonioMachado" parent="." unique_id=1186457632 instance=ExtResource("13_8rcay")]
+position = Vector2(1318, 495)

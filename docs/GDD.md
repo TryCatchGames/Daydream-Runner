@@ -174,6 +174,8 @@ A entrega da exposição tem escopo restrito à [fase 4](../Projeto/Scenes/Fases
 
 **Implementação provisória de carros em 01/12/2026.** Os trechos de corrida reutilizam o mesmo `CarSpawnManager` da Fase 2, com as mesmas chances, intervalos e seleção de veículos. Cada corrida inicia o gerenciador após 1,4 segundo; ele pausa nos semáforos e é retomado no trecho seguinte. O spawn usa a posição da rua `(1480, 497)`. As listas e os intervalos do sistema de obstáculos existente mantêm seus slots; carros foram retirados desses slots para evitar spawns duplicados, enquanto os postes continuam no ritmo original. Esses parâmetros documentam o protótipo e permanecem ajustáveis, sem confirmar um balanceamento final.
 
+**Demônio do machado, implementação a validar em 04/12/2026.** A pedido da equipe, o inimigo dos sprites `demon_axe_red` foi implementado como adversário terrestre no semáforo do bairro residencial. A [cena do inimigo](../Projeto/Scenes/Personagens/inimigo_demonio_machado.tscn) alterna dois golpes de machado, com dano no quadro de impacto. A posição na onda e os valores iniciais de dois pontos de vida e um de dano por golpe são ajustes de implementação.
+
 ## 5. Progressão e arsenal — confirmado
 
 | Momento | Arma ou habilidade | Papel definido |
