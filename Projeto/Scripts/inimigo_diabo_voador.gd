@@ -13,6 +13,7 @@ const LIMIAR_VIRADA := 12.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var ponto_disparo: Marker2D = $AnimatedSprite2D/PontoDisparo
+@onready var body_shape: CollisionShape2D = $CollisionShape2D
 
 var jogador: Node2D
 var tempo_ataque := 7.0
@@ -35,7 +36,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if morreu or animated_sprite.animation == "dano":
+	if morreu:
+		return
+	if animated_sprite.animation == "dano":
 		velocity = Vector2.ZERO
 		move_and_slide()
 		return
@@ -116,7 +119,7 @@ func _on_frame_changed() -> void:
 
 
 func _disparar_bola_de_fogo() -> void:
-	if not is_instance_valid(jogador):
+	if morreu or not is_instance_valid(jogador):
 		return
 	var bola := BOLA_DE_FOGO.instantiate()
 	bola.direction = ponto_disparo.global_position.direction_to(jogador.global_position)
@@ -157,12 +160,26 @@ func take_damage(amount: int = 1, _attacker: Node2D = null) -> void:
 
 	health = maxi(health - amount, 0)
 	if health == 0:
-		morreu = true
-		velocity = Vector2.ZERO
-		animated_sprite.play("morte")
-		_award_score()
+		_die()
 	else:
 		animated_sprite.play("dano")
+
+
+func _die() -> void:
+	morreu = true
+	velocity = Vector2.ZERO
+	reposicionando = false
+	tempo_reposicionamento = 0.0
+	set_physics_process(false)
+	collision_layer = 0
+	collision_mask = 0
+	body_shape.set_deferred("disabled", true)
+	animated_sprite.play("morte")
+	_award_score()
+
+
+func is_dying() -> bool:
+	return morreu
 
 
 func _award_score() -> void:

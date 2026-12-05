@@ -125,6 +125,7 @@ func _on_boss_died() -> void:
 	ended = true
 	score_system.award(&"boss_defeated")
 	player.clear_jump_buffer()
+	player.finish_dash()
 	player.set_physics_process(false)
 	_clear_spells()
 	boss_health_bar.get_parent().hide()
