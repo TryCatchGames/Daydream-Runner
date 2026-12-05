@@ -464,12 +464,12 @@ text = "PONTUAÇÃO 00000"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ScoreReveal" parent="Interface/EndOverlay/Center/Panel/Content" instance=ExtResource("10_score")]
+[node name="ScoreReveal" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1577606289 instance=ExtResource("10_score")]
 visible = false
 custom_minimum_size = Vector2(375, 0)
 layout_mode = 2
 
-[node name="Continue" type="Button" parent="Interface/EndOverlay/Center/Panel/Content"]
+[node name="Continue" type="Button" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1245604487]
 visible = false
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
