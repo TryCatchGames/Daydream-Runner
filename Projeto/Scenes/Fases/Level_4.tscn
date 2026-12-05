@@ -9,6 +9,8 @@
 [ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="esteira"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="estrada"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
+[ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="ground_melee"]
+[ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="ground_ranged"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
@@ -17,8 +19,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="loop"]
 [ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="melee"]
-[ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="ground_melee"]
-[ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="ground_ranged"]
 [ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="music"]
 [ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="percurso"]
 [ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="player"]
@@ -43,7 +43,7 @@ script = ExtResource("trecho")
 intervalos = PackedFloat32Array(2.8, 3.6, 2.2, 4)
 obstaculos = Array[PackedScene]([null, ExtResource("poste"), null, null])
 batalha = 30.5
-inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ranged"), ExtResource("ground_melee")])
+inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ranged"), ExtResource("ground_melee"), ExtResource("ground_ranged")])
 intervalo_coleta = 13.0
 coletas = Array[PackedScene]([ExtResource("heart"), ExtResource("double"), ExtResource("inv")])
 

@@ -497,9 +497,10 @@ animations = [{
 size = Vector2(36, 24)
 
 [node name="Esqueleto" type="CharacterBody2D" unique_id=2024473737 groups=["inimigo_terrestre"]]
-scale = Vector2(2.2, 2.2)
+scale = Vector2(3.5, 3.5)
 collision_layer = 2
 script = ExtResource("skeleton_script")
+damage = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=729519685]
 position = Vector2(0, -13)
@@ -509,7 +510,7 @@ shape = SubResource("RectangleShape2D_3fiaa")
 position = Vector2(0, -18)
 sprite_frames = SubResource("SpriteFrames_3l2vh")
 animation = &"Attack"
-frame_progress = 0.78717524
+frame_progress = 0.9775222
 
 [node name="AttackArea" type="Area2D" parent="." unique_id=217887841]
 position = Vector2(0, -18)

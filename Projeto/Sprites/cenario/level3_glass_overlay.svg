@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="edgeTop" x2="0" y2="1">
+      <stop stop-color="#e5fbff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#b9f2ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edgeSide" x2="1" y2="0">
+      <stop stop-color="#d9f8ff" stop-opacity=".17"/>
+      <stop offset="1" stop-color="#d9f8ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="woodHorizontal" x2="0" y2="1">
+      <stop stop-color="#b9824d"/>
+      <stop offset=".28" stop-color="#d2a16b"/>
+      <stop offset=".72" stop-color="#a97543"/>
+      <stop offset="1" stop-color="#755034"/>
+    </linearGradient>
+    <linearGradient id="woodVertical" x2="1" y2="0">
+      <stop stop-color="#755034"/>
+      <stop offset=".28" stop-color="#c28c55"/>
+      <stop offset=".72" stop-color="#a97543"/>
+      <stop offset="1" stop-color="#62432d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- A nearly clear pane: just a cool tint and faint edge reflections. -->
+  <rect width="1280" height="720" fill="#b9efff" opacity=".035"/>
+  <rect x="12" y="12" width="1256" height="696" fill="none" stroke="#dffaff" stroke-width="2" opacity=".13"/>
+  <path d="M20 17H1260V42H20Z" fill="url(#edgeTop)"/>
+  <path d="M15 18H38V702H15Z" fill="url(#edgeSide)"/>
+  <path d="M1265 22V698" fill="none" stroke="#e8fcff" stroke-width="3" opacity=".11"/>
+  <path d="M47 59H192M47 59V137" fill="none" stroke="#f2fdff" stroke-width="3" stroke-linecap="square" opacity=".22"/>
+  <path d="M1233 583V661M1088 661H1233" fill="none" stroke="#d9f8ff" stroke-width="3" stroke-linecap="square" opacity=".16"/>
+  <path d="M1084 76 1110 62M1100 91 1128 76M1120 106 1146 92" fill="none" stroke="#f7feff" stroke-width="3" stroke-linecap="square" opacity=".12"/>
+
+  <!-- Slim wooden casing only along the outer edges of the glass. -->
+  <path d="M0 0H1280V24H0ZM0 696H1280V720H0Z" fill="url(#woodHorizontal)"/>
+  <path d="M0 0H24V720H0ZM1256 0H1280V720H1256Z" fill="url(#woodVertical)"/>
+  <path d="M0 3H1280M0 717H1280" stroke="#583b27" stroke-width="5" opacity=".9"/>
+  <path d="M4 4V716M1276 4V716" stroke="#583b27" stroke-width="5" opacity=".9"/>
+  <path d="M5 7H1275M5 713H1275" stroke="#e4bb84" stroke-width="3" opacity=".82"/>
+  <path d="M7 8V712M1273 8V712" stroke="#d3a16c" stroke-width="3" opacity=".78"/>
+
+  <!-- Short grain marks keep the border wood-like without covering the view. -->
+  <g fill="none" stroke-linecap="square">
+    <path d="M78 13H205M352 13H430M852 13H944M1080 13H1204" stroke="#f0c58d" stroke-width="2" opacity=".55"/>
+    <path d="M38 707H174M456 707H522M744 707H832M1012 707H1172" stroke="#62432d" stroke-width="2" opacity=".55"/>
+    <path d="M13 84V170M13 290V362M13 530V618" stroke="#e2b77f" stroke-width="2" opacity=".48"/>
+    <path d="M1267 120V212M1267 404V486M1267 570V646" stroke="#68482f" stroke-width="2" opacity=".48"/>
+  </g>
+</svg>

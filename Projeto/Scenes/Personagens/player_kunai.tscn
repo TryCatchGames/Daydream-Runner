@@ -1,11 +1,22 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://b7emk0h021v3g"]
 
-[ext_resource type="PackedScene" path="res://Scenes/Personagens/player.tscn" id="1_player"]
-[ext_resource type="Script" path="res://Scripts/playerTutorial.gd" id="2_player_script"]
-[ext_resource type="Script" path="res://Scripts/kunai_player_sprite.gd" id="3_kunai_sprite"]
+[ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://b41lx5ky0xuns" path="res://Scripts/playerTutorial.gd" id="2_player_script"]
+[ext_resource type="Shader" uid="uid://llmwnh3fxds3" path="res://Shaders/hit_flash.gdshader" id="3_ip8b3"]
+[ext_resource type="Script" uid="uid://bdb4xdqmbm206" path="res://Scripts/kunai_player_sprite.gd" id="3_kunai_sprite"]
 
-[node name="PlayerKunai" instance=ExtResource("1_player")]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0d6pp"]
+resource_local_to_scene = true
+shader = ExtResource("3_ip8b3")
+shader_parameter/flash_amount = 0.0
+
+[node name="PlayerKunai" unique_id=944384965 instance=ExtResource("1_player")]
 script = ExtResource("2_player_script")
+can_move = true
 
-[node name="AnimatedSprite2D" parent="." index="1"]
+[node name="AnimatedSprite2D" parent="." index="1" unique_id=1839376061]
+material = SubResource("ShaderMaterial_0d6pp")
+animation = &"Attack1Sword"
+frame = 5
+frame_progress = 0.0
 script = ExtResource("3_kunai_sprite")

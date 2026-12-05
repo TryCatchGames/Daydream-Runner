@@ -19,7 +19,8 @@ const MAX_HEALTH := 6
 const SWORD_DAMAGE := 1
 const ATTACK_HIT_FRAME := 3
 const SHOOT_FRAME := 1
-const SHOOT_COOLDOWN := 0.5
+const MAX_SHURIKENS := 3
+const SHURIKEN_RECHARGE_SECONDS := 3.0
 const DAMAGE_FLASH_DURATION := 0.12
 const PLAYER_KNOCKBACK_STRENGTH := 200.0
 const PLAYER_KNOCKBACK_DECAY := 800.0
@@ -85,12 +86,14 @@ var dashing := false
 var dash_direction := 1.0
 var dash_cooldown_timer := 0.0
 var shuriken_spawned := false
-var shoot_cooldown_timer := 0.0
+var shuriken_recharge_remaining := PackedFloat32Array()
 var _shuriken_direction := Vector2.ZERO
+var _pending_shuriken_slot := -1
 var _exit_run_speed := 0.0
 var _exit_run_frame_size := Vector2.ZERO
 
 signal health_changed(current_health: int, max_health: int)
+signal shuriken_state_changed(unlocked: bool, charge_progress: PackedFloat32Array)
 signal died
 signal left_screen_after_finish
 
@@ -143,10 +146,13 @@ func attack() -> void:
 func executar_disparo(gamepad_direction := Vector2.ZERO) -> void:
 	if not _has_shuriken_access():
 		return
-	if attacking or shooting or dashing or shoot_cooldown_timer > 0.0:
+	if attacking or shooting or dashing:
+		return
+	var slot := _find_ready_shuriken_slot()
+	if slot < 0:
 		return
 
-	shoot_cooldown_timer = SHOOT_COOLDOWN
+	_pending_shuriken_slot = slot
 
 	_shuriken_direction = gamepad_direction
 	if _shuriken_direction == Vector2.ZERO:
@@ -174,6 +180,42 @@ func _has_shuriken_access() -> bool:
 	var save_manager := get_node_or_null("/root/SaveManager")
 	return save_manager != null and bool(save_manager.get("shuriken_unlocked"))
 
+
+func get_shuriken_indicator_state() -> Dictionary:
+	return {
+		"unlocked": _has_shuriken_access(),
+		"charge_progress": _get_shuriken_charge_progress(),
+	}
+
+
+func _find_ready_shuriken_slot() -> int:
+	for index in range(shuriken_recharge_remaining.size()):
+		if shuriken_recharge_remaining[index] <= 0.0:
+			return index
+	return -1
+
+
+func _get_shuriken_charge_progress() -> PackedFloat32Array:
+	var progress := PackedFloat32Array()
+	for remaining in shuriken_recharge_remaining:
+		progress.append(1.0 - clampf(remaining / SHURIKEN_RECHARGE_SECONDS, 0.0, 1.0))
+	return progress
+
+
+func _emit_shuriken_state_changed() -> void:
+	shuriken_state_changed.emit(_has_shuriken_access(), _get_shuriken_charge_progress())
+
+
+func _update_shuriken_recharges(delta: float) -> void:
+	var recharging := false
+	for index in range(shuriken_recharge_remaining.size()):
+		if shuriken_recharge_remaining[index] <= 0.0:
+			continue
+		shuriken_recharge_remaining[index] = maxf(shuriken_recharge_remaining[index] - delta, 0.0)
+		recharging = true
+	if recharging:
+		_emit_shuriken_state_changed()
+
 func _on_frame_changed() -> void:
 	if shooting and animated_sprite.animation == "Shuriken":
 		if animated_sprite.frame == SHOOT_FRAME and not shuriken_spawned:
@@ -181,17 +223,26 @@ func _on_frame_changed() -> void:
 			atirar()
 
 func atirar() -> void:
-	if PROJETIL_SCENE == null:
+	if PROJETIL_SCENE == null or _pending_shuriken_slot < 0:
 		return
 
 	var projetil := PROJETIL_SCENE.instantiate()
+	if projetil == null:
+		return
 	var spawn_pos := ponto_disparo.global_position if ponto_disparo else global_position
 	projetil.global_position = spawn_pos
 
 	# O cursor é lido no quadro do disparo. A mira do controle é fixada ao iniciar a animação.
 	projetil.direction = spawn_pos.direction_to(get_global_mouse_position()) if _shuriken_direction == Vector2.ZERO else _shuriken_direction
 
-	get_parent().add_child(projetil)
+	var parent := get_parent()
+	if parent == null:
+		projetil.free()
+		return
+	parent.add_child(projetil)
+	shuriken_recharge_remaining[_pending_shuriken_slot] = SHURIKEN_RECHARGE_SECONDS
+	_pending_shuriken_slot = -1
+	_emit_shuriken_state_changed()
 
 
 func _on_animation_finished() -> void:
@@ -219,6 +270,7 @@ func _on_animation_finished() -> void:
 		dashing = false
 	elif animated_sprite.animation == "Shuriken":
 		shooting = false
+		_pending_shuriken_slot = -1
 
 func enable_sword_hitbox() -> void:
 	sword_hitbox.monitoring = true
@@ -398,6 +450,7 @@ func _damage_enemy(body: Node2D) -> void:
 	body.call("take_damage", SWORD_DAMAGE, self)
 
 func _ready() -> void:
+	shuriken_recharge_remaining.resize(MAX_SHURIKENS)
 	platform_on_leave = PLATFORM_ON_LEAVE_DO_NOTHING
 	add_to_group("player")
 	esteira_node = get_tree().get_first_node_in_group("esteira")
@@ -418,6 +471,7 @@ func _ready() -> void:
 	update_sword_hitbox_direction()
 	update_ponto_disparo_direction()
 	animated_sprite.play("Aparecendo")
+	_emit_shuriken_state_changed()
 
 func start_dash() -> void:
 	if dashing or dash_cooldown_timer > 0.0:
@@ -445,6 +499,7 @@ func clear_jump_buffer() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_update_shuriken_recharges(delta)
 	if _exit_run_speed > 0.0:
 		_process_exit_run(delta)
 		return
@@ -455,9 +510,6 @@ func _physics_process(delta: float) -> void:
 
 	if not dashing:
 		dash_cooldown_timer = maxf(dash_cooldown_timer - delta, 0.0)
-
-	if shoot_cooldown_timer > 0.0:
-		shoot_cooldown_timer = maxf(shoot_cooldown_timer - delta, 0.0)
 
 	if animated_sprite.animation == "Aparecendo":
 		clear_jump_buffer()
@@ -575,6 +627,7 @@ func start_exit_run(speed: float = SPEED_NO_CONVEYOR) -> void:
 	attack_held = false
 	combo_request = false
 	shooting = false
+	_pending_shuriken_slot = -1
 	dashing = false
 	knockback_velocity = Vector2.ZERO
 	tem_esteira = false

@@ -13,23 +13,18 @@
 [ext_resource type="Texture2D" uid="uid://cm5arc8fpmeb5" path="res://Sprites/cenario/Predio_67.png" id="10_fd16j"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="11_3l3gr"]
 [ext_resource type="PackedScene" uid="uid://b1ib7tv7u1d1g" path="res://Scenes/Carros/carro_azul.tscn" id="12_t8x22"]
-[ext_resource type="PackedScene" uid="uid://dwnk6vhhfvbjl" path="res://Scenes/Carros/carro_branco.tscn" id="13_dkxs2"]
-[ext_resource type="PackedScene" uid="uid://5sgqq5x8ngmb" path="res://Scenes/Carros/carroShiny.tscn" id="14_gri1b"]
-[ext_resource type="PackedScene" uid="uid://dxoj6oae71kbr" path="res://Scenes/Carros/carro_preto.tscn" id="15_ynfiw"]
 [ext_resource type="Script" uid="uid://s4jsau2gttv2" path="res://Scripts/carroTutorial.gd" id="16_fd16j"]
-[ext_resource type="PackedScene" uid="uid://mwj6j1g0pgv4" path="res://Scenes/Carros/carro_vermelho.tscn" id="16_onv2o"]
-[ext_resource type="PackedScene" uid="uid://bpqs3p04tpfe" path="res://Scenes/Carros/carro_jipe_verde.tscn" id="17_axeyw"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="18_1oqio"]
 [ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="19_g22in"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="21_355gw"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="22_loop"]
-[ext_resource type="PackedScene" path="res://Scenes/Personagens/player_kunai.tscn" id="24_t8x22"]
+[ext_resource type="PackedScene" uid="uid://b7emk0h021v3g" path="res://Scenes/Personagens/player_kunai.tscn" id="24_t8x22"]
 [ext_resource type="PackedScene" uid="uid://csha5h3a0y7xp" path="res://Scenes/Spawners/CarSpawnManager.tscn" id="car_spawn_manager"]
 [ext_resource type="PackedScene" uid="uid://csgtmstr8td4b" path="res://Scenes/Outros/esquina_ida.tscn" id="curva0"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/DoublePoints.tscn" id="double_points"]
 [ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="enemy_basic"]
-[ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="enemy_skeleton"]
 [ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="enemy_chupacu"]
+[ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="enemy_skeleton"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="extra_heart"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraTime.tscn" id="extra_time"]
 [ext_resource type="PackedScene" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
@@ -47,7 +42,7 @@ resource_name = "Semáforo 1 — tutorial"
 script = ExtResource("trecho_script")
 intervalos = null
 limite = 2
-inimigos = Array[PackedScene]([ExtResource("enemy_basic")])
+inimigos = Array[PackedScene]([ExtResource("enemy_basic"), ExtResource("enemy_chupacu"), ExtResource("enemy_skeleton")])
 intervalo_coleta = 16.0
 coletas = Array[PackedScene]([ExtResource("extra_heart"), ExtResource("double_points"), ExtResource("21_355gw")])
 
@@ -245,26 +240,6 @@ position = Vector2(-3, -237)
 position = Vector2(2037, 734)
 script = ExtResource("16_fd16j")
 
-[node name="CarroBranco" parent="Carros" unique_id=1650433379 instance=ExtResource("13_dkxs2")]
-position = Vector2(4624, 737)
-script = ExtResource("16_fd16j")
-
-[node name="CarroShiny" parent="Carros" unique_id=242047400 instance=ExtResource("14_gri1b")]
-position = Vector2(13400, 736)
-script = ExtResource("16_fd16j")
-
-[node name="CarroPreto" parent="Carros" unique_id=326866628 instance=ExtResource("15_ynfiw")]
-position = Vector2(7137, 735)
-script = ExtResource("16_fd16j")
-
-[node name="CarroVermelho" parent="Carros" unique_id=405074145 instance=ExtResource("16_onv2o")]
-position = Vector2(10565, 736)
-script = ExtResource("16_fd16j")
-
-[node name="JipeVerde" parent="Carros" unique_id=673766544 instance=ExtResource("17_axeyw")]
-position = Vector2(15057, 735)
-script = ExtResource("16_fd16j")
-
 [node name="Trafego" type="Node2D" parent="." unique_id=2035063321]
 
 [node name="CarSpawnManager" parent="." unique_id=143173096 instance=ExtResource("car_spawn_manager")]
@@ -273,7 +248,6 @@ maximum_sequence_interval = 6.5
 initial_spawn_delay = 2.0
 initial_additional_car_chance_percent = 10.0
 spawn_container_path = NodePath("../Trafego")
-auto_start = false
 car_speed = 560.0
 
 [node name="Inimigos" type="Node2D" parent="." unique_id=332559070]
@@ -283,7 +257,6 @@ car_speed = 560.0
 [node name="Player" parent="." unique_id=1488127604 instance=ExtResource("24_t8x22")]
 position = Vector2(365, 610)
 scale = Vector2(2.4, 2.4)
-can_move = true
 
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("18_1oqio")]
 

@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="5_76lv4"]
 [ext_resource type="AudioStream" uid="uid://bdijn4agy1i0n" path="res://Sound Effects/BossBattle.mp3" id="7_0lw3g"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="8_3smpa"]
-[ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="10_a2wnx"]
+[ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="10_a2wnx"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" uid="uid://dn1tkqqtkuhjh" path="res://Scripts/saida_boss_escola.gd" id="saida"]
 
@@ -87,5 +87,5 @@ autoplay = true
 bus = &"Music"
 parameters/looping = true
 
-[node name="diaboVoador" parent="." unique_id=588935947 instance=ExtResource("10_a2wnx")]
-position = Vector2(1093, 219)
+[node name="InimigoChupacu" parent="." unique_id=722759612 instance=ExtResource("10_a2wnx")]
+position = Vector2(1029, 598)

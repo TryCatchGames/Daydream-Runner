@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="136" viewBox="0 0 1280 136">
+  <defs>
+    <linearGradient id="grass" x2="0" y2="1">
+      <stop stop-color="#5a9f48"/>
+      <stop offset=".62" stop-color="#67ad4c"/>
+      <stop offset="1" stop-color="#4c8e3f"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 24 74 18 142 25 218 14 296 23 370 17 448 26 522 15 600 23 680 14 758 25 835 16 913 24 993 14 1072 23 1154 15 1280 23V136H0Z" fill="url(#grass)"/>
+  <path d="M0 65 115 53 230 67 365 51 492 64 620 50 750 67 884 53 1017 65 1148 51 1280 62V136H0Z" fill="#70b951" opacity=".72"/>
+  <path d="M0 111 165 101 335 114 493 103 657 115 822 101 985 112 1145 101 1280 109V136H0Z" fill="#4f9741" opacity=".7"/>
+  <path d="M0 132 174 126 354 133 531 125 706 133 892 125 1070 132 1280 126V136H0Z" fill="#3f803b" opacity=".55"/>
+
+  <!-- Small bright blades break up the field while leaving the skyline simple. -->
+  <g fill="none" stroke="#8aca5d" stroke-width="3" stroke-linecap="square" opacity=".82">
+    <path d="M32 49v-10m0 10-7-7m7 5 7-9M98 91V80m0 11-7-8m7 6 8-10M181 43V31m0 12-8-8m8 6 8-10"/>
+    <path d="M281 87V74m0 13-8-9m8 7 9-11M404 47V35m0 12-8-8m8 6 8-10M523 98V85m0 13-8-9m8 7 8-11"/>
+    <path d="M649 45V33m0 12-8-8m8 6 8-10M762 89V76m0 13-8-9m8 7 9-11M881 46V34m0 12-8-8m8 6 8-10"/>
+    <path d="M1006 94V81m0 13-8-9m8 7 8-11M1127 43V31m0 12-8-8m8 6 8-10M1225 89V77m0 12-8-8m8 6 8-10"/>
+  </g>
+</svg>
