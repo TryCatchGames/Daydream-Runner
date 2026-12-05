@@ -173,6 +173,8 @@ A entrega inicial da exposição usava o Top 5 na [fase 4](../Projeto/Scenes/Fas
 
 **Revisão da fase 4 pela equipe em 28/11/2026.** A volta para casa ocorre à tarde. O percurso alterna quatro corridas e três combates em cruzamentos, com a katana e as shurikens disponíveis desde a saída da escola. A chegada em casa leva ao mapa da fase 5. A distribuição dos inimigos e o ritmo devem intensificar o desafio sem aumentar a vida ou o dano dos adversários.
 
+**Seleção de spawns confirmada pela equipe em 04/12/2026.** Cada spawn que usa uma lista de inimigos ou power-ups sorteia uma entrada válida da lista configurada no Inspetor para o trecho ou a corrida. Os sorteios são independentes e podem repetir a mesma cena. Cada entrada válida tem o mesmo peso, inclusive as duplicadas. Entradas nulas são ignoradas e listas sem opções válidas não geram itens ou inimigos.
+
 **Encerramento confirmado pela equipe.** Na chegada em casa, a esteira desacelera e o Sr. Ninjinha corre para a direita até sair totalmente do enquadramento. A pontuação e a transição para o mapa vêm depois da saída.
 
 **Revisão confirmada pela equipe em 01/12/2026.** Na `Level_4`, o Sr. Ninjinha tem cinco segundos para voltar ao campo visível pela esquerda da janela. Durante a corrida e os combates, ele mantém os controles e recebe dano normalmente. A cabeça no HUD acompanha sua altura e a barra mostra o tempo restante, que congela nas pausas e reinicia ao voltar à janela. Esgotar o tempo causa derrota mesmo com corações ou invencibilidade. A corrida de encerramento desativa a mecânica antes da saída pela direita.
