@@ -42,6 +42,9 @@ fill_to = Vector2(0, 1)
 
 [node name="Level_2" type="Node2D" unique_id=664523029]
 script = ExtResource("level_script")
+duracao_semaforo = 50.0
+limite_inimigos = 5
+intervalo_reposicao = 2.0
 inimigo_voador = ExtResource("flying_enemy")
 coleta_tempo_extra = ExtResource("extra_time")
 obstaculos = Array[PackedScene]([null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null])
