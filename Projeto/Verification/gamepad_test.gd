@@ -10,7 +10,7 @@ const EXTRAS := "res://Scenes/Menus/extras.tscn"
 const PHASES := "res://Scenes/Menus/selecao_fases.tscn"
 const SAVES := "res://Scenes/Menus/selecionar_save.tscn"
 const PHASE_DIR := "res://Scenes/Fases/"
-const PLAYABLE := ["Level_1", "Level_2", "Level_3", "Level_4", "Tutorial", "BossFight", "FaseBatalha"]
+const PLAYABLE := ["Level_1", "Level_2", "Level_3", "Level_4", "Level_5", "Tutorial", "BossFight", "FaseBatalha"]
 
 var _controls: InputService
 var _checks := 0
@@ -326,6 +326,7 @@ func _test_pause_in_phases() -> void:
 	for phase in PLAYABLE:
 		await _open(PHASE_DIR + phase + ".tscn")
 		var overlay := current_scene.get_node("HUD/PauseMenu") as CanvasLayer
+		_check(overlay.find_child("Sair", true, false) == null, "%s pausa sem botão de fechar o jogo" % phase)
 		if phase == "Level_2":
 			await _frames(90)
 		await _tap(JOY_BUTTON_B)

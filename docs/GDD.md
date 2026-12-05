@@ -53,6 +53,7 @@ A campanha tem **cinco fases**, acompanhando o tutorial, a ida à escola, um con
 - As velocidades do dash para a direita e para a esquerda devem ser ajustáveis individualmente no início dos scripts do player, como as velocidades de corrida (pedido da equipe em **16/11/2026**). Os valores de balanceamento continuam a validar.
 - O dash deve ter recarga para impedir usos consecutivos que permitam planar pela fase (pedido da equipe em **16/11/2026**). **Ajuste provisório de implementação, a validar:** espera de 0,5 segundo após o fim do dash, configurável por `DASH_COOLDOWN` nos scripts do player e do tutorial; um dash em andamento não pode ser reiniciado.
 - Nas fases de corrida, os carros são obstáculos a superar com saltos para evitar dano.
+- **Dash defensivo, revisão confirmada em 04/12/2026 a pedido da equipe.** Em toda a campanha, o Sr. Ninjinha atravessa inimigos e chefes e fica imune a dano convencional e ao impacto de ataques durante o dash. Carros e cenário continuam sólidos e os itens continuam coletáveis. A vulnerabilidade volta ao fim do dash. Cada corpo inimigo ainda sobreposto volta a colidir quando houver separação. O dash padrão não causa dano nem pontua. A Invencibilidade mantém seus efeitos próprios e o prazo de sobrevivência fora da tela continua fatal.
 - O movimento deve transmitir agilidade e liberdade, mesmo acompanhando um carro em alta velocidade.
 
 A referência a **80 km/h** no resumo descreve a fantasia de velocidade. Ela não estabelece um parâmetro técnico de movimento, uma conversão para pixels por segundo ou uma regra de balanceamento.
@@ -62,7 +63,7 @@ A referência a **80 km/h** no resumo descreve a fantasia de velocidade. Ela nã
 - **Revisão confirmada em 02/12/2026 a pedido da equipe.** A animação de corrida usa a cadência definida no recurso SpriteFrames, independentemente da direção do jogador e da velocidade da esteira.
 - Os trechos de corrida alternam com combates nas paradas em semáforos.
 - Pequenos demônios voadores aparecem para atacar o ninja durante esses encontros.
-- **Revisão confirmada em 04/12/2026, a pedido da equipe.** Inimigos terrestres causam dano ao tocar no Sr. Ninjinha. O ajuste inicial é de um ponto de vida por contato, aplicado na entrada da colisão. A Invencibilidade derrota o inimigo ao toque e protege o jogador.
+- **Revisão confirmada em 04/12/2026, a pedido da equipe.** Inimigos terrestres causam um ponto de dano ao entrar em contato com o Sr. Ninjinha. A Invencibilidade derrota o inimigo ao toque e protege o jogador.
 - **Revisão da equipe em 28/11/2026:** o diabo voador se aproxima e mantém distância do ninja, dispara uma bola de fogo a cada **7 segundos**, e cada bola causa **1 ponto de dano**. A bola tem hitbox própria e não pode ser destruída por ataques do jogador.
 - Derrotar inimigos gera pontuação. No semáforo da fase 2, o objetivo é derrotar o maior número possível em **60 segundos**.
 - A fase 3 interrompe a corrida para uma batalha contra chefe com ataques predefinidos, executados independentemente das ações do jogador.
@@ -126,7 +127,7 @@ Esclarecimento da equipe em **10/11/2026**: a única cena de fase atualmente des
 
 **Revisão técnica em 01/12/2026:** a pedido da equipe, [Level_2.tscn](../Projeto/Scenes/Fases/Level_2.tscn) passa a ser a cena jogável da ida à escola. [FaseBatalha.tscn](../Projeto/Scenes/Fases/FaseBatalha.tscn) continua sendo apenas uma cena de teste.
 
-**Revisão de progressão em 02/12/2026:** ao terminar as etapas do tutorial e chegar ao fim do percurso, a Fase 1 registra sua pontuação no `SaveManager` e segue para a Fase 2. A conclusão da Fase 2 registra sua pontuação e segue para [Level_3.tscn](../Projeto/Scenes/Fases/Level_3.tscn); a vitória da Fase 3 já registra seu resultado e segue para a Fase 4. A cena de campanha da Fase 5 ainda não existe. Conforme escolha da equipe em 02/12/2026, a Fase 4 retorna ao menu após os resultados até existir uma cena própria para a Fase 5; `FaseBatalha.tscn` permanece uma cena de teste e não deve ser carregada como fase da campanha.
+**Revisão de progressão em 02/12/2026:** ao terminar as etapas do tutorial e chegar ao fim do percurso, a Fase 1 registra sua pontuação no `SaveManager` e segue para a Fase 2. A conclusão da Fase 2 registra sua pontuação e segue para [Level_3.tscn](../Projeto/Scenes/Fases/Level_3.tscn); a vitória da Fase 3 já registra seu resultado e segue para a Fase 4. Naquela revisão, a Fase 4 voltava ao menu até que existisse uma cena própria para a Fase 5.
 
 **Revisão da equipe em 02/12/2026 — entrada e arsenal:** o botão “Jogar” do menu principal inicia a [Fase 2](../Projeto/Scenes/Fases/Level_2.tscn), sem iniciar o tutorial da Fase 1. A shuriken continua sendo obtida ao vencer o chefe da Fase 3 e fica disponível a partir da Fase 4; não pode ser usada durante a batalha da Fase 3.
 
@@ -145,7 +146,11 @@ Esclarecimento da equipe em **10/11/2026**: a única cena de fase atualmente des
 
 **Revisão confirmada pela equipe em 30/11/2026 para a exposição.** O Top 5 é local, offline e independente por fase, seguindo a proposta de ranking no próprio computador da página 9 do Ten-Pager. Empates favorecem o registro anterior. Quem se classificar pode confirmar três iniciais de A a Z, inclusive iniciais já usadas, ou seguir sem gravar a partida. O ranking começa vazio.
 
-A entrega da exposição tem escopo restrito à [fase 4](../Projeto/Scenes/Fases/Level_4.tscn). Na vitória, a pontuação é congelada no início da corrida final. A [tela de resultados](../Projeto/Scenes/Menus/leaderboard_results.tscn) abre após o ninja sair do enquadramento e permite jogar novamente ou seguir para o mapa. Em 01/12/2026, a pedido da equipe, o mesmo fluxo de score e resultados também foi integrado à fase 2; as fases 1, 3 e 5 continuam no planejamento da campanha.
+A entrega inicial da exposição usava o Top 5 na [fase 4](../Projeto/Scenes/Fases/Level_4.tscn). Nela, a pontuação é congelada no início da corrida final e a [tela de resultados](../Projeto/Scenes/Menus/leaderboard_results.tscn) abre após o ninja sair do enquadramento. As fases 1 e 2 também usam a tela de resultados compartilhada. A fase 3 registra a pontuação na sua sequência de vitória e segue para a fase 4.
+
+**Perfect Run confirmado pela equipe em 05/12/2026.** Em cada uma das cinco fases, incluindo as batalhas contra chefes, vencer sem perder vida em nenhum momento da partida dobra a pontuação acumulada, incluindo os ganhos de Double Points e respeitando o teto. Perder meio coração já encerra a elegibilidade, mesmo que seja recuperado depois. Golpes bloqueados pelo dash ou pela Invencibilidade, coletas de vida e remoções de capacidade extra preservam a elegibilidade. A recompensa só é concedida ao vencer. A celebração exibe o ×2 dourado, confetes e a contagem até o total final, independentemente de posição no Top 5.
+
+**Integração nas cinco fases.** As fases 1, 2, 4 e 5 exibem a celebração na tela compartilhada de resultados. A fase 3 usa a mesma animação na sequência de vitória da janela da escola. Os detalhes de integração e a prévia estão em [Sistema de score](SCORE.md).
 
 ## 4. Estrutura das cinco fases
 
@@ -157,7 +162,9 @@ A entrega da exposição tem escopo restrito à [fase 4](../Projeto/Scenes/Fases
 | **4 — Volta para casa** | O pai escolhe uma rota diferente da ida. | Fase mais difícil e mais rápida, com mais semáforos no percurso e mais inimigos por semáforo do que na ida. A shuriken já integra o arsenal. | Velocidade, quantidade e duração dos encontros, composição de inimigos e balanceamento não especificados. |
 | **5 — Janela de casa** | A criança imagina um adversário muito poderoso pela janela de casa. | Confronto com o último chefe e encerramento do jogo. | Conceito da fase, visual, ataques e comportamento do chefe continuam em discussão. Não aplicar automaticamente o padrão do chefe da fase 3. |
 
-**Revisão audiovisual solicitada pela equipe em 02/12/2026 — período do dia:** as fases 1, 2 e 3 usam iluminação de manhã; as fases 4 e 5 usam iluminação de fim da tarde. Esta revisão registra períodos que não estavam especificados no GDD consolidado para as fases 1, 2, 3 e 5. A cena de campanha da fase 5 ainda não foi implementada; `FaseBatalha.tscn` permanece uma cena de teste.
+**Revisão audiovisual solicitada pela equipe em 02/12/2026 — período do dia:** as fases 1, 2 e 3 usam iluminação de manhã; as fases 4 e 5 usam iluminação de fim da tarde. Esta revisão registra períodos que não estavam especificados no GDD consolidado para as fases 1, 2, 3 e 5.
+
+**Fase 5 provisória, autorizada pela equipe em 05/12/2026.** A rota 4 → 5 passa a abrir [Level_5.tscn](../Projeto/Scenes/Fases/Level_5.tscn). O encontro usa o demônio voador e os seus disparos em uma arena na janela de casa, ao pôr do sol. A instância provisória usa 14 pontos de vida, 25 pontos por acerto e os 100 pontos da fonte de derrota existente. Ao vencer, o jogo registra a fase, apresenta os resultados e permite repetir o encontro ou voltar ao menu. O conceito e o balanceamento definitivos do chefe seguem em discussão. `FaseBatalha.tscn` permanece uma arena de teste.
 
 ### Ida à escola
 
@@ -177,7 +184,7 @@ A entrega da exposição tem escopo restrito à [fase 4](../Projeto/Scenes/Fases
 
 **Implementação provisória de carros em 01/12/2026.** Os trechos de corrida reutilizam o mesmo `CarSpawnManager` da Fase 2, com as mesmas chances, intervalos e seleção de veículos. Cada corrida inicia o gerenciador após 1,4 segundo; ele pausa nos semáforos e é retomado no trecho seguinte. O spawn usa a posição da rua `(1480, 497)`. As listas e os intervalos do sistema de obstáculos existente mantêm seus slots; carros foram retirados desses slots para evitar spawns duplicados, enquanto os postes continuam no ritmo original. Esses parâmetros documentam o protótipo e permanecem ajustáveis, sem confirmar um balanceamento final.
 
-**Demônio do machado, implementação a validar em 04/12/2026.** A pedido da equipe, o inimigo dos sprites `demon_axe_red` foi implementado como adversário terrestre no semáforo do bairro residencial. A [cena do inimigo](../Projeto/Scenes/Personagens/inimigo_demonio_machado.tscn) alterna dois golpes de machado, com dano no quadro de impacto. A posição na onda e os valores iniciais de dois pontos de vida e um de dano por golpe são ajustes de implementação.
+**Demônio do machado, implementação a validar em 04/12/2026.** A [cena do inimigo](../Projeto/Scenes/Personagens/inimigo_demonio_machado.tscn) integra as listas dos três semáforos da Fase 4. O demônio alterna dois golpes com dano no quadro de impacto. Três pontos de vida e um ponto de dano por golpe são ajustes de implementação.
 
 ## 5. Progressão e arsenal — confirmado
 

@@ -6,7 +6,7 @@ const PlayerTutorial := preload("res://Scripts/playerTutorial.gd")
 const Indicador := preload("res://Scripts/offscreen_indicator.gd")
 
 @export var ativa := true
-@export_range(0.1, 30.0, 0.1, "or_greater") var tempo_maximo := 3.0
+@export_range(0.1, 30.0, 0.1, "or_greater") var tempo_maximo := 5.0
 ## Distância máxima de recuo depois da borda, em unidades do mundo.
 @export_range(8.0, 500.0, 1.0, "or_greater") var recuo_maximo := 160.0
 @export var jogador: CharacterBody2D
@@ -118,12 +118,7 @@ func _derrotar_jogador() -> void:
 	if jogador is Player:
 		(jogador as Player).die()
 	else:
-		# Mantém a morte por dano fatal no controlador de tutorial.
-		var jogador_tutorial := jogador as PlayerTutorial
-		var poderes := jogador_tutorial.get_node("PowerUps") as PlayerPowerUps
-		if poderes.is_invincible():
-			poderes.clear_effects()
-		jogador_tutorial.take_damage(jogador_tutorial.health)
+		(jogador as PlayerTutorial).die()
 
 
 func _limpar() -> void:

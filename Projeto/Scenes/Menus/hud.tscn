@@ -10,6 +10,8 @@
 
 [ext_resource type="Script" path="res://Scripts/power_up_hud.gd" id="power_status"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/pause_menu.tscn" id="pause_menu"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/shuriken_indicator.tscn" id="shuriken_indicator"]
+[ext_resource type="Script" path="res://Scripts/shuriken_charges_hud.gd" id="shuriken_hud"]
 
 [sub_resource type="Resource" id="Resource_enemy"]
 script = ExtResource("4_source")
@@ -32,6 +34,27 @@ offset_right = 90.0
 offset_bottom = 90.0
 script = ExtResource("2_bjfho")
 heart_size = Vector2(80, 80)
+
+[node name="ShurikenCharges" type="HBoxContainer" parent="."]
+visible = false
+offset_left = 50.0
+offset_top = 134.0
+offset_right = 180.0
+offset_bottom = 174.0
+theme_override_constants/separation = 4
+script = ExtResource("shuriken_hud")
+
+[node name="Charge1" parent="ShurikenCharges" instance=ExtResource("shuriken_indicator")]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+
+[node name="Charge2" parent="ShurikenCharges" instance=ExtResource("shuriken_indicator")]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+
+[node name="Charge3" parent="ShurikenCharges" instance=ExtResource("shuriken_indicator")]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
 
 [node name="ScoreSystem" type="Node" parent="." unique_id=637185571]
 script = ExtResource("3_score")
@@ -66,9 +89,9 @@ horizontal_alignment = 2
 
 [node name="PowerUpStatus" type="Label" parent="."]
 offset_left = 50.0
-offset_top = 138.0
+offset_top = 180.0
 offset_right = 460.0
-offset_bottom = 195.0
+offset_bottom = 237.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.65, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)

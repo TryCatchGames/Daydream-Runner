@@ -5,6 +5,19 @@ extends Node
 signal score_changed(total: int, maximum: int)
 signal points_awarded(source_id: StringName, amount: int, total: int)
 
+class Victory extends RefCounted:
+	var base_score: int
+	var final_score: int
+	var perfect_run: bool
+	var capped: bool
+	var celebration_started := false
+
+	func _init(total: int, maximum: int, eligible: bool) -> void:
+		base_score = total
+		perfect_run = eligible
+		capped = eligible and total > maximum - total
+		final_score = total + mini(total, maximum - total) if eligible else total
+
 @export_range(0, 99999, 1, "or_greater") var max_score: int = 99999:
 	set(value):
 		if _finished:
@@ -17,6 +30,7 @@ signal points_awarded(source_id: StringName, amount: int, total: int)
 var _score: int = 0
 var _enabled_overrides: Dictionary = {}
 var _finished := false
+var _victory: Victory
 
 
 func _enter_tree() -> void:
@@ -67,7 +81,20 @@ func finish() -> int:
 	return _score
 
 
+## Consolida apenas no caminho de vitória. Chamadas repetidas devolvem o mesmo resultado.
+func finish_victory(took_damage: bool) -> Victory:
+	if _finished:
+		return _victory
+	_victory = Victory.new(_score, max_score, not took_damage)
+	_finished = true
+	if _victory.final_score != _score:
+		_score = _victory.final_score
+		score_changed.emit(_score, max_score)
+	return _victory
+
+
 func reset() -> void:
 	_finished = false
+	_victory = null
 	_score = 0
 	score_changed.emit(_score, max_score)

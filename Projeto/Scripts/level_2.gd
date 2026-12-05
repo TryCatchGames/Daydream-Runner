@@ -216,8 +216,8 @@ func _concluir() -> void:
 	encerrada = true
 	sobrevivencia.desativar()
 	gerenciador_carros.stop_spawning()
-	var pontuacao_final := score.finish()
-	get_node("/root/SaveManager").complete_stage(FASE, pontuacao_final)
+	var vitoria := score.finish_victory(player.took_damage)
+	get_node("/root/SaveManager").complete_stage(FASE, vitoria.final_score)
 	esteira.set_scrolling_enabled(false)
 	player.set("tem_esteira", false)
 	player.set("can_move", false)
@@ -233,7 +233,7 @@ func _concluir() -> void:
 	add_child(resultados)
 	resultados.replay_requested.connect(_reiniciar)
 	resultados.continue_requested.connect(_continuar)
-	var partida := Leaderboard.Run.new(RANKING_ID, pontuacao_final)
+	var partida := Leaderboard.Run.from_victory(RANKING_ID, vitoria)
 	resultados.present(partida, FASE, "Ida à escola", true)
 
 

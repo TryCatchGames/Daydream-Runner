@@ -187,7 +187,9 @@ func _verificar() -> void:
 		await process_frame
 	var resultados := fase.get_node_or_null("Results")
 	_conferir(jogador.position.x > 1280.0 and jogador.health == 6 and resultados != null
-			and resultados.get_node("%FinalScore").text == "00100", "saída pela direita e leaderboard com score")
+			and resultados._run.score == 200
+			and resultados.get_node("%ScoreReveal/ScoreLine/FinalScore").text == "00100",
+			"saída pela direita e leaderboard com Perfect Run")
 
 	fase.queue_free()
 	await _quadros(2)

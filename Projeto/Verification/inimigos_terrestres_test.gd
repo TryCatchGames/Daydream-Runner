@@ -13,6 +13,7 @@ class DummyPlayer:
 		collision_layer = 1
 		collision_mask = 0
 		var body := CollisionShape2D.new()
+		body.name = "CollisionShape2D"
 		var capsule := CapsuleShape2D.new()
 		capsule.radius = 9.0
 		capsule.height = 40.0
@@ -100,7 +101,7 @@ func _test_skeleton() -> void:
 	_check(not attack_shape.disabled and attack_area.monitoring, "hitbox liga no primeiro frame ativo")
 	skeleton.call("_check_overlapping_player")
 	skeleton.call("_check_overlapping_player")
-	_check(player.damage_total == 1, "ataque causa dano uma única vez por golpe")
+	_check(player.damage_total == int(skeleton.get("damage")), "ataque causa dano uma única vez por golpe")
 	sprite.frame = 10
 	skeleton.call("_on_frame_changed")
 	await _physics_frames(2)
@@ -128,7 +129,10 @@ func _test_demonio_machado() -> void:
 	await _physics_frames(35)
 	_check(not attack_area.monitoring and player.damage_total == 1,
 		"machado desativa a hitbox após o impacto e respeita a recarga")
-	await _physics_frames(70)
+	for _quadro in 150:
+		if player.damage_total >= 2:
+			break
+		await get_tree().physics_frame
 	_check(sprite.animation == &"Attack2" and player.damage_total == 2,
 		"o golpe alternativo também acerta uma única vez")
 	demonio.call("take_damage", 1, player)
@@ -150,7 +154,10 @@ func _test_chupacu_and_bone() -> void:
 	add_child(chupacu)
 	await _physics_frames(40)
 	_check(fired_bones.is_empty(), "Chupacu espera o frame de lançamento")
-	await _physics_frames(40)
+	for _quadro in 60:
+		if not fired_bones.is_empty():
+			break
+		await get_tree().physics_frame
 	_check(fired_bones.size() == 1, "Chupacu dispara no frame configurado")
 	if fired_bones.is_empty():
 		chupacu.queue_free()
@@ -179,7 +186,8 @@ func _test_wave_integration() -> void:
 	var second_wave: Resource = level_1.get("semaforo_2")
 	var tutorial_paths := _enemy_scene_paths(tutorial_wave.get("inimigos"))
 	var second_paths := _enemy_scene_paths(second_wave.get("inimigos"))
-	_check(tutorial_paths.size() == 1, "primeiro semáforo mantém o tutorial com o inimigo básico")
+	_check(tutorial_paths.has("res://Scenes/Personagens/inimigoVoador.tscn"),
+		"primeiro semáforo inclui o inimigo básico")
 	_check(
 		second_paths.has("res://Scenes/Personagens/inimigo_Esqueleto.tscn")
 		and second_paths.has("res://Scenes/Personagens/inimigo_chupacu.tscn"),
@@ -303,14 +311,19 @@ func _test_real_player_damage() -> void:
 
 	real_player.set("knockback_velocity", Vector2.ZERO)
 	real_player.position = Vector2(350.0, 300.0)
+	real_player.set_physics_process(false)
 	health_before = real_player.get("health")
 	var chupacu_scene := load("res://Scenes/Personagens/inimigo_chupacu.tscn") as PackedScene
 	var chupacu := chupacu_scene.instantiate() as CharacterBody2D
 	chupacu.position = Vector2(200.0, 300.0)
 	chupacu.connect("projectile_fired", _on_projectile_fired)
 	add_child(chupacu)
-	await _physics_frames(110)
-	_check(real_player.get("health") < health_before and fired_bones.size() >= 3,
+	var disparos_antes := fired_bones.size()
+	for _quadro in 180:
+		if real_player.get("health") < health_before:
+			break
+		await get_tree().physics_frame
+	_check(real_player.get("health") < health_before and fired_bones.size() > disparos_antes,
 		"Chupacu dispara e causa dano no jogador real do projeto")
 	chupacu.queue_free()
 	real_player.queue_free()

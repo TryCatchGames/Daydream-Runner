@@ -32,11 +32,14 @@ const TRANSITION_SCRIPT: Script = preload("res://Scripts/transicao_fase.gd")
 @onready var end_overlay: ColorRect = $Interface/EndOverlay
 @onready var end_title: Label = $Interface/EndOverlay/Center/Panel/Content/Title
 @onready var end_message: Label = $Interface/EndOverlay/Center/Panel/Content/Message
+@onready var victory_score := $Interface/EndOverlay/Center/Panel/Content/ScoreReveal
+@onready var continue_button: Button = $Interface/EndOverlay/Center/Panel/Content/Continue
 @onready var retry_button: Button = $Interface/EndOverlay/Center/Panel/Content/Retry
 @onready var menu_button: Button = $Interface/EndOverlay/Center/Panel/Content/Menu
 
 var ended := false
 var last_boss_health := 20
+var _leaving_victory := false
 
 
 func _ready() -> void:
@@ -56,6 +59,7 @@ func _ready() -> void:
 	player.connect("died", Callable(self, "_on_player_died"))
 	retry_button.pressed.connect(_retry)
 	menu_button.pressed.connect(_return_to_menu)
+	continue_button.pressed.connect(_continue_after_victory)
 	_add_battle_score_sources()
 	_intro_sequence()
 
@@ -112,6 +116,7 @@ func _on_player_died() -> void:
 		return
 	ended = true
 	_stop_battle()
+	score_system.finish()
 	end_title.text = "FIM DE JOGO"
 	end_message.text = "PONTUAÇÃO %05d" % score_system.get_score()
 	retry_button.show()
@@ -124,22 +129,51 @@ func _on_boss_died() -> void:
 		return
 	ended = true
 	score_system.award(&"boss_defeated")
+	var victory := score_system.finish_victory(player.took_damage)
+	SaveManager.complete_stage(3, victory.final_score)
 	player.clear_jump_buffer()
+	player.finish_dash()
 	player.set_physics_process(false)
 	_clear_spells()
 	boss_health_bar.get_parent().hide()
 	end_title.text = "VITÓRIA!"
-	end_message.text = "SHURIKEN OBTIDA\nPONTUAÇÃO %05d" % score_system.get_score()
+	end_message.text = "SHURIKEN OBTIDA\nPONTUAÇÃO %05d" % victory.final_score
+	if victory.perfect_run:
+		end_message.text = "SHURIKEN OBTIDA"
+		intro_label.hide()
+		$HUD.hide()
+		var card := end_overlay.get_node("Center/Panel") as PanelContainer
+		var style := card.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		style.content_margin_left = 25
+		style.content_margin_right = 25
+		style.content_margin_top = 22
+		style.content_margin_bottom = 22
+		card.add_theme_stylebox_override("panel", style)
+		victory_score.show()
+		continue_button.show()
 	retry_button.hide()
 	menu_button.hide()
 	end_overlay.show()
+	if victory.perfect_run:
+		victory_score.present(victory.final_score, victory, 0.23)
+		continue_button.grab_focus()
 	await boss.tree_exited
-	SaveManager.complete_stage(3, score_system.get_score())
+	if _leaving_victory or not is_inside_tree() or is_queued_for_deletion():
+		return
 	await get_tree().create_timer(0.55, false).timeout
+	if victory_score.is_animating():
+		await victory_score.celebration_finished
+	_continue_after_victory()
+
+
+func _continue_after_victory() -> void:
+	if _leaving_victory:
+		return
+	_leaving_victory = true
 	var destination := next_stage_path
 	if destination.is_empty() or not ResourceLoader.exists(destination):
 		destination = MAIN_MENU
-	TRANSITION_SCRIPT.begin(get_tree(), 3, 4, destination)
+	TRANSITION_SCRIPT.begin.call_deferred(get_tree(), 3, 4, destination)
 
 
 func _unhandled_input(event: InputEvent) -> void:

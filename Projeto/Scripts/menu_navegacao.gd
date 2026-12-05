@@ -16,6 +16,15 @@ var button_wobble_times: Dictionary = {}
 
 
 func _ready() -> void:
+	var final_stage := get_node_or_null("CenterContainer/Niveis/Nivel5") as Button
+	if final_stage != null and SaveManager.is_stage_unlocked(5):
+		var previous := final_stage.get_node("../Nivel4") as Button
+		final_stage.disabled = false
+		final_stage.focus_mode = Control.FOCUS_ALL
+		final_stage.focus_neighbor_top = final_stage.get_path_to(previous)
+		final_stage.focus_neighbor_bottom = final_stage.get_path_to(_back)
+		previous.focus_neighbor_bottom = previous.get_path_to(final_stage)
+		_back.focus_neighbor_top = _back.get_path_to(final_stage)
 	_collect_buttons(self)
 	for button in menu_buttons:
 		button_wobble_times[button] = randf_range(0.0, TAU)
@@ -91,6 +100,8 @@ func _on_button_pressed(button: Button) -> void:
 			get_tree().change_scene_to_file("res://Scenes/Fases/Level_3.tscn")
 		"Nivel4":
 			get_tree().change_scene_to_file("res://Scenes/Fases/Level_4.tscn")
+		"Nivel5":
+			get_tree().change_scene_to_file("res://Scenes/Fases/Level_5.tscn")
 
 
 func _set_notice_open(open: bool) -> void:

@@ -45,6 +45,8 @@ func testar() -> void:
 	fase.process_mode = Node.PROCESS_MODE_DISABLED
 	root.add_child(fase)
 	fase.rng.seed = 42
+	var rng_esperado := RandomNumberGenerator.new()
+	rng_esperado.seed = 42
 	fase.em_batalha = true
 	fase.player.position.x = 100
 	for trecho in fase.trechos:
@@ -57,8 +59,8 @@ func testar() -> void:
 			fase._repor_inimigo()
 			if not trecho.inimigos.is_empty():
 				var inimigo: Node2D = fase.inimigos.get_child(i)
-				conferir(trecho.inimigos.any(func(cena: PackedScene) -> bool:
-					return cena.resource_path == inimigo.scene_file_path), "inimigo do trecho")
+				var sorteado: PackedScene = trecho.inimigos[rng_esperado.randi_range(0, trecho.inimigos.size() - 1)]
+				conferir(inimigo.scene_file_path == sorteado.resource_path, "inimigo sorteado do trecho")
 				var altura: float = fase.ALTURAS_INIMIGOS[i]
 				if inimigo.has_method("is_ground_enemy") and inimigo.call("is_ground_enemy"):
 					altura = fase.player.global_position.y
@@ -66,8 +68,8 @@ func testar() -> void:
 					"lado e altura do inimigo")
 			fase._criar_coleta()
 			var item: Area2D = fase.coletas.get_child(i)
-			conferir(trecho.coletas.any(func(cena: PackedScene) -> bool:
-				return cena.resource_path == item.scene_file_path), "coleta do trecho")
+			var coleta_sorteada: PackedScene = trecho.coletas[rng_esperado.randi_range(0, trecho.coletas.size() - 1)]
+			conferir(item.scene_file_path == coleta_sorteada.resource_path, "coleta sorteada do trecho")
 			conferir(item.position == fase.PONTOS_COLETA[i], "alternância dos pontos de coleta")
 			if i > 0:
 				conferir(fase.coletas.get_child(i - 1).is_queued_for_deletion(), "substituição da coleta")
@@ -100,18 +102,29 @@ func testar() -> void:
 	primeira.process_mode = Node.PROCESS_MODE_DISABLED
 	root.add_child(primeira)
 	primeira._rng.seed = 42
+	rng_esperado.seed = 42
 	primeira._trecho_atual = primeira.semaforo_1
-	primeira._repor_inimigo()
-	conferir(primeira.inimigos.get_child(0).scene_file_path == primeira.semaforo_1.inimigos[0].resource_path,
-		"primeiro semáforo usa seu inimigo configurado")
+	var inimigos_primeiro: Array[PackedScene] = primeira.semaforo_1.inimigos
+	var coletas_primeiro: Array[PackedScene] = primeira.semaforo_1.coletas
+	for i in 6:
+		primeira._repor_inimigo()
+		var inimigo_sorteado := inimigos_primeiro[rng_esperado.randi_range(0, inimigos_primeiro.size() - 1)]
+		conferir(primeira.inimigos.get_child(i).scene_file_path == inimigo_sorteado.resource_path,
+			"Fase 1 sorteia o inimigo do primeiro semáforo")
+		primeira._criar_coleta_batalha()
+		var coleta_sorteada := coletas_primeiro[rng_esperado.randi_range(0, coletas_primeiro.size() - 1)]
+		conferir(primeira.coletas.get_child(i).scene_file_path == coleta_sorteada.resource_path,
+			"Fase 1 sorteia o power-up do primeiro semáforo")
+	var total_inimigos: int = primeira.inimigos.get_child_count()
+	var total_coletas: int = primeira.coletas.get_child_count()
 	primeira._trecho_atual = Trecho.new()
 	primeira._trecho_atual.inimigos = [null] as Array[PackedScene]
 	primeira._trecho_atual.coletas = [null, primeira.power_ups_corrida.front()] as Array[PackedScene]
 	primeira._repor_inimigo()
 	primeira._criar_coleta_batalha()
-	conferir(primeira.inimigos.get_child_count() == 1 and primeira._ate_inimigo > 0,
+	conferir(primeira.inimigos.get_child_count() == total_inimigos and primeira._ate_inimigo > 0,
 		"Fase 1 aguarda intervalo sem inimigo válido")
-	conferir(primeira.coletas.get_child(0).scene_file_path == primeira.power_ups_corrida.front().resource_path,
+	conferir(primeira.coletas.get_child(total_coletas).scene_file_path == primeira.power_ups_corrida.front().resource_path,
 		"Fase 1 sorteia a coleta válida da batalha")
 	primeira.free()
 

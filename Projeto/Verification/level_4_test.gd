@@ -147,7 +147,10 @@ func testar() -> void:
 	conferir(viu_tiro, "disparo da shuriken")
 	conferir(pousou_no_carro, "pouso no teto")
 	conferir(pista_com_dano == 0, "travessia dos obstáculos, danos: %d" % pista_com_dano)
-	conferir(paradas == 3 and limites == [3, 5, 7], "lotação: %s" % str(limites))
+	var limites_configurados: Array[int] = [
+		fase.saida_da_escola.limite, fase.avenida_comercial.limite, fase.bairro_residencial.limite
+	]
+	conferir(paradas == 3 and limites == limites_configurados, "lotação: %s" % str(limites))
 	conferir(
 		cenas.size() == 5
 		and cenas.has("res://Scenes/Personagens/inimigo_Esqueleto.tscn")
@@ -157,7 +160,10 @@ func testar() -> void:
 		and score.get_score() > 0,
 		"variedade de inimigos, reposição e pontuação"
 	)
-	conferir(absi(frame - roundi(tempo_previsto * 60)) < 12 and fase.indice == 3, "duração total: %d frames" % frame)
+	conferir(absi(frame - roundi(tempo_previsto * 60)) < 12 and fase.indice == 3,
+		"duração total: %d frames, trecho %d, jogador vivo: %s" % [
+			frame, fase.indice, is_instance_valid(jogador)
+		])
 	if fase.indice == 3 and is_instance_valid(jogador) and fase.encerrada:
 		var pontuacao_final: int = score.get_score()
 		conferir(fase.get_node_or_null("Results") == null, "ranking aguarda a corrida final")
@@ -191,7 +197,10 @@ func testar() -> void:
 				and limites_sprite.position.x >= jogador.get_viewport_rect().end.x
 				and current_scene == fase, "saída completa do sprite antes da transição")
 		var resultados: CanvasLayer = fase.get_node("Results")
-		conferir(resultados.get_node("%FinalScore").text == "%05d" % pontuacao_final, "placar após a saída")
+		var vitoria: ScoreSystem.Victory = resultados._run.victory
+		conferir(vitoria.final_score == pontuacao_final and resultados._run.score == pontuacao_final
+				and resultados.get_node("%ScoreReveal/ScoreLine/FinalScore").text == "%05d" % vitoria.base_score,
+				"placar após a saída")
 		var classificacao: Array = resultados._run.entries.duplicate(true)
 		resultados.get_node("%Replay").pressed.emit()
 		await scene_changed
