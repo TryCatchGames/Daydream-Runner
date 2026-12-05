@@ -49,6 +49,7 @@ func testar() -> void:
 	primeira.get_node("Interface/Reiniciar").pressed.emit()
 	await scene_changed
 	var fase = current_scene
+	fase.rng.seed = 1
 	var gerenciador_carros := fase.get_node("CarSpawnManager") as CAR_SPAWN_MANAGER
 	gerenciador_carros.rng.seed = 1
 	var jogador = fase.player

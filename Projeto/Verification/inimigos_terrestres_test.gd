@@ -205,7 +205,9 @@ func _test_wave_integration() -> void:
 		"esqueleto aparece nas três ondas da Fase 4")
 	_check(wave_paths[0].has(chupacu_path) == false and wave_paths[1].has(chupacu_path)
 		and wave_paths[2].has(chupacu_path), "Chupacu entra nas ondas intermediária e final da Fase 4")
-	level_4.set("trecho", waves[1])
+	var trecho_teste = waves[1].duplicate()
+	trecho_teste.inimigos = [load(skeleton_path)] as Array[PackedScene]
+	level_4.set("trecho", trecho_teste)
 	level_4.set("inimigo", 1)
 	level_4.call("_repor_inimigo")
 	var spawned_skeleton: Node2D = level_4.get_node("Inimigos").get_child(0)
@@ -226,6 +228,7 @@ func _test_wave_integration() -> void:
 	spawned_skeleton.call("take_damage", 99, player)
 	_check(score_system.get_score() == score_after_skeleton,
 		"esqueleto não concede pontos novamente após morrer")
+	trecho_teste.inimigos = [load(chupacu_path)] as Array[PackedScene]
 	level_4.set("inimigo", 3)
 	level_4.call("_repor_inimigo")
 	var spawned_chupacu: Node2D = level_4.get_node("Inimigos").get_child(1)
@@ -235,7 +238,9 @@ func _test_wave_integration() -> void:
 	spawned_chupacu.call("take_damage", 99, player)
 	_check(spawned_chupacu.get("health") == 0 and enemy_death_signals == 2,
 		"Chupacu morre e emite o sinal de morte")
-	level_4.set("trecho", waves[2])
+	trecho_teste = waves[2].duplicate()
+	trecho_teste.inimigos = [load("res://Scenes/Personagens/inimigo_demonio_machado.tscn")] as Array[PackedScene]
+	level_4.set("trecho", trecho_teste)
 	level_4.set("inimigo", 4)
 	level_4.call("_repor_inimigo")
 	var demonio: Node2D = level_4.get_node("Inimigos").get_child(2)

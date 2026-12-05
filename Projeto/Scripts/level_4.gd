@@ -52,6 +52,7 @@ var parada_automatica := false
 var esquina_atual: Node2D
 
 var duracao_corrida := 0.0
+var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	player.died.connect(_derrota)
@@ -154,7 +155,11 @@ func _tocar_obstaculo(body: Node2D, item: Area2D) -> void:
 		player.take_damage(1, item)
 
 func _repor_inimigo() -> void:
-	var novo := trecho.inimigos[inimigo % trecho.inimigos.size()].instantiate() as Node2D
+	ate_inimigo = trecho.reposicao
+	var cena := Trecho.sortear_cena(trecho.inimigos, rng)
+	if cena == null:
+		return
+	var novo := cena.instantiate() as Node2D
 	# A primeira entrada vem da borda mais distante; as seguintes alternam.
 	var direita: bool = (player.position.x < 640) if inimigo == 0 else inimigo % 2 == 0
 	var altura: float = ALTURAS_INIMIGOS[inimigo % ALTURAS_INIMIGOS.size()]
@@ -163,18 +168,20 @@ func _repor_inimigo() -> void:
 	novo.position = Vector2(1340 if direita else -65, altura)
 	inimigos.add_child(novo)
 	inimigo += 1
-	ate_inimigo = trecho.reposicao
 
 func _criar_coleta() -> void:
+	ate_coleta = trecho.intervalo_coleta
+	var cena := Trecho.sortear_cena(trecho.coletas, rng)
+	if cena == null:
+		return
 	# Só uma oferta pendente na arena. O próximo item ocupa outro ponto.
 	_limpar(coletas)
-	var item := trecho.coletas[coleta % trecho.coletas.size()].instantiate() as Area2D
+	var item := cena.instantiate() as Area2D
 	var ponto: Vector2 = PONTOS_COLETA[coleta % PONTOS_COLETA.size()]
 	item.position = ponto if em_batalha else Vector2(1350, ponto.y)
 	item.scroll_speed = esteira.CAR_SPEED
 	coletas.add_child(item)
 	coleta += 1
-	ate_coleta = trecho.intervalo_coleta
 
 func _atualizar_aviso() -> void:
 	aviso.visible = em_batalha or restante > duracao_corrida - 3 or restante <= 3

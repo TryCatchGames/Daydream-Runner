@@ -497,7 +497,7 @@ animations = [{
 size = Vector2(36, 24)
 
 [node name="Esqueleto" type="CharacterBody2D" unique_id=2024473737 groups=["inimigo_terrestre"]]
-scale = Vector2(2.2, 2.2)
+scale = Vector2(4, 4)
 collision_layer = 2
 script = ExtResource("skeleton_script")
 
