@@ -13,12 +13,15 @@ class MemoryProgressStore extends Node:
 	var highest_unlocked_stage := 1
 	var completed_stages: Array[int] = []
 	var stage_scores: Dictionary = {}
+	var shuriken_unlocked := false
 
 	func complete_stage(stage: int, score: int) -> void:
 		if not completed_stages.has(stage):
 			completed_stages.append(stage)
 		highest_unlocked_stage = maxi(highest_unlocked_stage, mini(stage + 1, 5))
 		stage_scores[stage] = score
+		if stage >= 3:
+			shuriken_unlocked = true
 
 	func is_stage_unlocked(stage: int) -> bool:
 		return stage <= highest_unlocked_stage

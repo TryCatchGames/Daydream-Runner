@@ -132,6 +132,7 @@ func _on_boss_died() -> void:
 	var victory := score_system.finish_victory(player.took_damage)
 	SaveManager.complete_stage(3, victory.final_score)
 	player.clear_jump_buffer()
+	player.finish_dash()
 	player.set_physics_process(false)
 	_clear_spells()
 	boss_health_bar.get_parent().hide()

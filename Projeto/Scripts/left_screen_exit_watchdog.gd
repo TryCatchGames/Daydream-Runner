@@ -201,6 +201,10 @@ func _kill_player() -> void:
 	_hide_indicator()
 
 	# O limite é fatal mesmo se o jogador estiver sob invencibilidade.
+	if _player.has_method("die"):
+		_player.call("die")
+		return
+
 	var power_ups := _player.get_node_or_null("PowerUps")
 	if power_ups != null and power_ups.has_method("is_invincible") and power_ups.call("is_invincible"):
 		if power_ups.has_method("clear_effects"):

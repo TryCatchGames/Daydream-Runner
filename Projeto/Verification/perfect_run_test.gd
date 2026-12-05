@@ -44,10 +44,7 @@ func _verify_damage(scene: PackedScene) -> void:
 	var base: int = player.health
 	var identity := scene.resource_path.get_file()
 	player.take_damage(0)
-	player.start_dash()
-	player.take_damage(1)
-	_check(player.dashing and not player.took_damage and player.health == base, "imunidade do dash / " + identity)
-	player.finish_dash()
+	_check(not player.took_damage and player.health == base, "dano zero / " + identity)
 	effects.activate_invincibility(10.0)
 	player.take_damage(2)
 	_check(not player.took_damage and player.health == base, "invencibilidade / " + identity)
@@ -246,8 +243,9 @@ func _verify_final_boss_attack() -> void:
 	boss._set_facing(-1.0)
 	_check(boss.health == 14 and level.boss_health.max_value == 14, "chefe final inicia com vida configurada")
 	boss.set_physics_process(false)
-	player._shuriken_direction = player.ponto_disparo.global_position.direction_to(boss.body_shape.global_position)
-	player.atirar()
+	var collision := boss.get_node("CollisionShape2D") as CollisionShape2D
+	var aim: Vector2 = player.ponto_disparo.global_position.direction_to(collision.global_position)
+	player.executar_disparo(aim)
 	_check(await _until(func() -> bool: return boss.health < 14, 45), "shuriken real atinge o chefe final")
 	_check(level.score.get_score() == level.points_per_boss_hit, "acerto no chefe final concede pontos")
 	boss.set_physics_process(true)

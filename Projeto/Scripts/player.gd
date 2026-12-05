@@ -3,6 +3,7 @@ extends CharacterBody2D
 const GameInputService := preload("res://Scripts/game_input.gd")
 const FastFall := preload("res://Scripts/fast_fall.gd")
 const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
+const DashEnemyCollisions := preload("res://Scripts/dash_enemy_collisions.gd")
 
 # --- VARIÁVEIS DE BALANCEAMENTO ---
 const SPEED_RIGHT = 100.0
@@ -84,6 +85,7 @@ var air_jump_available := true
 var _fast_fall := FastFall.new()
 var _jump_buffer := JumpBuffer.new()
 var dashing := false
+var _dash_collisions := DashEnemyCollisions.new(self)
 var dash_direction := 1.0
 var dash_cooldown_timer := 0.0
 var shuriken_spawned := false
@@ -268,7 +270,7 @@ func _on_animation_finished() -> void:
 			combo_request = false
 			update_sword_hitbox()
 	elif animated_sprite.animation == "Dash":
-		dashing = false
+		finish_dash()
 	elif animated_sprite.animation == "Shuriken":
 		shooting = false
 		_pending_shuriken_slot = -1
@@ -305,7 +307,7 @@ func update_ponto_disparo_direction() -> void:
 			ponto_disparo.position.x = abs(ponto_disparo.position.x)
 
 func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
-	if _exit_run_speed > 0.0 or health <= 0 or amount <= 0 or ($PowerUps as PlayerPowerUps).is_invincible():
+	if dashing or _exit_run_speed > 0.0 or health <= 0 or amount <= 0 or ($PowerUps as PlayerPowerUps).is_invincible():
 		return
 
 	if is_instance_valid(attacker):
@@ -325,6 +327,8 @@ func die() -> void:
 	if health <= 0 or _exit_run_speed > 0.0:
 		return
 	health = 0
+	dashing = false
+	_dash_collisions.clear()
 	clear_jump_buffer()
 	health_changed.emit(health, get_max_health())
 	_explode_body()
@@ -423,8 +427,10 @@ func _explode_body() -> void:
 func _on_sword_hitbox_body_entered(body: Node2D) -> void:
 	_damage_enemy(body)
 
-func _on_attack_animation_changed() -> void:
+func _on_combat_animation_changed() -> void:
 	var anim := animated_sprite.animation
+	if anim != &"Dash":
+		finish_dash()
 	if anim != "Attack1Sword" and anim != "Attack2Sword":
 		return
 
@@ -460,7 +466,7 @@ func _ready() -> void:
 	animated_sprite.animation_changed.connect(update_collision)
 	animated_sprite.animation_changed.connect(update_sprite_offset)
 	animated_sprite.animation_changed.connect(update_sword_hitbox)
-	animated_sprite.animation_changed.connect(_on_attack_animation_changed)
+	animated_sprite.animation_changed.connect(_on_combat_animation_changed)
 	animated_sprite.frame_changed.connect(update_sword_hitbox)
 	animated_sprite.frame_changed.connect(_on_frame_changed)
 	animated_sprite.animation_finished.connect(_on_animation_finished)
@@ -481,6 +487,7 @@ func start_dash() -> void:
 
 	dash_cooldown_timer = DASH_COOLDOWN
 	dashing = true
+	_dash_collisions.start(collision)
 	_fast_fall.reset()
 
 	# Define a direção com base na orientação do sprite.
@@ -496,11 +503,21 @@ func start_dash() -> void:
 	# Reproduz a animação do dash.
 	animated_sprite.play("Dash")
 
+func finish_dash() -> void:
+	if dashing:
+		dashing = false
+		_dash_collisions.finish()
+
+func _exit_tree() -> void:
+	dashing = false
+	_dash_collisions.clear()
+
 func clear_jump_buffer() -> void:
 	_jump_buffer.reset()
 
 
 func _physics_process(delta: float) -> void:
+	_dash_collisions.restore_separated()
 	_update_shuriken_recharges(delta)
 	if _exit_run_speed > 0.0:
 		_process_exit_run(delta)
@@ -540,7 +557,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = dash_direction * dash_speed
 		velocity.y = 0.0
 
-		move_and_slide()
+		_dash_collisions.move_during_dash()
 		return
 
 	# 1–2. O pulo tem prioridade e exige um novo toque para cancelar a subida.
@@ -630,7 +647,7 @@ func start_exit_run(speed: float = SPEED_NO_CONVEYOR) -> void:
 	combo_request = false
 	shooting = false
 	_pending_shuriken_slot = -1
-	dashing = false
+	finish_dash()
 	knockback_velocity = Vector2.ZERO
 	tem_esteira = false
 	# Mantém a máscara do chão. Desativa a detecção do jogador por ameaças.
