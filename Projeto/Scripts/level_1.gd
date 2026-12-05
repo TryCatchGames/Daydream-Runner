@@ -302,7 +302,7 @@ func _tocar_obstaculo(body: Node2D, item: Area2D) -> void:
 
 
 func _criar_coleta_corrida() -> void:
-	var cena := power_ups_corrida[_rng.randi_range(0, power_ups_corrida.size() - 1)]
+	var cena := Trecho.sortear_cena(power_ups_corrida, _rng)
 	var altura: float = PONTOS_COLETAS[_rng.randi_range(0, PONTOS_COLETAS.size() - 1)].y
 	_criar_coleta(cena, Vector2(1480.0, altura), esteira.CAR_SPEED)
 	_ate_coleta = _rng.randf_range(
@@ -312,12 +312,13 @@ func _criar_coleta_corrida() -> void:
 
 
 func _criar_coleta_batalha() -> void:
-	var lista := _trecho_atual.coletas
-	var cena := lista[_indice_coleta % lista.size()]
+	_ate_coleta = maxf(_trecho_atual.intervalo_coleta, 2.0)
+	var cena := Trecho.sortear_cena(_trecho_atual.coletas, _rng)
+	if cena == null:
+		return
 	var ponto: Vector2 = PONTOS_COLETAS[_indice_coleta % PONTOS_COLETAS.size()]
 	_indice_coleta += 1
 	_criar_coleta(cena, ponto, 0.0)
-	_ate_coleta = maxf(_trecho_atual.intervalo_coleta, 2.0)
 
 
 func _criar_coleta_tempo() -> void:
@@ -337,10 +338,8 @@ func _criar_coleta(cena: PackedScene, ponto: Vector2, velocidade: float) -> void
 
 
 func _repor_inimigo() -> void:
-	var cenas: Array[PackedScene] = _trecho_atual.inimigos
-	if cenas.is_empty():
-		return
-	var cena := cenas[_indice_inimigo % cenas.size()]
+	_ate_inimigo = maxf(_trecho_atual.reposicao, 0.5)
+	var cena := Trecho.sortear_cena(_trecho_atual.inimigos, _rng)
 	if cena == null:
 		return
 	var inimigo := cena.instantiate() as Node2D
@@ -356,7 +355,6 @@ func _repor_inimigo() -> void:
 	)
 	inimigos.add_child(inimigo)
 	_indice_inimigo += 1
-	_ate_inimigo = maxf(_trecho_atual.reposicao, 0.5)
 
 
 func _encerrar_batalha() -> void:

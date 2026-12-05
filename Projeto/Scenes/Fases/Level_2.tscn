@@ -28,7 +28,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Personagens/player_kunai.tscn" id="player"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="road"]
 [ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="route_script"]
-[ext_resource type="PackedScene" path="res://Scenes/Outros/esquina_ida.tscn" id="school_crossing"]
+[ext_resource type="PackedScene" uid="uid://csgtmstr8td4b" path="res://Scenes/Outros/esquina_ida.tscn" id="school_crossing"]
 [ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
 
 [sub_resource type="Gradient" id="SkyGradient"]
@@ -42,6 +42,9 @@ fill_to = Vector2(0, 1)
 
 [node name="Level_2" type="Node2D" unique_id=664523029]
 script = ExtResource("level_script")
+duracao_semaforo = 50.0
+limite_inimigos = 5
+intervalo_reposicao = 2.0
 inimigo_voador = ExtResource("flying_enemy")
 coleta_tempo_extra = ExtResource("extra_time")
 obstaculos = Array[PackedScene]([null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null])
@@ -75,6 +78,7 @@ position = Vector2(-90, -108.00001)
 scale = Vector2(1.2, 1.2)
 script = ExtResource("loop_script")
 speed_multiplier = 0.85
+warn_overlaps = false
 
 [node name="Predio_COTADA" type="Sprite2D" parent="Esteira/Quadras" unique_id=1245263214]
 position = Vector2(833.0475, 146.00002)
@@ -165,11 +169,11 @@ can_move = true
 
 [node name="HUD" parent="." unique_id=243049962 instance=ExtResource("hud")]
 
-[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(243049962, 723870440) index="0" instance=ExtResource("indicador")]
+[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(243049962, 723870440) index="0" unique_id=1209853899 instance=ExtResource("indicador")]
 visible = false
 layout_mode = 0
 
-[node name="SobrevivenciaForaDaTela" type="Node" parent="." node_paths=PackedStringArray("jogador", "indicador")]
+[node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=163277309 node_paths=PackedStringArray("jogador", "indicador")]
 script = ExtResource("sobrevivencia")
 jogador = NodePath("../Player")
 indicador = NodePath("../HUD/PortadoCarro/OffscreenIndicator")

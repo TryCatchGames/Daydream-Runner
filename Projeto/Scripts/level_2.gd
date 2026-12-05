@@ -1,5 +1,7 @@
 extends Node2D
 
+const Trecho := preload("res://Scripts/trecho_volta.gd")
+
 const Leaderboard := preload("res://Scripts/leaderboard.gd")
 const CarSpawnManagerScript := preload("res://Scripts/car_spawn_manager.gd")
 const Sobrevivencia := preload("res://Scripts/offscreen_survival.gd")
@@ -152,16 +154,18 @@ func _tocar_obstaculo(body: Node2D, item: Area2D) -> void:
 
 
 func _criar_coleta_de_corrida() -> void:
-	var cena: PackedScene = power_ups_de_corrida[rng.randi_range(0, power_ups_de_corrida.size() - 1)]
-	var item := cena.instantiate() as Area2D
+	var cena := Trecho.sortear_cena(power_ups_de_corrida, rng)
 	var ponto: Vector2 = POSICOES_COLETA[rng.randi_range(0, POSICOES_COLETA.size() - 1)]
-	item.position = Vector2(1480.0, ponto.y)
-	item.set("scroll_speed", float(esteira.get("CAR_SPEED")))
-	coletas.add_child(item)
 	ate_coleta = rng.randf_range(
 		minf(intervalo_coletas_min, intervalo_coletas_max),
 		maxf(intervalo_coletas_min, intervalo_coletas_max)
 	)
+	if cena == null:
+		return
+	var item := cena.instantiate() as Area2D
+	item.position = Vector2(1480.0, ponto.y)
+	item.set("scroll_speed", float(esteira.get("CAR_SPEED")))
+	coletas.add_child(item)
 
 
 func _repor_inimigo() -> void:

@@ -47,8 +47,10 @@ func _run() -> void:
 	add_child(player)
 	await _physics_frames(2)
 	await _test_skeleton()
+	await _test_demonio_machado()
 	await _test_chupacu_and_bone()
 	await _test_real_player_damage()
+	await _test_ground_contact()
 	await _test_wave_integration()
 	print("INIMIGOS_TERRESTRES: %d verificações, %d falhas" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)
@@ -105,6 +107,37 @@ func _test_skeleton() -> void:
 	_check(attack_shape.disabled and not attack_area.monitoring, "hitbox desliga após o golpe")
 	skeleton.queue_free()
 	await _physics_frames(2)
+
+
+func _test_demonio_machado() -> void:
+	player.damage_total = 0
+	var scene := preload("res://Scenes/Personagens/inimigo_demonio_machado.tscn")
+	var demonio := scene.instantiate() as CharacterBody2D
+	demonio.position = Vector2(490.0, 300.0)
+	add_child(demonio)
+	var sprite := demonio.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	var attack_area := demonio.get_node("AttackArea") as Area2D
+	await _physics_frames(15)
+	_check(demonio.is_on_floor() and demonio.position.x < 490.0 and sprite.flip_h,
+		"demônio se aproxima do jogador pelo chão e vira para a esquerda")
+	await _physics_frames(25)
+	_check(sprite.animation == &"Attack" and not attack_area.monitoring and player.damage_total == 0,
+		"primeiro golpe tem uma preparação sem dano")
+	await _physics_frames(25)
+	_check(player.damage_total == 1, "primeiro golpe acerta uma vez no impacto")
+	await _physics_frames(35)
+	_check(not attack_area.monitoring and player.damage_total == 1,
+		"machado desativa a hitbox após o impacto e respeita a recarga")
+	await _physics_frames(70)
+	_check(sprite.animation == &"Attack2" and player.damage_total == 2,
+		"o golpe alternativo também acerta uma única vez")
+	demonio.call("take_damage", 1, player)
+	demonio.call("take_damage", int(demonio.get("health")), player)
+	await _physics_frames(2)
+	_check(sprite.animation == &"Dead" and not attack_area.monitoring and demonio.collision_layer == 0,
+		"morte cancela o golpe e retira o demônio das colisões")
+	await _physics_frames(36)
+	_check(not is_instance_valid(demonio), "demônio é removido após a animação de morte")
 
 
 func _test_chupacu_and_bone() -> void:
@@ -172,7 +205,9 @@ func _test_wave_integration() -> void:
 		"esqueleto aparece nas três ondas da Fase 4")
 	_check(wave_paths[0].has(chupacu_path) == false and wave_paths[1].has(chupacu_path)
 		and wave_paths[2].has(chupacu_path), "Chupacu entra nas ondas intermediária e final da Fase 4")
-	level_4.set("trecho", waves[1])
+	var trecho_teste = waves[1].duplicate()
+	trecho_teste.inimigos = [load(skeleton_path)] as Array[PackedScene]
+	level_4.set("trecho", trecho_teste)
 	level_4.set("inimigo", 1)
 	level_4.call("_repor_inimigo")
 	var spawned_skeleton: Node2D = level_4.get_node("Inimigos").get_child(0)
@@ -193,6 +228,7 @@ func _test_wave_integration() -> void:
 	spawned_skeleton.call("take_damage", 99, player)
 	_check(score_system.get_score() == score_after_skeleton,
 		"esqueleto não concede pontos novamente após morrer")
+	trecho_teste.inimigos = [load(chupacu_path)] as Array[PackedScene]
 	level_4.set("inimigo", 3)
 	level_4.call("_repor_inimigo")
 	var spawned_chupacu: Node2D = level_4.get_node("Inimigos").get_child(1)
@@ -202,6 +238,21 @@ func _test_wave_integration() -> void:
 	spawned_chupacu.call("take_damage", 99, player)
 	_check(spawned_chupacu.get("health") == 0 and enemy_death_signals == 2,
 		"Chupacu morre e emite o sinal de morte")
+	trecho_teste = waves[2].duplicate()
+	trecho_teste.inimigos = [load("res://Scenes/Personagens/inimigo_demonio_machado.tscn")] as Array[PackedScene]
+	level_4.set("trecho", trecho_teste)
+	level_4.set("inimigo", 4)
+	level_4.call("_repor_inimigo")
+	var demonio: Node2D = level_4.get_node("Inimigos").get_child(2)
+	_check(demonio.scene_file_path == "res://Scenes/Personagens/inimigo_demonio_machado.tscn"
+		and is_equal_approx(demonio.position.y, level_player.global_position.y),
+		"demônio entra como inimigo terrestre no semáforo do bairro residencial")
+	var score_before_demonio := score_system.get_score()
+	demonio.call("take_damage", 99, player)
+	var score_after_demonio := score_system.get_score()
+	demonio.call("take_damage", 99, player)
+	_check(score_after_demonio > score_before_demonio and score_system.get_score() == score_after_demonio,
+		"Fase 4 contabiliza a derrota do demônio uma única vez")
 	level_4.free()
 
 
@@ -265,6 +316,57 @@ func _test_real_player_damage() -> void:
 	real_player.queue_free()
 	player.add_to_group("player")
 	await _physics_frames(2)
+
+
+func _test_ground_contact() -> void:
+	var player_scenes: Array[PackedScene] = [
+		preload("res://Scenes/Personagens/player_kunai.tscn"),
+		preload("res://Scenes/Personagens/player.tscn"),
+	]
+	var enemy_scenes: Array[PackedScene] = [
+		preload("res://Scenes/Personagens/inimigo_Esqueleto.tscn"),
+		preload("res://Scenes/Personagens/inimigo_chupacu.tscn"),
+		preload("res://Scenes/Personagens/inimigo_demonio_machado.tscn"),
+	]
+	for player_scene in player_scenes:
+		var ninja := player_scene.instantiate() as CharacterBody2D
+		ninja.position = Vector2(650, 300)
+		add_child(ninja)
+		ninja.set_physics_process(false)
+		var powers := ninja.get_node("PowerUps") as PlayerPowerUps
+		for enemy_scene in enemy_scenes:
+			var enemy := enemy_scene.instantiate() as CharacterBody2D
+			enemy.position = Vector2(490, 300)
+			add_child(enemy)
+			enemy.set_physics_process(false)
+			var context := "%s com %s" % [enemy.name, player_scene.resource_path.get_file()]
+			ninja.set("health", 6)
+			await _physics_frames(3)
+			_check(ninja.get("health") == 6, "sem dano fora do contato: " + context)
+			ninja.position.x = 500
+			await _physics_frames(8)
+			_check(ninja.get("health") == 5 and ninja.get("knockback_velocity") != Vector2.ZERO,
+				"um ponto de dano e recuo durante um contato contínuo: " + context)
+			ninja.position.x = 650
+			await _physics_frames(3)
+			ninja.position.x = 500
+			await _physics_frames(3)
+			_check(ninja.get("health") == 4, "novo contato volta a causar dano: " + context)
+			powers.activate_invincibility(1.0)
+			await _physics_frames(3)
+			_check(ninja.get("health") == 4 and enemy.get("health") == 0,
+				"ativar Invencibilidade durante o contato derrota o inimigo: " + context)
+			powers.clear_effects()
+			ninja.position.x = 650
+			await _physics_frames(3)
+			ninja.position.x = 500
+			await _physics_frames(3)
+			_check(ninja.get("health") == 4, "corpo derrotado não causa dano: " + context)
+			enemy.queue_free()
+			ninja.position.x = 650
+			await _physics_frames(2)
+		ninja.queue_free()
+		await _physics_frames(2)
 
 
 func _enemy_scene_paths(scenes: Array) -> Array[String]:
