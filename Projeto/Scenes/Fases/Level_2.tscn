@@ -42,6 +42,9 @@ fill_to = Vector2(0, 1)
 
 [node name="Level_2" type="Node2D" unique_id=664523029]
 script = ExtResource("level_script")
+duracao_semaforo = 50.0
+limite_inimigos = 5
+intervalo_reposicao = 2.0
 inimigo_voador = ExtResource("flying_enemy")
 coleta_tempo_extra = ExtResource("extra_time")
 obstaculos = Array[PackedScene]([null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null])
@@ -165,11 +168,11 @@ can_move = true
 
 [node name="HUD" parent="." unique_id=243049962 instance=ExtResource("hud")]
 
-[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(243049962, 723870440) index="0" instance=ExtResource("indicador")]
+[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(243049962, 723870440) index="0" unique_id=121183535 instance=ExtResource("indicador")]
 visible = false
 layout_mode = 0
 
-[node name="SobrevivenciaForaDaTela" type="Node" parent="." node_paths=PackedStringArray("jogador", "indicador")]
+[node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=431343650 node_paths=PackedStringArray("jogador", "indicador")]
 script = ExtResource("sobrevivencia")
 jogador = NodePath("../Player")
 indicador = NodePath("../HUD/PortadoCarro/OffscreenIndicator")
