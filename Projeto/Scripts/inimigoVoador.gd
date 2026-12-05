@@ -20,7 +20,6 @@ var _score_awarded := false
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var audio_death: AudioStreamPlayer = $AudioStreamPlayer
-@onready var body_shape: CollisionShape2D = $CollisionShape2D
 
 func _ready() -> void:
 	add_to_group("inimigo")
@@ -28,17 +27,11 @@ func _ready() -> void:
 	change_state(State.SPAWN)
 
 func _physics_process(delta: float) -> void:
-	if current_state == State.DEAD:
-		# O recuo de morte move apenas o sprite.
-		animated_sprite.global_position += knockback_velocity * delta
-		knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
-		return
-
 	if not is_instance_valid(player):
 		player = _find_player()
 
 	match current_state:
-		State.SPAWN, State.HURT:
+		State.SPAWN, State.HURT, State.DEAD:
 			velocity = Vector2.ZERO
 
 		State.IDLE:
@@ -102,19 +95,9 @@ func change_state(new_state: State) -> void:
 		State.HURT:
 			animated_sprite.play("Dano")
 		State.DEAD:
-			velocity = Vector2.ZERO
-			attack_targets.clear()
-			collision_layer = 0
-			collision_mask = 0
-			body_shape.set_deferred("disabled", true)
 			_award_score()
 			animated_sprite.play("Morte")
 			audio_death.play()
-
-
-func is_dying() -> bool:
-	return current_state == State.DEAD
-
 
 func _award_score() -> void:
 	if _score_awarded:

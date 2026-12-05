@@ -118,7 +118,12 @@ func _derrotar_jogador() -> void:
 	if jogador is Player:
 		(jogador as Player).die()
 	else:
-		(jogador as PlayerTutorial).die()
+		# Mantém a morte por dano fatal no controlador de tutorial.
+		var jogador_tutorial := jogador as PlayerTutorial
+		var poderes := jogador_tutorial.get_node("PowerUps") as PlayerPowerUps
+		if poderes.is_invincible():
+			poderes.clear_effects()
+		jogador_tutorial.take_damage(jogador_tutorial.health)
 
 
 func _limpar() -> void:

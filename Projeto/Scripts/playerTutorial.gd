@@ -3,7 +3,6 @@ extends CharacterBody2D
 const GameInputService := preload("res://Scripts/game_input.gd")
 const FastFall := preload("res://Scripts/fast_fall.gd")
 const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
-const DashEnemyCollisions := preload("res://Scripts/dash_enemy_collisions.gd")
 
 # --- VARIÁVEIS DE BALANCEAMENTO ---
 const SPEED_RIGHT = 200.0
@@ -34,7 +33,6 @@ const ATTACK2_OFFSET_LEFT = Vector2(-32, 0)
 	set(value):
 		can_move = value
 		if not can_move:
-			finish_dash()
 			clear_jump_buffer()
 
 @export_group("Fast Fall")
@@ -76,18 +74,13 @@ var damage_flash_tween: Tween
 var knockback_velocity := Vector2.ZERO
 var tem_esteira := false
 var tutorial_horizontal_locked := false
-var tutorial_vertical_locked := false:
-	set(value):
-		tutorial_vertical_locked = value
-		if value:
-			finish_dash()
+var tutorial_vertical_locked := false
 var tutorial_right_only := false
 var esteira_node: Node2D = null
 var air_jump_available := true
 var _fast_fall := FastFall.new()
 var _jump_buffer := JumpBuffer.new()
 var dashing := false
-var _dash_collisions := DashEnemyCollisions.new(self)
 var dash_direction := 1.0
 var dash_cooldown_timer := 0.0
 
@@ -103,7 +96,7 @@ func _ready() -> void:
 	animated_sprite.animation_changed.connect(update_collision)
 	animated_sprite.animation_changed.connect(update_sprite_offset)
 	animated_sprite.animation_changed.connect(update_sword_hitbox)
-	animated_sprite.animation_changed.connect(_on_combat_animation_changed)
+	animated_sprite.animation_changed.connect(_on_attack_animation_changed)
 	animated_sprite.frame_changed.connect(update_sword_hitbox)
 	animated_sprite.animation_finished.connect(_on_animation_finished)
 	sword_hitbox.body_entered.connect(_on_sword_hitbox_body_entered)
@@ -120,7 +113,6 @@ func clear_jump_buffer() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_dash_collisions.restore_separated()
 	if tutorial_vertical_locked:
 		velocity = Vector2.ZERO
 		move_and_slide()
@@ -171,7 +163,7 @@ func _physics_process(delta: float) -> void:
 		var dash_speed := DASH_SPEED_RIGHT if dash_direction > 0 else DASH_SPEED_LEFT
 		velocity.x = dash_direction * dash_speed
 		velocity.y = 0.0
-		_dash_collisions.move_during_dash()
+		move_and_slide()
 		return
 
 	# 1–2. O pulo tem prioridade e exige um novo toque para cancelar a subida.
@@ -323,7 +315,7 @@ func _on_animation_finished() -> void:
 			combo_request = false
 			update_sword_hitbox()
 	elif animated_sprite.animation == "Dash":
-		finish_dash()
+		dashing = false
 
 func start_dash() -> void:
 	if dashing or dash_cooldown_timer > 0.0:
@@ -331,22 +323,12 @@ func start_dash() -> void:
 
 	dash_cooldown_timer = DASH_COOLDOWN
 	dashing = true
-	_dash_collisions.start(collision)
 	_fast_fall.reset()
 	dash_direction = -1.0 if animated_sprite.flip_h else 1.0
 	var dash_speed := DASH_SPEED_RIGHT if dash_direction > 0 else DASH_SPEED_LEFT
 	velocity = Vector2(dash_direction * dash_speed, 0.0)
 	disable_sword_hitbox()
 	animated_sprite.play("Dash")
-
-func finish_dash() -> void:
-	if dashing:
-		dashing = false
-		_dash_collisions.finish()
-
-func _exit_tree() -> void:
-	dashing = false
-	_dash_collisions.clear()
 
 
 func tutorial_double_jump() -> void:
@@ -383,32 +365,22 @@ func update_sword_hitbox_direction() -> void:
 	sword_hitbox_shape.position = shape_position
 
 func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
-	if dashing or health <= 0 or amount <= 0 or ($PowerUps as PlayerPowerUps).is_invincible():
+	if health <= 0 or amount <= 0 or ($PowerUps as PlayerPowerUps).is_invincible():
 		return
 
 	if is_instance_valid(attacker):
 		_apply_knockback_from(attacker)
 
+	health = maxi(health - amount, 0)
+	if health == 0:
+		clear_jump_buffer()
 	audio_hurt.play()
 	_flash_white()
-	if amount >= health:
-		die()
-	else:
-		health -= amount
-		health_changed.emit(health, get_max_health())
-
-## Derrota direta, inclusive quando o motivo não causa dano convencional.
-func die() -> void:
-	if health <= 0:
-		return
-	health = 0
-	dashing = false
-	_dash_collisions.clear()
-	clear_jump_buffer()
 	health_changed.emit(health, get_max_health())
-	_explode_body()
-	died.emit()
-	queue_free()
+	if health == 0:
+		_explode_body()
+		died.emit()
+		queue_free()
 
 func get_max_health() -> int:
 	return ($PowerUps as PlayerPowerUps).get_health_capacity(MAX_HEALTH)
@@ -502,10 +474,8 @@ func _explode_body() -> void:
 func _on_sword_hitbox_body_entered(body: Node2D) -> void:
 	_damage_enemy(body)
 
-func _on_combat_animation_changed() -> void:
+func _on_attack_animation_changed() -> void:
 	var anim := animated_sprite.animation
-	if anim != &"Dash":
-		finish_dash()
 	if anim != "Attack1Sword" and anim != "Attack2Sword":
 		return
 

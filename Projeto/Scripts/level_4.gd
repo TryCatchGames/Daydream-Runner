@@ -119,8 +119,7 @@ func _physics_process(delta: float) -> void:
 		for sobrevivente: Node2D in inimigos.get_children():
 			sobrevivente.position.x -= esteira.get_scroll_speed() * delta
 			if sobrevivente.position.x < -130:
-				if not sobrevivente.has_method("is_dying") or not sobrevivente.call("is_dying"):
-					sobrevivente.queue_free()
+				sobrevivente.queue_free()
 
 	for item: Node2D in trafego.get_children():
 		if item is Area2D:
