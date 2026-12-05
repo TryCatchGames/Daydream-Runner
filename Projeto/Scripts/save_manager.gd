@@ -5,6 +5,8 @@ signal active_slot_changed(slot_id: int)
 const TOTAL_STAGES := 5
 const SLOT_COUNT := 3
 const RANKING_LIMIT := 5
+# Maior inteiro da faixa em que números JSON de dupla precisão são seguros.
+const MAX_SAFE_JSON_INTEGER := 9007199254740991
 const SLOT_PATH_FORMAT := "user://save_slot_%d.json"
 const GLOBAL_RANKING_PATH := "user://global_ranking.json"
 const LEGACY_PROGRESS_PATH := "user://daydream_runner_progress.cfg"
@@ -199,8 +201,7 @@ func submit_stage_score(stage_number: int, stage_score: int) -> String:
 	rows.insert(insertion_index, entry)
 	if rows.size() > RANKING_LIMIT:
 		rows.resize(RANKING_LIMIT)
-	_stage_rankings[str(stage_number)] = rows
-	var error := _save_global_ranking()
+	var error := _save_stage_ranking(stage_number, rows)
 	if error != OK:
 		push_error("Não foi possível salvar o ranking global: %s" % error_string(error))
 		return ""
@@ -217,8 +218,7 @@ func register_ranking_initials(stage_number: int, entry_id: String, initials: St
 		if str(row.get("entry_id", "")) == entry_id:
 			row["initials"] = initials
 			rows[index] = row
-			_stage_rankings[str(stage_number)] = rows
-			return _save_global_ranking()
+			return _save_stage_ranking(stage_number, rows)
 	return ERR_DOES_NOT_EXIST
 
 
@@ -233,8 +233,7 @@ func replace_ranking(stage_number: int, rows: Array) -> Error:
 	valid_rows = _sort_ranking_rows(valid_rows)
 	if valid_rows.size() > RANKING_LIMIT:
 		valid_rows.resize(RANKING_LIMIT)
-	_stage_rankings[str(stage_number)] = valid_rows
-	return _save_global_ranking()
+	return _save_stage_ranking(stage_number, valid_rows)
 
 
 func _valid_slot_id(slot_id: int) -> bool:
@@ -317,6 +316,14 @@ func _load_global_ranking() -> void:
 			continue
 		var valid_rows: Array = []
 		for row: Variant in stage_rows:
+			if row is Dictionary:
+				var score: Variant = row.get("score")
+				if (
+					score is float and is_finite(score)
+					and score >= 0.0 and score <= MAX_SAFE_JSON_INTEGER
+					and score == floorf(score)
+				):
+					row["score"] = int(score)
 			if not _valid_ranking_entry(row):
 				_ranking_load_error = ERR_FILE_CORRUPT
 				continue
@@ -355,7 +362,7 @@ func _migrate_legacy_rankings() -> void:
 		migrated_files.append(path)
 	if migrated_files.is_empty():
 		return
-	if _save_global_ranking() != OK:
+	if _save_global_ranking(_stage_rankings) != OK:
 		return
 	for path in migrated_files:
 		var absolute_path := ProjectSettings.globalize_path(path)
@@ -440,13 +447,31 @@ func _valid_initials(initials: String) -> bool:
 	return true
 
 
-func _save_global_ranking() -> Error:
-	var data := {"version": 1, "stage_rankings": _stage_rankings}
+func _save_stage_ranking(stage_number: int, rows: Array) -> Error:
+	var rankings := _stage_rankings.duplicate()
+	rankings[str(stage_number)] = rows
+	var error := _save_global_ranking(rankings)
+	if error == OK:
+		_stage_rankings = rankings
+	return error
+
+
+func _save_global_ranking(rankings: Dictionary) -> Error:
+	var data := {"version": 1, "stage_rankings": rankings}
 	var path := ProjectSettings.globalize_path(GLOBAL_RANKING_PATH)
 	if _ranking_load_error != OK and FileAccess.file_exists(path):
-		var corrupt_path := path + ".corrupt"
-		if not FileAccess.file_exists(corrupt_path):
-			DirAccess.copy_absolute(path, corrupt_path)
+		var backup_base := path + ".corrupt"
+		var corrupt_path := backup_base
+		var suffix := 1
+		while FileAccess.file_exists(corrupt_path):
+			corrupt_path = "%s.%d" % [backup_base, suffix]
+			suffix += 1
+		var backup_error := DirAccess.copy_absolute(path, corrupt_path)
+		if backup_error != OK:
+			return backup_error
+		var source_hash := FileAccess.get_sha256(path)
+		if source_hash.is_empty() or source_hash != FileAccess.get_sha256(corrupt_path):
+			return ERR_FILE_CORRUPT
 	var error := _write_json(GLOBAL_RANKING_PATH, data)
 	if error == OK:
 		_ranking_load_error = OK
@@ -466,7 +491,7 @@ func _write_json(user_path: String, data: Dictionary) -> Error:
 	var had_destination := FileAccess.file_exists(destination)
 	if had_destination:
 		if FileAccess.file_exists(backup):
-			DirAccess.remove_absolute(backup)
+			backup = temporary + ".bak"
 		var backup_error := DirAccess.rename_absolute(destination, backup)
 		if backup_error != OK:
 			DirAccess.remove_absolute(temporary)
