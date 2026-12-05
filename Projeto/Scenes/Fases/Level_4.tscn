@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://dkwbitx5bmyh6" path="res://Scenes/Outros/esquina_volta.tscn" id="curva0"]
 [ext_resource type="PackedScene" uid="uid://dhf0e4spatvg" path="res://Scenes/Outros/esquina_avenida.tscn" id="curva1"]
 [ext_resource type="PackedScene" uid="uid://brhtrfjilycq" path="res://Scenes/Outros/esquina_bairro.tscn" id="curva2"]
+[ext_resource type="PackedScene" uid="uid://c0a5spouro4ou" path="res://Scenes/Personagens/inimigo_demonio_machado.tscn" id="demonio_machado"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/DoublePoints.tscn" id="double"]
 [ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="esteira"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="estrada"]
@@ -42,19 +43,22 @@ resource_name = "Saída da escola"
 script = ExtResource("trecho")
 intervalos = PackedFloat32Array(2.8, 3.6, 2.2, 4)
 obstaculos = Array[PackedScene]([null, ExtResource("poste"), null, null])
-batalha = 30.5
-inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ranged"), ExtResource("ground_melee"), ExtResource("ground_ranged")])
+batalha = 30.0
+limite = 5
+reposicao = 2.5
+inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ranged"), ExtResource("ground_melee"), ExtResource("demonio_machado")])
 intervalo_coleta = 13.0
-coletas = Array[PackedScene]([ExtResource("heart"), ExtResource("double"), ExtResource("inv")])
+coletas = Array[PackedScene]([ExtResource("heart"), ExtResource("inv"), ExtResource("double")])
 
 [sub_resource type="Resource" id="trecho1"]
 resource_name = "Avenida comercial"
 script = ExtResource("trecho")
 intervalos = PackedFloat32Array(1.7, 3.4, 3.2, 2, 2.6, 3.8)
 obstaculos = Array[PackedScene]([null, null, ExtResource("poste"), null, null, ExtResource("poste")])
-limite = 5
-reposicao = 3.8
-inimigos = Array[PackedScene]([ExtResource("ranged"), ExtResource("ground_melee"), ExtResource("melee"), ExtResource("ground_ranged"), ExtResource("ranged")])
+batalha = 40.0
+limite = 7
+reposicao = 3.5
+inimigos = Array[PackedScene]([ExtResource("ranged"), ExtResource("ground_melee"), ExtResource("melee"), ExtResource("ground_ranged"), ExtResource("ranged"), ExtResource("demonio_machado")])
 coletas = Array[PackedScene]([ExtResource("double"), ExtResource("inv"), ExtResource("heart")])
 
 [sub_resource type="Resource" id="trecho2"]
@@ -64,8 +68,8 @@ corrida = 30.0
 intervalos = PackedFloat32Array(1.45, 2.9, 3.1, 1.65, 2.8, 3.4)
 obstaculos = Array[PackedScene]([null, null, ExtResource("poste"), null, null, ExtResource("poste")])
 limite = 7
-reposicao = 2.8
-inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ground_melee"), ExtResource("ranged"), ExtResource("ground_ranged"), ExtResource("melee"), ExtResource("ranged"), ExtResource("ground_melee")])
+reposicao = 2.5
+inimigos = Array[PackedScene]([ExtResource("melee"), ExtResource("ground_melee"), ExtResource("ranged"), ExtResource("ground_ranged"), ExtResource("demonio_machado"), ExtResource("ranged"), ExtResource("ground_melee")])
 intervalo_coleta = 10.0
 coletas = Array[PackedScene]([ExtResource("inv"), ExtResource("double"), ExtResource("heart")])
 
@@ -75,6 +79,8 @@ script = ExtResource("trecho")
 corrida = 15.0
 intervalos = PackedFloat32Array(3, 2.3, 3)
 obstaculos = Array[PackedScene]([ExtResource("poste"), null, null])
+limite = 7
+reposicao = 2.0
 intervalo_coleta = 8.0
 coletas = Array[PackedScene]([ExtResource("heart"), ExtResource("inv")])
 
@@ -94,6 +100,7 @@ saida_da_escola = SubResource("trecho0")
 avenida_comercial = SubResource("trecho1")
 bairro_residencial = SubResource("trecho2")
 rua_de_casa = SubResource("trecho3")
+velocidade_corrida_final = 700.0
 sobrevivencia = NodePath("SobrevivenciaForaDaTela")
 
 [node name="IluminacaoSolar" parent="." unique_id=1850229120 instance=ExtResource("lighting")]
@@ -133,7 +140,7 @@ speed_multiplier = 0.85
 warn_overlaps = false
 
 [node name="Predio_COTADA2" type="Sprite2D" parent="Esteira/Quadras" unique_id=1233336069]
-position = Vector2(833.0475, 146.00002)
+position = Vector2(945.9025, 146.00002)
 scale = Vector2(0.8670756, 0.8670757)
 texture = ExtResource("Predio_COTADA")
 
@@ -143,37 +150,37 @@ scale = Vector2(0.36, 0.36)
 texture = ExtResource("Predio_3")
 
 [node name="Predio_43" type="Sprite2D" parent="Esteira/Quadras" unique_id=1157314191]
-position = Vector2(1556.135, 317.65)
+position = Vector2(1668.99, 317.65)
 scale = Vector2(0.35, 0.35)
 texture = ExtResource("Predio_4")
 
 [node name="Predio_Tributo4" type="Sprite2D" parent="Esteira/Quadras" unique_id=674949117]
-position = Vector2(2117.7, 388.76)
+position = Vector2(2230.555, 388.76)
 scale = Vector2(0.46, 0.46)
 texture = ExtResource("Predio_Tributo")
 
 [node name="Predio_675" type="Sprite2D" parent="Esteira/Quadras" unique_id=1314147351]
-position = Vector2(2657.04, 314.5)
+position = Vector2(2769.8948, 314.5)
 scale = Vector2(0.35, 0.35)
 texture = ExtResource("Predio_67")
 
 [node name="Predio_16" type="Sprite2D" parent="Esteira/Quadras" unique_id=1948166424]
-position = Vector2(2943.7, 292.05)
+position = Vector2(3056.5547, 292.05)
 scale = Vector2(0.34, 0.34)
 texture = ExtResource("Predio_1")
 
 [node name="Predio_Restaurante7" type="Sprite2D" parent="Esteira/Quadras" unique_id=1834203560]
-position = Vector2(3272.99, 415.98)
+position = Vector2(3385.8447, 415.98)
 scale = Vector2(0.34, 0.34)
 texture = ExtResource("Predio_Restaurante")
 
 [node name="Predio_28" type="Sprite2D" parent="Esteira/Quadras" unique_id=1955056734]
-position = Vector2(3625.06, 299.1)
+position = Vector2(3737.9146, 305.8333)
 scale = Vector2(0.36, 0.36)
 texture = ExtResource("Predio_2")
 
 [node name="Predio_59" type="Sprite2D" parent="Esteira/Quadras" unique_id=1297078768]
-position = Vector2(3941.7, 310)
+position = Vector2(4054.5544, 308.33334)
 scale = Vector2(0.4, 0.4)
 texture = ExtResource("Predio_5")
 

@@ -63,6 +63,7 @@ A referência a **80 km/h** no resumo descreve a fantasia de velocidade. Ela nã
 - **Revisão confirmada em 02/12/2026 a pedido da equipe.** A animação de corrida usa a cadência definida no recurso SpriteFrames, independentemente da direção do jogador e da velocidade da esteira.
 - Os trechos de corrida alternam com combates nas paradas em semáforos.
 - Pequenos demônios voadores aparecem para atacar o ninja durante esses encontros.
+- **Revisão confirmada em 04/12/2026, a pedido da equipe.** Inimigos terrestres causam um ponto de dano ao entrar em contato com o Sr. Ninjinha. A Invencibilidade derrota o inimigo ao toque e protege o jogador.
 - **Revisão da equipe em 28/11/2026:** o diabo voador se aproxima e mantém distância do ninja, dispara uma bola de fogo a cada **7 segundos**, e cada bola causa **1 ponto de dano**. A bola tem hitbox própria e não pode ser destruída por ataques do jogador.
 - Derrotar inimigos gera pontuação. No semáforo da fase 2, o objetivo é derrotar o maior número possível em **60 segundos**.
 - A fase 3 interrompe a corrida para uma batalha contra chefe com ataques predefinidos, executados independentemente das ações do jogador.
@@ -182,6 +183,8 @@ A entrega inicial da exposição usava o Top 5 na [fase 4](../Projeto/Scenes/Fas
 **Balanceamento a validar em jogo.** A primeira montagem da [volta para casa](../Projeto/Scenes/Fases/Level_4.tscn) usava corridas de 45, 45, 30 e 15 segundos. A adaptação de 30/11 usa três ciclos de 40 segundos e conserva a reta final de 15 segundos. Cada semáforo dura 60 segundos, com limites sucessivos de 3, 5 e 7 inimigos. O cenário avança a 520 px/s. Coração, Invencibilidade e Double Points integram o percurso. O relógio segue previsto no escopo de power-ups, e o dash ofensivo continua em discussão.
 
 **Implementação provisória de carros em 01/12/2026.** Os trechos de corrida reutilizam o mesmo `CarSpawnManager` da Fase 2, com as mesmas chances, intervalos e seleção de veículos. Cada corrida inicia o gerenciador após 1,4 segundo; ele pausa nos semáforos e é retomado no trecho seguinte. O spawn usa a posição da rua `(1480, 497)`. As listas e os intervalos do sistema de obstáculos existente mantêm seus slots; carros foram retirados desses slots para evitar spawns duplicados, enquanto os postes continuam no ritmo original. Esses parâmetros documentam o protótipo e permanecem ajustáveis, sem confirmar um balanceamento final.
+
+**Demônio do machado, implementação a validar em 04/12/2026.** A [cena do inimigo](../Projeto/Scenes/Personagens/inimigo_demonio_machado.tscn) integra as listas dos três semáforos da Fase 4. O demônio alterna dois golpes com dano no quadro de impacto. Três pontos de vida e um ponto de dano por golpe são ajustes de implementação.
 
 ## 5. Progressão e arsenal — confirmado
 
