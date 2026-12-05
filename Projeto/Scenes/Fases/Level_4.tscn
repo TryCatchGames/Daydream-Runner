@@ -140,7 +140,7 @@ speed_multiplier = 0.85
 warn_overlaps = false
 
 [node name="Predio_COTADA2" type="Sprite2D" parent="Esteira/Quadras" unique_id=1233336069]
-position = Vector2(833.0475, 146.00002)
+position = Vector2(945.9025, 146.00002)
 scale = Vector2(0.8670756, 0.8670757)
 texture = ExtResource("Predio_COTADA")
 
@@ -150,37 +150,37 @@ scale = Vector2(0.36, 0.36)
 texture = ExtResource("Predio_3")
 
 [node name="Predio_43" type="Sprite2D" parent="Esteira/Quadras" unique_id=1157314191]
-position = Vector2(1556.135, 317.65)
+position = Vector2(1668.99, 317.65)
 scale = Vector2(0.35, 0.35)
 texture = ExtResource("Predio_4")
 
 [node name="Predio_Tributo4" type="Sprite2D" parent="Esteira/Quadras" unique_id=674949117]
-position = Vector2(2117.7, 388.76)
+position = Vector2(2230.555, 388.76)
 scale = Vector2(0.46, 0.46)
 texture = ExtResource("Predio_Tributo")
 
 [node name="Predio_675" type="Sprite2D" parent="Esteira/Quadras" unique_id=1314147351]
-position = Vector2(2657.04, 314.5)
+position = Vector2(2769.8948, 314.5)
 scale = Vector2(0.35, 0.35)
 texture = ExtResource("Predio_67")
 
 [node name="Predio_16" type="Sprite2D" parent="Esteira/Quadras" unique_id=1948166424]
-position = Vector2(2943.7, 292.05)
+position = Vector2(3056.5547, 292.05)
 scale = Vector2(0.34, 0.34)
 texture = ExtResource("Predio_1")
 
 [node name="Predio_Restaurante7" type="Sprite2D" parent="Esteira/Quadras" unique_id=1834203560]
-position = Vector2(3272.99, 415.98)
+position = Vector2(3385.8447, 415.98)
 scale = Vector2(0.34, 0.34)
 texture = ExtResource("Predio_Restaurante")
 
 [node name="Predio_28" type="Sprite2D" parent="Esteira/Quadras" unique_id=1955056734]
-position = Vector2(3625.06, 299.1)
+position = Vector2(3737.9146, 305.8333)
 scale = Vector2(0.36, 0.36)
 texture = ExtResource("Predio_2")
 
 [node name="Predio_59" type="Sprite2D" parent="Esteira/Quadras" unique_id=1297078768]
-position = Vector2(3941.7, 310)
+position = Vector2(4054.5544, 308.33334)
 scale = Vector2(0.4, 0.4)
 texture = ExtResource("Predio_5")
 
