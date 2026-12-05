@@ -80,6 +80,8 @@ func _on_button_pressed(button: Button) -> void:
 	match button.name:
 		"Creditos":
 			get_tree().change_scene_to_file(_credits_scene_path())
+		"Ranking":
+			get_tree().change_scene_to_file("res://Scenes/Menus/ranking_global.tscn")
 		"SelecionarFase":
 			if bool(get_tree().get_meta("terminou", false)):
 				get_tree().change_scene_to_file("res://Scenes/Menus/selecao_fases.tscn")

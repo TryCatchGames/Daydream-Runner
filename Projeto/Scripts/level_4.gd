@@ -55,6 +55,7 @@ var duracao_corrida := 0.0
 var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
+	SaveManager.on_stage_started(4)
 	player.died.connect(_derrota)
 	$Interface/Reiniciar.pressed.connect(_reiniciar)
 	percurso.esquina_alcancada.connect(_ao_chegar_na_esquina)

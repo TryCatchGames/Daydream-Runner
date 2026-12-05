@@ -98,6 +98,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	SaveManager.on_stage_started(1)
 	_rng.randomize()
 	player.connect("died", _derrota)
 	reiniciar.pressed.connect(_reiniciar)

@@ -17,6 +17,7 @@ var _ended := false
 
 
 func _ready() -> void:
+	SaveManager.on_stage_started(5)
 	$HUD/PortadoCarro.hide()
 	var hit := ScoreSource.new()
 	hit.id = &"boss_hit"

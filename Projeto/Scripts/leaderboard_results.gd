@@ -109,7 +109,7 @@ func _refresh() -> void:
 		place.add_theme_color_override("font_color", place_color)
 		initials.add_theme_color_override("font_color", current_color if current else Color.WHITE if filled else empty_color)
 		points.add_theme_color_override("font_color", gold if filled else empty_color)
-		initials.text = _run.entries[index].initials if filled else "---"
+		initials.text = _run.entries[index].initials if filled and not _run.entries[index].initials.is_empty() else "---"
 		points.text = "%05d" % _run.entries[index].score if filled else "-----"
 
 
@@ -185,7 +185,7 @@ func _update_entry_hint() -> void:
 
 
 func _show_entry_hint() -> void:
-	var hint := "Digite 3 letras (A–Z) para salvar."
+	var hint := "Digite 3 letras A-Z para identificar seu recorde."
 	if _game_input.using_gamepad():
 		var confirm := "salvar" if _letter_index == INITIALS_LENGTH - 1 else "avançar"
 		hint = "←/→: posição   ↑/↓: letra\nA/Cruz: %s   B/Círculo: voltar" % confirm

@@ -77,7 +77,7 @@ alignment = 1
 [node name="Creditos" type="Button" parent="CenterContainer/Opcoes"]
 custom_minimum_size = Vector2(500, 54)
 layout_mode = 2
-focus_neighbor_bottom = NodePath("../SelecionarFase")
+focus_neighbor_bottom = NodePath("../Ranking")
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("ButtonStyle")
@@ -87,11 +87,25 @@ theme_override_styles/disabled = SubResource("ButtonStyle")
 theme_override_styles/focus = ExtResource("menu_focus")
 text = "Créditos"
 
+[node name="Ranking" type="Button" parent="CenterContainer/Opcoes"]
+custom_minimum_size = Vector2(650, 54)
+layout_mode = 2
+focus_neighbor_top = NodePath("../Creditos")
+focus_neighbor_bottom = NodePath("../SelecionarFase")
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("ButtonStyle")
+theme_override_styles/pressed = SubResource("ButtonStyle")
+theme_override_styles/hover = SubResource("ButtonStyle")
+theme_override_styles/disabled = SubResource("ButtonStyle")
+theme_override_styles/focus = ExtResource("menu_focus")
+text = "RANKING GLOBAL"
+
 [node name="SelecionarFase" type="Button" parent="CenterContainer/Opcoes"]
 custom_minimum_size = Vector2(650, 54)
 layout_mode = 2
 unique_name_in_owner = true
-focus_neighbor_top = NodePath("../Creditos")
+focus_neighbor_top = NodePath("../Ranking")
 focus_neighbor_bottom = NodePath("../../../Voltar")
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 24

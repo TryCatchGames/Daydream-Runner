@@ -43,6 +43,7 @@ var _leaving_victory := false
 
 
 func _ready() -> void:
+	SaveManager.on_stage_started(3)
 	_configure_arena()
 	camera.position = Vector2(640.0, 360.0)
 	camera.zoom = Vector2.ONE

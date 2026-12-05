@@ -126,7 +126,7 @@ func _process(delta: float) -> void:
 func _on_menu_button_pressed(button: Button) -> void:
 	match button.name:
 		"Jogar":
-			get_tree().change_scene_to_file("res://Scenes/Fases/Level_2.tscn")
+			get_tree().change_scene_to_file("res://Scenes/Menus/selecionar_save.tscn")
 		"CarregarJogo":
 			get_tree().change_scene_to_file("res://Scenes/Menus/selecionar_save.tscn")
 		"Extras":

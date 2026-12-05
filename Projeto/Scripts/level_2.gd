@@ -58,6 +58,7 @@ var rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	SaveManager.on_stage_started(2)
 	rng.randomize()
 	player.died.connect(_derrota)
 	reiniciar.pressed.connect(_reiniciar)

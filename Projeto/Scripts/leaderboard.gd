@@ -14,9 +14,12 @@ class Run extends RefCounted:
 	var saved := false
 	var load_error: Error = OK
 	var _storage: Storage
+	var _stage_number := 0
+	var _pending_entry_id := ""
 
 	func _init(phase_id: String, final_score: int) -> void:
 		score = final_score
+		_stage_number = phase_id.trim_prefix("level_").to_int()
 		_storage = Storage.new(phase_id)
 		_refresh()
 
@@ -36,8 +39,25 @@ class Run extends RefCounted:
 			return load_error
 		if position == 0:
 			return ERR_UNAVAILABLE
+		if not _pending_entry_id.is_empty():
+			var pending_error := SaveManager.register_ranking_initials(
+				_stage_number, _pending_entry_id, initials
+			)
+			if pending_error == OK:
+				_refresh()
+				saved = true
+			return pending_error
 		var updated := entries.duplicate()
-		updated.insert(position - 1, {"initials": initials, "score": score})
+		updated.insert(
+			position - 1,
+			{
+				"entry_id": "%d-%d" % [Time.get_ticks_usec(), randi()],
+				"initials": initials,
+				"score": score,
+				"slot_id": SaveManager.active_slot_id,
+				"date": Time.get_datetime_string_from_system(false, true),
+			}
+		)
 		if updated.size() > LIMIT:
 			updated.resize(LIMIT)
 		var error := _storage.save_scores(updated, damaged)
@@ -51,6 +71,7 @@ class Run extends RefCounted:
 		var loaded := _storage.load_scores()
 		load_error = loaded.error
 		entries = []
+		_pending_entry_id = ""
 		var raw: Variant = loaded.entries
 		if load_error in [OK, ERR_PARSE_ERROR, ERR_FILE_CORRUPT]:
 			if raw is Array:
@@ -73,6 +94,17 @@ class Run extends RefCounted:
 		is_record = false
 		if load_error not in [OK, ERR_PARSE_ERROR, ERR_FILE_CORRUPT]:
 			return
+		var latest_entry_id := SaveManager.get_last_submission_entry_id(_stage_number, score)
+		if not latest_entry_id.is_empty():
+			for index in entries.size():
+				var row: Dictionary = entries[index]
+				if str(row.get("entry_id", "")) != latest_entry_id:
+					continue
+				position = index + 1
+				is_record = index == 0
+				_pending_entry_id = latest_entry_id if str(row.get("initials", "")).is_empty() else ""
+				saved = _pending_entry_id.is_empty()
+				return
 		var ahead := _insertion_index(score)
 		if ahead < LIMIT:
 			position = ahead + 1
@@ -101,4 +133,5 @@ class LeaderboardRules:
 
 	static func valid_entry(row: Variant) -> bool:
 		return (row is Dictionary and row.get("initials") is String
-			and valid_initials(row.initials) and row.get("score") is int and row.score >= 0)
+			and (row.initials.is_empty() or valid_initials(row.initials))
+			and row.get("score") is int and row.score >= 0)
