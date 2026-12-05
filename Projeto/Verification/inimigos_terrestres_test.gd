@@ -50,6 +50,7 @@ func _run() -> void:
 	await _test_demonio_machado()
 	await _test_chupacu_and_bone()
 	await _test_real_player_damage()
+	await _test_ground_contact()
 	await _test_wave_integration()
 	print("INIMIGOS_TERRESTRES: %d verificações, %d falhas" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)
@@ -131,7 +132,7 @@ func _test_demonio_machado() -> void:
 	_check(sprite.animation == &"Attack2" and player.damage_total == 2,
 		"o golpe alternativo também acerta uma única vez")
 	demonio.call("take_damage", 1, player)
-	demonio.call("take_damage", 1, player)
+	demonio.call("take_damage", int(demonio.get("health")), player)
 	await _physics_frames(2)
 	_check(sprite.animation == &"Dead" and not attack_area.monitoring and demonio.collision_layer == 0,
 		"morte cancela o golpe e retira o demônio das colisões")
@@ -310,6 +311,57 @@ func _test_real_player_damage() -> void:
 	real_player.queue_free()
 	player.add_to_group("player")
 	await _physics_frames(2)
+
+
+func _test_ground_contact() -> void:
+	var player_scenes: Array[PackedScene] = [
+		preload("res://Scenes/Personagens/player_kunai.tscn"),
+		preload("res://Scenes/Personagens/player.tscn"),
+	]
+	var enemy_scenes: Array[PackedScene] = [
+		preload("res://Scenes/Personagens/inimigo_Esqueleto.tscn"),
+		preload("res://Scenes/Personagens/inimigo_chupacu.tscn"),
+		preload("res://Scenes/Personagens/inimigo_demonio_machado.tscn"),
+	]
+	for player_scene in player_scenes:
+		var ninja := player_scene.instantiate() as CharacterBody2D
+		ninja.position = Vector2(650, 300)
+		add_child(ninja)
+		ninja.set_physics_process(false)
+		var powers := ninja.get_node("PowerUps") as PlayerPowerUps
+		for enemy_scene in enemy_scenes:
+			var enemy := enemy_scene.instantiate() as CharacterBody2D
+			enemy.position = Vector2(490, 300)
+			add_child(enemy)
+			enemy.set_physics_process(false)
+			var context := "%s com %s" % [enemy.name, player_scene.resource_path.get_file()]
+			ninja.set("health", 6)
+			await _physics_frames(3)
+			_check(ninja.get("health") == 6, "sem dano fora do contato: " + context)
+			ninja.position.x = 500
+			await _physics_frames(8)
+			_check(ninja.get("health") == 5 and ninja.get("knockback_velocity") != Vector2.ZERO,
+				"um ponto de dano e recuo durante um contato contínuo: " + context)
+			ninja.position.x = 650
+			await _physics_frames(3)
+			ninja.position.x = 500
+			await _physics_frames(3)
+			_check(ninja.get("health") == 4, "novo contato volta a causar dano: " + context)
+			powers.activate_invincibility(1.0)
+			await _physics_frames(3)
+			_check(ninja.get("health") == 4 and enemy.get("health") == 0,
+				"ativar Invencibilidade durante o contato derrota o inimigo: " + context)
+			powers.clear_effects()
+			ninja.position.x = 650
+			await _physics_frames(3)
+			ninja.position.x = 500
+			await _physics_frames(3)
+			_check(ninja.get("health") == 4, "corpo derrotado não causa dano: " + context)
+			enemy.queue_free()
+			ninja.position.x = 650
+			await _physics_frames(2)
+		ninja.queue_free()
+		await _physics_frames(2)
 
 
 func _enemy_scene_paths(scenes: Array) -> Array[String]:

@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="11_abyke"]
 [ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="12_esbgw"]
 [ext_resource type="PackedScene" uid="uid://c0a5spouro4ou" path="res://Scenes/Personagens/inimigo_demonio_machado.tscn" id="13_8rcay"]
+[ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="14_u2qrq"]
+[ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="15_ksy62"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xns8o"]
@@ -105,3 +107,9 @@ position = Vector2(510, 422)
 
 [node name="DemonioMachado" parent="." unique_id=1186457632 instance=ExtResource("13_8rcay")]
 position = Vector2(1318, 495)
+
+[node name="InimigoChupacu" parent="." unique_id=722759612 instance=ExtResource("14_u2qrq")]
+position = Vector2(1805, 315)
+
+[node name="Esqueleto" parent="." unique_id=2024473737 instance=ExtResource("15_ksy62")]
+position = Vector2(2385, 378)
