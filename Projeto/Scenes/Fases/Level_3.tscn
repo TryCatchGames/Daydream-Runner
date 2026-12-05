@@ -353,12 +353,14 @@ vertical_alignment = 1
 
 [node name="Retry" type="Button" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1423289508]
 layout_mode = 2
+focus_neighbor_bottom = NodePath("../Menu")
 theme_override_fonts/font = ExtResource("9_font")
 theme_override_font_sizes/font_size = 16
 text = "TENTAR DE NOVO"
 
 [node name="Menu" type="Button" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=613637548]
 layout_mode = 2
+focus_neighbor_top = NodePath("../Retry")
 theme_override_fonts/font = ExtResource("9_font")
 theme_override_font_sizes/font_size = 14
 text = "MENU PRINCIPAL"

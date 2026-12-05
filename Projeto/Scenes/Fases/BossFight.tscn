@@ -1,16 +1,15 @@
 [gd_scene format=3 uid="uid://xv3uw5yy8vkp"]
 
-[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
-[ext_resource type="Script" path="res://Scripts/saida_boss_escola.gd" id="saida"]
-
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="1_4a5j7"]
 [ext_resource type="Texture2D" uid="uid://3md1lwh7lka5" path="res://Sprites/cenario/Predio_COTADA.png" id="2_a2wnx"]
 [ext_resource type="Texture2D" uid="uid://c0dqmkrhvak4p" path="res://Sprites/cenario/Semaforo.png" id="3_7uxrx"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="4_o2f1w"]
 [ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="5_76lv4"]
 [ext_resource type="AudioStream" uid="uid://bdijn4agy1i0n" path="res://Sound Effects/BossBattle.mp3" id="7_0lw3g"]
-[ext_resource type="PackedScene" uid="uid://bw0oa8uxxoox0" path="res://Scenes/Personagens/boss1.tscn" id="8_0lw3g"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="8_3smpa"]
+[ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="10_a2wnx"]
+[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
+[ext_resource type="Script" uid="uid://dn1tkqqtkuhjh" path="res://Scripts/saida_boss_escola.gd" id="saida"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sqan1"]
 size = Vector2(99969, 119.25)
@@ -18,12 +17,7 @@ size = Vector2(99969, 119.25)
 [node name="BossFight" type="Node2D" unique_id=1415101269]
 script = ExtResource("saida")
 
-[node name="IluminacaoSolar" parent="." instance=ExtResource("lighting")]
-cor_ambiente = Color(1, 0.99, 0.96, 1)
-cor_sol = Color(1, 0.93, 0.81, 1)
-energia_sol = 0.12
-rotacao_sol_graus = -20.0
-altura_sol = 0.8
+[node name="IluminacaoSolar" parent="." unique_id=1958788081 instance=ExtResource("lighting")]
 
 [node name="Node2D" type="Node2D" parent="." unique_id=1288640582]
 position = Vector2(-3, -237)
@@ -76,7 +70,7 @@ shape = SubResource("RectangleShape2D_sqan1")
 [node name="Player" parent="." unique_id=362024797 instance=ExtResource("5_76lv4")]
 position = Vector2(96, 617)
 scale = Vector2(2.4, 2.4)
-collision_layer = 4
+collision_layer = 5
 collision_mask = 11
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1800718385]
@@ -93,8 +87,5 @@ autoplay = true
 bus = &"Music"
 parameters/looping = true
 
-[node name="Boss1" parent="." unique_id=1753334350 instance=ExtResource("8_0lw3g")]
-position = Vector2(1070, 478)
-boss_scale = Vector2(1.8, 1.8)
-
-[connection signal="died" from="Boss1" to="." method="_on_boss_died"]
+[node name="diaboVoador" parent="." unique_id=588935947 instance=ExtResource("10_a2wnx")]
+position = Vector2(1093, 219)

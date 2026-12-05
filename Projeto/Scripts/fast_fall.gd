@@ -16,9 +16,10 @@ func apply(
 	gravity_step: Vector2,
 	gravity_multiplier: float,
 	initial_speed: float,
-	max_speed: float
+	max_speed: float,
+	down_pressed: bool
 ) -> Vector2:
-	if Input.is_action_just_pressed("mover_baixo"):
+	if down_pressed:
 		_active = true
 		velocity.y = maxf(velocity.y, minf(initial_speed, max_speed))
 	_active = _active and Input.is_action_pressed("mover_baixo")

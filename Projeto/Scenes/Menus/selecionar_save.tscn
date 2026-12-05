@@ -4,6 +4,7 @@
 [ext_resource type="FontFile" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="2_font"]
 [ext_resource type="Texture2D" path="res://Sprites/HUD/Menu Background.png" id="3_background"]
 [ext_resource type="Script" path="res://Scripts/título.gd" id="4_title_animation"]
+[ext_resource type="StyleBox" path="res://Scenes/Menus/menu_focus.tres" id="menu_focus"]
 
 [sub_resource type="LabelSettings" id="TitleSettings"]
 font = ExtResource("2_font")
@@ -68,13 +69,15 @@ theme_override_constants/separation = 1
 [node name="Autosave" type="Button" parent="CenterContainer/Slots/AutosaveSlot"]
 custom_minimum_size = Vector2(400, 40)
 layout_mode = 2
+focus_mode = 0
+disabled = true
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("ButtonStyle")
 theme_override_styles/pressed = SubResource("ButtonStyle")
 theme_override_styles/hover = SubResource("ButtonStyle")
 theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = SubResource("ButtonStyle")
+theme_override_styles/focus = ExtResource("menu_focus")
 text = "Autosave"
 
 [node name="StatusAutosave" type="Label" parent="CenterContainer/Slots/AutosaveSlot"]
@@ -93,13 +96,15 @@ theme_override_constants/separation = 1
 [node name="Save1" type="Button" parent="CenterContainer/Slots/Save1Slot"]
 custom_minimum_size = Vector2(400, 40)
 layout_mode = 2
+focus_mode = 0
+disabled = true
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("ButtonStyle")
 theme_override_styles/pressed = SubResource("ButtonStyle")
 theme_override_styles/hover = SubResource("ButtonStyle")
 theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = SubResource("ButtonStyle")
+theme_override_styles/focus = ExtResource("menu_focus")
 text = "Save 1"
 
 [node name="StatusSave1" type="Label" parent="CenterContainer/Slots/Save1Slot"]
@@ -118,13 +123,15 @@ theme_override_constants/separation = 1
 [node name="Save2" type="Button" parent="CenterContainer/Slots/Save2Slot"]
 custom_minimum_size = Vector2(400, 40)
 layout_mode = 2
+focus_mode = 0
+disabled = true
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("ButtonStyle")
 theme_override_styles/pressed = SubResource("ButtonStyle")
 theme_override_styles/hover = SubResource("ButtonStyle")
 theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = SubResource("ButtonStyle")
+theme_override_styles/focus = ExtResource("menu_focus")
 text = "Save 2"
 
 [node name="StatusSave2" type="Label" parent="CenterContainer/Slots/Save2Slot"]
@@ -143,13 +150,15 @@ theme_override_constants/separation = 1
 [node name="Save3" type="Button" parent="CenterContainer/Slots/Save3Slot"]
 custom_minimum_size = Vector2(400, 40)
 layout_mode = 2
+focus_mode = 0
+disabled = true
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("ButtonStyle")
 theme_override_styles/pressed = SubResource("ButtonStyle")
 theme_override_styles/hover = SubResource("ButtonStyle")
 theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = SubResource("ButtonStyle")
+theme_override_styles/focus = ExtResource("menu_focus")
 text = "Save 3"
 
 [node name="StatusSave3" type="Label" parent="CenterContainer/Slots/Save3Slot"]
@@ -168,13 +177,15 @@ theme_override_constants/separation = 1
 [node name="Save4" type="Button" parent="CenterContainer/Slots/Save4Slot"]
 custom_minimum_size = Vector2(400, 40)
 layout_mode = 2
+focus_mode = 0
+disabled = true
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("ButtonStyle")
 theme_override_styles/pressed = SubResource("ButtonStyle")
 theme_override_styles/hover = SubResource("ButtonStyle")
 theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = SubResource("ButtonStyle")
+theme_override_styles/focus = ExtResource("menu_focus")
 text = "Save 4"
 
 [node name="StatusSave4" type="Label" parent="CenterContainer/Slots/Save4Slot"]
@@ -198,5 +209,5 @@ theme_override_styles/normal = SubResource("ButtonStyle")
 theme_override_styles/pressed = SubResource("ButtonStyle")
 theme_override_styles/hover = SubResource("ButtonStyle")
 theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = SubResource("ButtonStyle")
+theme_override_styles/focus = ExtResource("menu_focus")
 text = "Voltar"

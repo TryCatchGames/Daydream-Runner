@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+const GameInputService := preload("res://Scripts/game_input.gd")
 const FastFall := preload("res://Scripts/fast_fall.gd")
 const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
 
@@ -46,6 +47,7 @@ const SHOOT_OFFSET_LEFT = Vector2(-32, 0)
 @export var jump_buffer_enabled := true
 @export_range(0.0, 1.0, 0.01, "or_greater", "suffix:s") var jump_buffer_duration := JumpBuffer.DEFAULT_DURATION
 
+@onready var _game_input: GameInputService = get_node("/root/GameInput")
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var sword_hitbox: Area2D = $SwordHitBox
@@ -84,6 +86,7 @@ var dash_direction := 1.0
 var dash_cooldown_timer := 0.0
 var shuriken_spawned := false
 var shoot_cooldown_timer := 0.0
+var _shuriken_direction := Vector2.ZERO
 var _exit_run_speed := 0.0
 var _exit_run_frame_size := Vector2.ZERO
 
@@ -137,7 +140,7 @@ func attack() -> void:
 		combo_request = true
 
 
-func executar_disparo() -> void:
+func executar_disparo(gamepad_direction := Vector2.ZERO) -> void:
 	if not _has_shuriken_access():
 		return
 	if attacking or shooting or dashing or shoot_cooldown_timer > 0.0:
@@ -145,8 +148,11 @@ func executar_disparo() -> void:
 
 	shoot_cooldown_timer = SHOOT_COOLDOWN
 
-	var mouse_pos := get_global_mouse_position()
-	animated_sprite.flip_h = mouse_pos.x < global_position.x
+	_shuriken_direction = gamepad_direction
+	if _shuriken_direction == Vector2.ZERO:
+		animated_sprite.flip_h = get_global_mouse_position().x < global_position.x
+	elif not is_zero_approx(_shuriken_direction.x):
+		animated_sprite.flip_h = _shuriken_direction.x < 0.0
 	update_collision()
 	update_sprite_offset()
 	update_sword_hitbox_direction()
@@ -182,8 +188,8 @@ func atirar() -> void:
 	var spawn_pos := ponto_disparo.global_position if ponto_disparo else global_position
 	projetil.global_position = spawn_pos
 
-	# Calcula o vetor normalizado (360°) do ponto de disparo até o cursor
-	projetil.direction = spawn_pos.direction_to(get_global_mouse_position())
+	# O cursor é lido no quadro do disparo. A mira do controle é fixada ao iniciar a animação.
+	projetil.direction = spawn_pos.direction_to(get_global_mouse_position()) if _shuriken_direction == Vector2.ZERO else _shuriken_direction
 
 	get_parent().add_child(projetil)
 
@@ -460,7 +466,7 @@ func _physics_process(delta: float) -> void:
 	
 	# AQUI É O DASH
 	if (
-		Input.is_action_just_pressed("dash")
+		_game_input.gameplay_just_pressed(&"dash")
 		and not attacking
 		and not shooting
 		and is_zero_approx(knockback_velocity.x)
@@ -468,7 +474,7 @@ func _physics_process(delta: float) -> void:
 		start_dash()
 
 	var jumping := _jump_buffer.should_jump(
-		Input.is_action_just_pressed("pular"),
+		_game_input.gameplay_just_pressed(&"pular"),
 		not dashing and air_jump_available,
 		jump_buffer_duration if jump_buffer_enabled else 0.0,
 		delta
@@ -488,7 +494,8 @@ func _physics_process(delta: float) -> void:
 		var gravity_step := get_gravity() * delta
 		if fast_fall_enabled and not jumping:
 			velocity = _fast_fall.apply(velocity, gravity_step,
-					fast_fall_gravity_multiplier, fast_fall_initial_speed, fast_fall_max_speed)
+					fast_fall_gravity_multiplier, fast_fall_initial_speed, fast_fall_max_speed,
+					_game_input.gameplay_just_pressed(&"mover_baixo"))
 		else:
 			_fast_fall.reset()
 			velocity += gravity_step
@@ -497,18 +504,19 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 
 	# 3. Ataque Melee
-	if Input.is_action_just_pressed("attack"):
+	if _game_input.gameplay_just_pressed(&"attack"):
 		attack()
 
-	if Input.is_action_just_released("attack"):
+	if not Input.is_action_pressed(&"attack"):
 		attack_held = false
 
 	# 4. Disparo de Projétil
-	if Input.is_action_just_pressed("shuriken"):
-		executar_disparo()
+	if _game_input.gameplay_just_pressed(&"shuriken"):
+		var facing := Vector2.LEFT if animated_sprite.flip_h else Vector2.RIGHT
+		executar_disparo(_game_input.shuriken_gamepad_direction(facing))
 
 	# 5. Direção do eixo X
-	var direction := Input.get_axis("mover_frente", "mover_tras")
+	var direction := _game_input.horizontal_direction()
 	
 	# 6. Movimento horizontal (mantém a física da esteira durante o tiro).
 	if not is_zero_approx(knockback_velocity.x):

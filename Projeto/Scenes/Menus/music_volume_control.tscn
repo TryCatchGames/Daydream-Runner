@@ -108,6 +108,19 @@ theme_override_styles/grabber_area_highlight = SubResource("FillHighlight")
 step = 1.0
 value = 100.0
 
+[node name="FocusOutline" type="Panel" parent="Contents/VolumeRow/Volume"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Focus")
+
 [node name="Percent" type="Label" parent="Contents/VolumeRow"]
 custom_minimum_size = Vector2(52, 0)
 layout_mode = 2

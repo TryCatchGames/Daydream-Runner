@@ -291,9 +291,9 @@ scale = Vector2(1.2112672, 1.2112675)
 sprite_frames = SubResource("SpriteFrames_d3swl")
 animation = &"voando"
 
+[node name="PontoDisparo" type="Marker2D" parent="AnimatedSprite2D" unique_id=1287810783]
+position = Vector2(1, 0)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1604889378]
 position = Vector2(-19.5, -14)
 shape = SubResource("RectangleShape2D_vi3pc")
-
-[node name="PontoDisparo" type="Marker2D" parent="AnimatedSprite2D" unique_id=1287810783]
-position = Vector2(1, 0)

@@ -1,8 +1,5 @@
 [gd_scene format=3 uid="uid://c4il6a1gbg8je"]
 
-[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
-[ext_resource type="Script" path="res://Scripts/percurso_esquinas.gd" id="percurso"]
-[ext_resource type="PackedScene" path="res://Scenes/Outros/esquina_ida.tscn" id="curva0"]
 [ext_resource type="Script" uid="uid://d1bh14yqybb5f" path="res://Scripts/tutorial.gd" id="1_mxa1e"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="2_g22in"]
 [ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="2_mxa1e"]
@@ -21,37 +18,65 @@
 [ext_resource type="PackedScene" uid="uid://dxoj6oae71kbr" path="res://Scenes/Carros/carro_preto.tscn" id="15_ynfiw"]
 [ext_resource type="Script" uid="uid://s4jsau2gttv2" path="res://Scripts/carroTutorial.gd" id="16_fd16j"]
 [ext_resource type="PackedScene" uid="uid://mwj6j1g0pgv4" path="res://Scenes/Carros/carro_vermelho.tscn" id="16_onv2o"]
-[ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="17_1gucs"]
 [ext_resource type="PackedScene" uid="uid://bpqs3p04tpfe" path="res://Scenes/Carros/carro_jipe_verde.tscn" id="17_axeyw"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="18_1oqio"]
 [ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="19_g22in"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="21_355gw"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="22_loop"]
-[ext_resource type="Script" uid="uid://b41lx5ky0xuns" path="res://Scripts/playerTutorial.gd" id="23_fd16j"]
+[ext_resource type="PackedScene" path="res://Scenes/Personagens/player_kunai.tscn" id="24_t8x22"]
+[ext_resource type="PackedScene" uid="uid://csha5h3a0y7xp" path="res://Scenes/Spawners/CarSpawnManager.tscn" id="car_spawn_manager"]
+[ext_resource type="PackedScene" uid="uid://csgtmstr8td4b" path="res://Scenes/Outros/esquina_ida.tscn" id="curva0"]
+[ext_resource type="PackedScene" path="res://Scenes/PowerUps/DoublePoints.tscn" id="double_points"]
+[ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="enemy_basic"]
+[ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="enemy_skeleton"]
+[ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="enemy_chupacu"]
+[ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="extra_heart"]
+[ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraTime.tscn" id="extra_time"]
+[ext_resource type="PackedScene" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
+[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
 [ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
+[ext_resource type="Script" uid="uid://d1v7j1dlhs277" path="res://Scripts/level_1.gd" id="level_script"]
+[ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
+[ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="percurso"]
 [ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
+[ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho_script"]
+[ext_resource type="Script" uid="uid://ddt15p473ye8p" path="res://Scripts/tutorial_batalha_popup.gd" id="tutorial_battle_popup"]
+
+[sub_resource type="Resource" id="trecho_semaforo_1"]
+resource_name = "Semáforo 1 — tutorial"
+script = ExtResource("trecho_script")
+intervalos = null
+limite = 2
+inimigos = Array[PackedScene]([ExtResource("enemy_basic")])
+intervalo_coleta = 16.0
+coletas = Array[PackedScene]([ExtResource("extra_heart"), ExtResource("double_points"), ExtResource("21_355gw")])
+
+[sub_resource type="Resource" id="trecho_semaforo_2"]
+resource_name = "Semáforo 2"
+script = ExtResource("trecho_script")
+intervalos = null
+reposicao = 4.5
+inimigos = Array[PackedScene]([ExtResource("enemy_skeleton"), ExtResource("enemy_chupacu"), ExtResource("enemy_basic")])
+intervalo_coleta = 14.0
+coletas = Array[PackedScene]([ExtResource("extra_heart"), ExtResource("double_points"), ExtResource("21_355gw")])
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_chao"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_mxa1e"]
+font = ExtResource("font")
 font_size = 32
 outline_size = 5
 outline_color = Color(0, 0, 0, 1)
 
-[node name="Level_1" type="Node2D" unique_id=902791670 node_paths=PackedStringArray("esteira", "player", "label_tutorial")]
-script = ExtResource("1_mxa1e")
-esteira = NodePath("Esteira")
-player = NodePath("Player")
-label_tutorial = NodePath("CanvasLayer/LabelTutorial")
-progressao_automatica_ao_fim = true
-proxima_fase = "res://Scenes/Fases/Level_2.tscn"
+[node name="Level_1" type="Node2D" unique_id=902791670]
+script = ExtResource("level_script")
+obstaculos = Array[PackedScene]([ExtResource("fallen_pole")])
+power_ups_corrida = Array[PackedScene]([ExtResource("extra_heart"), ExtResource("double_points"), ExtResource("21_355gw")])
+semaforo_1 = SubResource("trecho_semaforo_1")
+semaforo_2 = SubResource("trecho_semaforo_2")
+coleta_tempo_extra = ExtResource("extra_time")
 
-[node name="IluminacaoSolar" parent="." instance=ExtResource("lighting")]
-cor_ambiente = Color(1, 0.99, 0.96, 1)
-cor_sol = Color(1, 0.93, 0.81, 1)
-energia_sol = 0.12
-rotacao_sol_graus = -20.0
-altura_sol = 0.8
+[node name="IluminacaoSolar" parent="." unique_id=964766447 instance=ExtResource("lighting")]
 
 [node name="Esteira" type="Node2D" parent="." unique_id=1897819963 node_paths=PackedStringArray("fachadas")]
 position = Vector2(-3, -237)
@@ -199,14 +224,19 @@ shape = SubResource("WorldBoundaryShape2D_chao")
 position = Vector2(3.0002441, 941)
 scale = Vector2(0.99999994, 0.99999994)
 
-[node name="Percurso" type="Node2D" parent="Esteira"]
-script = ExtResource("percurso")
+[node name="Percurso" type="Node2D" parent="Esteira" unique_id=1868359974]
 position = Vector2(3, 941)
-parar_no_fim = true
-ciclos = 1
+script = ExtResource("percurso")
+ciclos = 0
 modelos = Array[PackedScene]([ExtResource("curva0")])
 
-[node name="Adicionais" type="Node2D" parent="Esteira/Percurso"]
+[node name="Adicionais" type="Node2D" parent="Esteira/Percurso" unique_id=1075951352]
+
+[node name="EsquinaSemaforo1" parent="Esteira/Percurso/Adicionais" unique_id=1812111193 instance=ExtResource("curva0")]
+position = Vector2(8000, 0)
+
+[node name="EsquinaSemaforo2" parent="Esteira/Percurso/Adicionais" unique_id=443983652 instance=ExtResource("curva0")]
+position = Vector2(15200, 0)
 
 [node name="Carros" type="Node2D" parent="." unique_id=1882728787]
 position = Vector2(-3, -237)
@@ -235,19 +265,33 @@ script = ExtResource("16_fd16j")
 position = Vector2(15057, 735)
 script = ExtResource("16_fd16j")
 
-[node name="Player" parent="." unique_id=362024797 instance=ExtResource("17_1gucs")]
-position = Vector2(99.00001, 613)
+[node name="Trafego" type="Node2D" parent="." unique_id=2035063321]
+
+[node name="CarSpawnManager" parent="." unique_id=143173096 instance=ExtResource("car_spawn_manager")]
+minimum_sequence_interval = 4.5
+maximum_sequence_interval = 6.5
+initial_spawn_delay = 2.0
+initial_additional_car_chance_percent = 10.0
+spawn_container_path = NodePath("../Trafego")
+auto_start = false
+car_speed = 560.0
+
+[node name="Inimigos" type="Node2D" parent="." unique_id=332559070]
+
+[node name="Coletas" type="Node2D" parent="." unique_id=2076553102]
+
+[node name="Player" parent="." unique_id=1488127604 instance=ExtResource("24_t8x22")]
+position = Vector2(365, 610)
 scale = Vector2(2.4, 2.4)
-script = ExtResource("23_fd16j")
 can_move = true
 
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("18_1oqio")]
 
-[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1131994067, 723870440) index="0" instance=ExtResource("indicador")]
+[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1131994067, 723870440) index="0" unique_id=1952266187 instance=ExtResource("indicador")]
 visible = false
 layout_mode = 0
 
-[node name="SobrevivenciaForaDaTela" type="Node" parent="." node_paths=PackedStringArray("jogador", "indicador")]
+[node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=1149569735 node_paths=PackedStringArray("jogador", "indicador")]
 script = ExtResource("sobrevivencia")
 jogador = NodePath("../Player")
 indicador = NodePath("../HUD/PortadoCarro/OffscreenIndicator")
@@ -267,6 +311,9 @@ position = Vector2(1503, 513)
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1340759713]
 
 [node name="LabelTutorial" type="Label" parent="CanvasLayer" unique_id=1029012776]
+anchors_preset = -1
+anchor_top = -0.19305556
+anchor_bottom = -0.19305556
 offset_left = 85.0
 offset_top = 274.0
 offset_right = 1142.0
@@ -275,5 +322,53 @@ label_settings = SubResource("LabelSettings_mxa1e")
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/_edit_use_anchors_ = true
+
+[node name="KeyHints" type="HBoxContainer" parent="CanvasLayer" unique_id=2089326750]
+offset_left = 390.0
+offset_top = 278.0
+offset_right = 890.0
+offset_bottom = 346.0
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Interface" type="CanvasLayer" parent="." unique_id=633112244]
+layer = 2
+
+[node name="Aviso" type="Label" parent="Interface" unique_id=69151024]
+offset_left = 220.0
+offset_top = 54.0
+offset_right = 1060.0
+offset_bottom = 82.0
+theme_override_colors/font_outline_color = Color(0.17, 0.11, 0.15, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "CORRIDA I"
+horizontal_alignment = 1
+
+[node name="Reiniciar" type="Button" parent="Interface" unique_id=737411426]
+visible = false
+offset_left = 480.0
+offset_top = 326.0
+offset_right = 800.0
+offset_bottom = 386.0
+theme_override_fonts/font = ExtResource("font")
+text = "TENTAR DE NOVO"
+
+[node name="TutorialBatalhaPopup" type="Control" parent="Interface" unique_id=1490900980]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("tutorial_battle_popup")
+
+[node name="TutorialManager" type="Node2D" parent="." unique_id=1371083688 node_paths=PackedStringArray("esteira", "player", "label_tutorial", "key_hints")]
+script = ExtResource("1_mxa1e")
+esteira = NodePath("../Esteira")
+player = NodePath("../Player")
+label_tutorial = NodePath("../CanvasLayer/LabelTutorial")
+key_hints = NodePath("../CanvasLayer/KeyHints")
 
 [editable path="HUD"]

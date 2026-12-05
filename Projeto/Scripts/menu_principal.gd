@@ -36,6 +36,7 @@ func _ready() -> void:
 			button.mouse_entered.connect(_on_button_mouse_entered.bind(button))
 			button.mouse_exited.connect(_on_button_mouse_exited.bind(button))
 			button.pressed.connect(_on_menu_button_pressed.bind(button))
+	$Jogar.grab_focus()
 
 
 func _toggle_menu_music() -> void:

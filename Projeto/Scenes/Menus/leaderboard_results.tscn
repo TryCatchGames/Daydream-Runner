@@ -301,6 +301,8 @@ theme_override_constants/separation = 10
 [node name="Initials" type="LineEdit" parent="Screen/Center/Frame/Content/Body/Summary/Details/Entry"]
 unique_name_in_owner = true
 layout_mode = 2
+focus_neighbor_right = NodePath("../Save")
+focus_neighbor_bottom = NodePath("%Replay")
 custom_minimum_size = Vector2(138, 48)
 alignment = 1
 placeholder_text = "___"
@@ -310,6 +312,8 @@ theme_override_font_sizes/font_size = 22
 [node name="Save" type="Button" parent="Screen/Center/Frame/Content/Body/Summary/Details/Entry"]
 unique_name_in_owner = true
 layout_mode = 2
+focus_neighbor_left = NodePath("../Initials")
+focus_neighbor_bottom = NodePath("%Replay")
 size_flags_horizontal = 3
 disabled = true
 text = "SALVAR RECORDE"
@@ -543,12 +547,16 @@ theme_override_constants/separation = 12
 [node name="Replay" type="Button" parent="Screen/Center/Frame/Content/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
+focus_neighbor_top = NodePath("%Initials")
+focus_neighbor_right = NodePath("../Continue")
 custom_minimum_size = Vector2(242, 50)
 text = "JOGAR NOVAMENTE"
 
 [node name="Continue" type="Button" parent="Screen/Center/Frame/Content/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
+focus_neighbor_top = NodePath("%Initials")
+focus_neighbor_left = NodePath("../Replay")
 custom_minimum_size = Vector2(206, 50)
 theme_override_styles/normal = SubResource("Primary")
 text = "CONTINUAR  >"

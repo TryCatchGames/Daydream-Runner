@@ -1,15 +1,19 @@
 extends CanvasLayer
 
+const GameInputService := preload("res://Scripts/game_input.gd")
 const MAIN_MENU := "res://Scenes/Menus/menu_principal.tscn"
 
 var _previous_focus: Control
 
+@onready var _game_input: GameInputService = get_node("/root/GameInput")
 @onready var _hud := get_parent() as CanvasLayer
 @onready var _resume_button: Button = %Resume
 
 
 func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_cancel"):
+	var cancel := event.is_action_pressed(&"ui_cancel")
+	var toggle := event.is_action_pressed(&"pausar") or (event is InputEventKey and cancel)
+	if not toggle and not (visible and cancel):
 		return
 	if visible:
 		get_viewport().set_input_as_handled()
@@ -23,6 +27,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _resume() -> void:
+	_game_input.discard_pending_gameplay_presses()
 	hide()
 	get_tree().paused = false
 	if is_instance_valid(_previous_focus) and _previous_focus.is_visible_in_tree():

@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-const BOLA_DE_FOGO := preload("res://Scenes/Personagens/bola_de_fogo.tscn")
+const BOLA_DE_FOGO := preload("res://Scenes/Outros/bola_de_fogo.tscn")
 
 @export var velocidade_voo := 120.0
 @export var distancia_segura := 250.0

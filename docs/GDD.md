@@ -62,6 +62,7 @@ A referência a **80 km/h** no resumo descreve a fantasia de velocidade. Ela nã
 - **Revisão confirmada em 02/12/2026 a pedido da equipe.** A animação de corrida usa a cadência definida no recurso SpriteFrames, independentemente da direção do jogador e da velocidade da esteira.
 - Os trechos de corrida alternam com combates nas paradas em semáforos.
 - Pequenos demônios voadores aparecem para atacar o ninja durante esses encontros.
+- **Revisão confirmada em 04/12/2026, a pedido da equipe.** Inimigos terrestres causam dano ao tocar no Sr. Ninjinha. O ajuste inicial é de um ponto de vida por contato, aplicado na entrada da colisão. A Invencibilidade derrota o inimigo ao toque e protege o jogador.
 - **Revisão da equipe em 28/11/2026:** o diabo voador se aproxima e mantém distância do ninja, dispara uma bola de fogo a cada **7 segundos**, e cada bola causa **1 ponto de dano**. A bola tem hitbox própria e não pode ser destruída por ataques do jogador.
 - Derrotar inimigos gera pontuação. No semáforo da fase 2, o objetivo é derrotar o maior número possível em **60 segundos**.
 - A fase 3 interrompe a corrida para uma batalha contra chefe com ataques predefinidos, executados independentemente das ações do jogador.
@@ -75,7 +76,13 @@ Além do encontro descrito na fase 2 da campanha, a equipe confirmou em **10/11/
 
 ### Pausa
 
-**Confirmado em 02/12/2026, a pedido da equipe.** Todas as fases podem ser pausadas durante a partida. A tela de pausa permite continuar do ponto em que o jogo parou ou encerrar a partida atual e voltar ao menu principal. Na implementação atual, a tecla Esc abre e fecha a tela.
+**Confirmado em 02/12/2026, a pedido da equipe.** Todas as fases podem ser pausadas durante a partida. A tela de pausa permite continuar do ponto em que o jogo parou ou encerrar a partida atual e voltar ao menu principal. Esc, Start/Menu e Options abrem e fecham a tela. B/Círculo também retoma a partida quando a pausa está aberta.
+
+### Controles
+
+**Revisão confirmada em 02/12/2026, a pedido da equipe.** A campanha e suas interfaces podem ser usadas com controle ou com teclado e mouse. No controle, o analógico esquerdo e o direcional movem o Ninjinha, e pressionar para baixo ativa o Fast Fall. A/Cruz salta, X/Quadrado ataca, RB/R1 executa o dash e RT/R2 lança a shuriken. O analógico direito aponta a shuriken em qualquer direção. Na posição neutra, o projétil segue na horizontal para o lado em que o Ninjinha está olhando. Com teclado e mouse, a mira segue o cursor.
+
+Nas interfaces, o analógico esquerdo e o direcional movem o foco, A/Cruz confirma e B/Círculo volta. No campo de iniciais do ranking, esquerda e direita selecionam uma posição, cima e baixo percorrem as letras de A a Z, A/Cruz avança ou salva a última letra e B/Círculo recua ou sai do campo. A digitação pelo teclado continua disponível.
 
 ### Transições entre fases
 
@@ -160,6 +167,8 @@ A entrega da exposição tem escopo restrito à [fase 4](../Projeto/Scenes/Fases
 
 **Revisão da fase 4 pela equipe em 28/11/2026.** A volta para casa ocorre à tarde. O percurso alterna quatro corridas e três combates em cruzamentos, com a katana e as shurikens disponíveis desde a saída da escola. A chegada em casa leva ao mapa da fase 5. A distribuição dos inimigos e o ritmo devem intensificar o desafio sem aumentar a vida ou o dano dos adversários.
 
+**Seleção de spawns confirmada pela equipe em 04/12/2026.** Cada spawn que usa uma lista de inimigos ou power-ups sorteia uma entrada válida da lista configurada no Inspetor para o trecho ou a corrida. Os sorteios são independentes e podem repetir a mesma cena. Cada entrada válida tem o mesmo peso, inclusive as duplicadas. Entradas nulas são ignoradas e listas sem opções válidas não geram itens ou inimigos.
+
 **Encerramento confirmado pela equipe.** Na chegada em casa, a esteira desacelera e o Sr. Ninjinha corre para a direita até sair totalmente do enquadramento. A pontuação e a transição para o mapa vêm depois da saída.
 
 **Revisão confirmada pela equipe em 01/12/2026.** Na `Level_4`, o Sr. Ninjinha tem cinco segundos para voltar ao campo visível pela esquerda da janela. Durante a corrida e os combates, ele mantém os controles e recebe dano normalmente. A cabeça no HUD acompanha sua altura e a barra mostra o tempo restante, que congela nas pausas e reinicia ao voltar à janela. Esgotar o tempo causa derrota mesmo com corações ou invencibilidade. A corrida de encerramento desativa a mecânica antes da saída pela direita.
@@ -167,6 +176,8 @@ A entrega da exposição tem escopo restrito à [fase 4](../Projeto/Scenes/Fases
 **Balanceamento a validar em jogo.** A primeira montagem da [volta para casa](../Projeto/Scenes/Fases/Level_4.tscn) usava corridas de 45, 45, 30 e 15 segundos. A adaptação de 30/11 usa três ciclos de 40 segundos e conserva a reta final de 15 segundos. Cada semáforo dura 60 segundos, com limites sucessivos de 3, 5 e 7 inimigos. O cenário avança a 520 px/s. Coração, Invencibilidade e Double Points integram o percurso. O relógio segue previsto no escopo de power-ups, e o dash ofensivo continua em discussão.
 
 **Implementação provisória de carros em 01/12/2026.** Os trechos de corrida reutilizam o mesmo `CarSpawnManager` da Fase 2, com as mesmas chances, intervalos e seleção de veículos. Cada corrida inicia o gerenciador após 1,4 segundo; ele pausa nos semáforos e é retomado no trecho seguinte. O spawn usa a posição da rua `(1480, 497)`. As listas e os intervalos do sistema de obstáculos existente mantêm seus slots; carros foram retirados desses slots para evitar spawns duplicados, enquanto os postes continuam no ritmo original. Esses parâmetros documentam o protótipo e permanecem ajustáveis, sem confirmar um balanceamento final.
+
+**Demônio do machado, implementação a validar em 04/12/2026.** A pedido da equipe, o inimigo dos sprites `demon_axe_red` foi implementado como adversário terrestre no semáforo do bairro residencial. A [cena do inimigo](../Projeto/Scenes/Personagens/inimigo_demonio_machado.tscn) alterna dois golpes de machado, com dano no quadro de impacto. A posição na onda e os valores iniciais de dois pontos de vida e um de dano por golpe são ajustes de implementação.
 
 ## 5. Progressão e arsenal — confirmado
 
@@ -223,7 +234,7 @@ As referências a HUD, recuperação de vida e power-ups das páginas 6 e 7 deix
 
 Estas lacunas indicam decisões necessárias para detalhar a implementação, sem sugerir soluções obrigatórias:
 
-- **Controles e movimento:** teclas ou botões, funcionamento da corrida, velocidades, altura dos saltos, duração e recarga do dash.
+- **Movimento:** funcionamento da corrida, velocidades, altura dos saltos, duração e recarga do dash.
 - **Vida e falha:** balanceamento definitivo da vida inicial e máxima da campanha, dano dos carros e inimigos, efeitos do dano, condições de derrota, reinício e continuidade entre fases. A representação e a regra do coração da entrega inicial estão na seção 3.
 - **Combate:** valores e limites das armas, ataques concretos dos inimigos e chefes, intervalos e quantidades de aparecimento.
 - **Fases:** duração total dos percursos, posicionamento de obstáculos, critérios precisos de conclusão e posições definitivas no mapa de transição. Para a cena atual `Level_1`, já estão confirmados 20 segundos de corrida até a parada e 60 segundos de parada, ambos configuráveis. A exibição da transição após uma fase concluída foi confirmada em 17/11/2026.

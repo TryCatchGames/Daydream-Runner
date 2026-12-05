@@ -16,3 +16,10 @@ extends Resource
 @export_group("Coletas")
 @export_range(2, 60, 0.5) var intervalo_coleta := 12.0
 @export var coletas: Array[PackedScene] = []
+
+
+static func sortear_cena(cenas: Array[PackedScene], rng: RandomNumberGenerator) -> PackedScene:
+	var validas := cenas.filter(func(cena: PackedScene) -> bool: return cena != null)
+	if validas.is_empty():
+		return null
+	return validas[rng.randi_range(0, validas.size() - 1)]

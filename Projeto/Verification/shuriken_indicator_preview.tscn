@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Verification/shuriken_indicator_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/shuriken_indicator.tscn" id="2_indicator"]
+
+[node name="ShurikenIndicatorPreview" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_preview")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.14, 0.17, 0.22, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="ShurikenIndicator" parent="Center/Column" instance=ExtResource("2_indicator")]
+custom_minimum_size = Vector2(280, 280)
+layout_mode = 2
+
+[node name="Checkpoints" type="HBoxContainer" parent="Center/Column"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Empty" type="Button" parent="Center/Column/Checkpoints"]
+layout_mode = 2
+text = "0%"
+
+[node name="Quarter" type="Button" parent="Center/Column/Checkpoints"]
+layout_mode = 2
+text = "25%"
+
+[node name="Half" type="Button" parent="Center/Column/Checkpoints"]
+layout_mode = 2
+text = "50%"
+
+[node name="ThreeQuarters" type="Button" parent="Center/Column/Checkpoints"]
+layout_mode = 2
+text = "75%"
+
+[node name="Full" type="Button" parent="Center/Column/Checkpoints"]
+layout_mode = 2
+text = "100%"
+
+[node name="Play" type="Button" parent="Center/Column"]
+layout_mode = 2
+text = "Animar de 0% a 100%"
