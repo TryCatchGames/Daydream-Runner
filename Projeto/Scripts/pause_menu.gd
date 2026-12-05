@@ -45,3 +45,7 @@ func _exit_tree() -> void:
 	# A troca de cena remove o menu de pausa antes de iniciar a próxima cena.
 	if visible:
 		get_tree().paused = false
+
+
+func _on_sair_pressed() -> void:
+	get_tree().quit()

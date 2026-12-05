@@ -22,7 +22,7 @@ func _ready() -> void:
 	_contact_shape.scale = Vector2(1.1, 1.1)
 	_contact.add_child(_contact_shape)
 	add_child(_contact)
-	_contact.body_entered.connect(_on_body_entered)
+	_contact.body_entered.connect(_defeat_on_contact)
 
 func _physics_process(delta: float) -> void:
 	double_points_remaining = maxf(0.0, double_points_remaining - delta)
@@ -58,12 +58,6 @@ func restore_heart() -> void:
 		health = maxi(health, mini(health + 2, base_health + max_extra_hearts * 2))
 	player.set("health", health)
 	player.emit_signal("health_changed", health, get_health_capacity(base_health))
-
-func _on_body_entered(body: Node2D) -> void:
-	if is_invincible():
-		_defeat_on_contact(body)
-	elif body.is_in_group("inimigo_terrestre") and int(body.get("health")) > 0:
-		player.call("take_damage", 1, body)
 
 func _defeat_on_contact(body: Node2D) -> void:
 	if is_invincible() and body.is_in_group("inimigo") and body.has_method("take_damage"):

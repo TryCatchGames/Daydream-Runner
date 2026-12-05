@@ -111,6 +111,10 @@ focus_neighbor_top = NodePath("../Resume")
 focus_neighbor_bottom = NodePath("../MusicVolume/Contents/VolumeRow/Mute")
 text = "Voltar ao menu"
 
+[node name="Sair" type="Button" parent="Backdrop/Center/Panel/Options" unique_id=104620526]
+layout_mode = 2
+text = "Sair"
+
 [node name="MusicVolume" parent="Backdrop/Center/Panel/Options" unique_id=757330010 instance=ExtResource("3_music")]
 layout_mode = 2
 
@@ -122,5 +126,6 @@ focus_neighbor_top = NodePath("../../../../MainMenu")
 
 [connection signal="pressed" from="Backdrop/Center/Panel/Options/Resume" to="." method="_resume"]
 [connection signal="pressed" from="Backdrop/Center/Panel/Options/MainMenu" to="." method="_return_to_menu"]
+[connection signal="pressed" from="Backdrop/Center/Panel/Options/Sair" to="." method="_on_sair_pressed"]
 
 [editable path="Backdrop/Center/Panel/Options/MusicVolume"]

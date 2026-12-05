@@ -203,12 +203,8 @@ animations = [{
 size = Vector2(24, 19.318184)
 
 [node name="InimigoChupacu" type="CharacterBody2D" unique_id=722759612 groups=["inimigo_terrestre"]]
-<<<<<<< HEAD
 position = Vector2(0, 15.999998)
 scale = Vector2(3.5, 3.5)
-=======
-scale = Vector2(3.2, 3.2)
->>>>>>> 87254a30f1a3fb9695bac37ba98565d9d2273ef3
 collision_layer = 2
 script = ExtResource("chupacu_script")
 

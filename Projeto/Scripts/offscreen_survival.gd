@@ -6,7 +6,7 @@ const PlayerTutorial := preload("res://Scripts/playerTutorial.gd")
 const Indicador := preload("res://Scripts/offscreen_indicator.gd")
 
 @export var ativa := true
-@export_range(0.1, 30.0, 0.1, "or_greater") var tempo_maximo := 3.0
+@export_range(0.1, 30.0, 0.1, "or_greater") var tempo_maximo := 5.0
 ## Distância máxima de recuo depois da borda, em unidades do mundo.
 @export_range(8.0, 500.0, 1.0, "or_greater") var recuo_maximo := 160.0
 @export var jogador: CharacterBody2D

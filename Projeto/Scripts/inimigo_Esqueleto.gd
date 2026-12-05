@@ -16,7 +16,6 @@ signal health_changed(current_health: int, max_health: int)
 @export_range(0.0, 100.0, 0.5, "suffix:px") var direction_tolerance := 8.0
 
 @export_group("Janela do ataque")
-@export var alternate_attack: StringName = &""
 @export_range(0.1, 4.0, 0.1) var animation_speed_scale := 2.0
 @export_range(0, 17, 1) var attack_hit_start_frame := 7
 @export_range(0, 17, 1) var attack_hit_end_frame := 9
@@ -24,8 +23,6 @@ signal health_changed(current_health: int, max_health: int)
 
 @export_group("Alinhamento do sprite — compensação X por frame")
 @export var alignment_origin := Vector2(0.0, -18.0)
-@export var rest_offset_y := 2.5
-@export var walk_offset_y := 2.0
 @export var attack_frame_offsets_x := PackedFloat32Array([
 	12.0, 12.0, 11.9, 10.1, 9.4, 8.9, 9.0, 5.4, 5.3,
 	5.5, 5.5, 5.6, 5.9, 7.7, 10.1, 12.2, 12.0, 12.0
@@ -54,7 +51,6 @@ var _facing_right := true
 var _is_attacking := false
 var _is_hurt := false
 var _is_dead := false
-var _attack_animation: StringName = &""
 var _hitbox_active := false
 var _hit_targets: Dictionary = {}
 var _score_awarded := false
@@ -77,8 +73,6 @@ func _ready() -> void:
 	for animation_name in [&"Attack", &"Dano", &"Dead"]:
 		if animated_sprite.sprite_frames.has_animation(animation_name):
 			animated_sprite.sprite_frames.set_animation_loop(animation_name, false)
-	if animated_sprite.sprite_frames.has_animation(alternate_attack):
-		animated_sprite.sprite_frames.set_animation_loop(alternate_attack, false)
 	for animation_name in [&"Idle", &"Walk"]:
 		if animated_sprite.sprite_frames.has_animation(animation_name):
 			animated_sprite.sprite_frames.set_animation_loop(animation_name, true)
@@ -164,9 +158,9 @@ func _update_attack_hitbox_mirror() -> void:
 
 
 func _frame_offsets_for_animation() -> PackedFloat32Array:
-	if animated_sprite.animation == _attack_animation:
-		return attack_frame_offsets_x
 	match animated_sprite.animation:
+		&"Attack":
+			return attack_frame_offsets_x
 		&"Dano":
 			return hurt_frame_offsets_x
 		&"Dead":
@@ -191,10 +185,12 @@ func _update_sprite_alignment() -> void:
 
 func _vertical_compensation_for_animation() -> float:
 	match animated_sprite.animation:
+		&"Attack":
+			return 0.0
 		&"Walk":
-			return walk_offset_y
+			return 2.0
 		&"Idle", &"Dano", &"Dead":
-			return rest_offset_y
+			return 2.5
 	return 0.0
 
 
@@ -205,19 +201,14 @@ func _start_attack() -> void:
 	velocity.x = 0.0
 	_set_attack_hitbox_active(false)
 	animated_sprite.speed_scale = animation_speed_scale
-	var use_alternate := (
-		_attack_animation == &"Attack"
-		and animated_sprite.sprite_frames.has_animation(alternate_attack)
-	)
-	_attack_animation = alternate_attack if use_alternate else &"Attack"
-	animated_sprite.play(_attack_animation)
+	animated_sprite.play("Attack")
 	_update_attack_window()
 
 
 func _update_attack_window() -> void:
 	var active := (
 		_is_attacking
-		and animated_sprite.animation == _attack_animation
+		and animated_sprite.animation == &"Attack"
 		and animated_sprite.frame >= attack_hit_start_frame
 		and animated_sprite.frame <= attack_hit_end_frame
 	)
@@ -268,12 +259,11 @@ func _on_frame_changed() -> void:
 
 
 func _on_animation_finished() -> void:
-	if _is_attacking and animated_sprite.animation == _attack_animation:
-		_is_attacking = false
-		_set_attack_hitbox_active(false)
-		_play_locomotion_animation()
-		return
 	match animated_sprite.animation:
+		&"Attack":
+			_is_attacking = false
+			_set_attack_hitbox_active(false)
+			_play_locomotion_animation()
 		&"Dano":
 			_is_hurt = false
 			animated_sprite.speed_scale = animation_speed_scale
