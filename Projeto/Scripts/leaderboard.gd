@@ -7,6 +7,7 @@ const LIMIT := 5
 
 class Run extends RefCounted:
 	var score: int
+	var victory: ScoreSystem.Victory
 	var entries: Array = []
 	var position := 0
 	var is_record := false
@@ -18,6 +19,11 @@ class Run extends RefCounted:
 		score = final_score
 		_storage = Storage.new(phase_id)
 		_refresh()
+
+	static func from_victory(phase_id: String, result: ScoreSystem.Victory) -> Run:
+		var run := Run.new(phase_id, result.final_score)
+		run.victory = result
+		return run
 
 	func register(initials: String) -> Error:
 		if saved:

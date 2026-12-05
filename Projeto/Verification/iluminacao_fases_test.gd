@@ -9,6 +9,7 @@ const CENAS_FASES := [
 	{"nome": "Level_2", "caminho": "res://Scenes/Fases/Level_2.tscn", "tarde": false},
 	{"nome": "BossFight", "caminho": "res://Scenes/Fases/BossFight.tscn", "tarde": false},
 	{"nome": "Level_4", "caminho": "res://Scenes/Fases/Level_4.tscn", "tarde": true},
+	{"nome": "Level_5", "caminho": "res://Scenes/Fases/Level_5.tscn", "tarde": true},
 	{"nome": "FaseBatalha", "caminho": "res://Scenes/Fases/FaseBatalha.tscn", "tarde": true},
 ]
 
@@ -47,7 +48,7 @@ func testar() -> void:
 			cor_sol_esperada = Color(1.0, 0.84, 0.68, 1.0)
 			energia_esperada = 0.14
 			rotacao_esperada = 24.0
-		elif fase.nome == "FaseBatalha":
+		elif fase.nome in ["FaseBatalha", "Level_5"]:
 			ambiente_esperado = AMBIENTE_TARDE_FASE_5
 			cor_sol_esperada = Color(1.0, 0.8, 0.59, 1.0)
 			energia_esperada = 0.16

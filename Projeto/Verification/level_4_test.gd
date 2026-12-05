@@ -189,7 +189,10 @@ func testar() -> void:
 				and limites_sprite.position.x >= jogador.get_viewport_rect().end.x
 				and current_scene == fase, "saída completa do sprite antes da transição")
 		var resultados: CanvasLayer = fase.get_node("Results")
-		conferir(resultados.get_node("%FinalScore").text == "%05d" % pontuacao_final, "placar após a saída")
+		var vitoria: ScoreSystem.Victory = resultados._run.victory
+		conferir(vitoria.final_score == pontuacao_final and resultados._run.score == pontuacao_final
+				and resultados.get_node("%ScoreReveal/ScoreLine/FinalScore").text == "%05d" % vitoria.base_score,
+				"placar após a saída")
 		var classificacao: Array = resultados._run.entries.duplicate(true)
 		resultados.get_node("%Replay").pressed.emit()
 		await scene_changed

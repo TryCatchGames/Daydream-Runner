@@ -42,6 +42,14 @@ O dicionário é uma cópia independente. Leia/exporte antes de trocar a cena, p
 
 O painel usa a fonte existente `PressStart2P-Regular.ttf`, atualiza por sinal e pisca brevemente ao ganhar pontos. O número de dígitos acompanha limites maiores (mínimo de cinco posições), reduzindo a fonte para caber.
 
+## Perfect Run
+
+A vitória sem perda efetiva de vida dobra o total da partida, incluindo os pontos já ganhos com Double Points, até o limite de `Max Score`. Os dois controladores registram dano aceito em `take_damage()` por toda a vida da cena. Recuperar corações mantém esse histórico. Dash e Invencibilidade bloqueiam o dano antes do registro.
+
+No caminho de vitória, chame `score.finish_victory(player.took_damage)`. O resultado conserva `base_score`, `final_score`, `perfect_run` e `capped`, e reaparece em chamadas repetidas na mesma partida. Passe `final_score` ao `SaveManager` e use `Leaderboard.Run.from_victory()` nas fases com ranking. Em derrota, `score.finish()` congela o total normal.
+
+Abra [perfect_run_preview.tscn](../Projeto/Verification/perfect_run_preview.tscn) com **F6** na Godot. Use **Rever animação** ou **Próximo exemplo** para ver a vitória comum, o teto, o Perfect Run fora do Top 5 e a vitória com dano. A prévia usa dados simulados em memória. Em [perfect_run_score.tscn](../Projeto/Scenes/Menus/perfect_run_score.tscn), o nó **ScoreReveal** expõe duração, escala do selo, cores, quantidade e dispersão das partículas, gravidade e intensidade do pulso. O nó **Reward** controla o volume do efeito sonoro.
+
 ## Arte
 
 Sprite: [score_panel.png](../Projeto/Sprites/HUD/score_panel.png), gerado pela ferramenta integrada imagegen. Os números são desenhados pelo Godot, não fazem parte da imagem. Prompt utilizado:

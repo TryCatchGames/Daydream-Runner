@@ -2,6 +2,8 @@ extends CharacterBody2D
 
 const BOLA_DE_FOGO := preload("res://Scenes/Outros/bola_de_fogo.tscn")
 
+signal projectile_fired(projectile: Area2D)
+
 @export var velocidade_voo := 120.0
 @export var distancia_segura := 250.0
 @export var intervalo_ataque := 3.0
@@ -122,6 +124,7 @@ func _disparar_bola_de_fogo() -> void:
 	bola.direction = ponto_disparo.global_position.direction_to(jogador.global_position)
 	get_tree().current_scene.add_child(bola)
 	bola.global_position = ponto_disparo.global_position
+	projectile_fired.emit(bola)
 	primeiro_disparo_feito = true
 	tempo_ataque = intervalo_ataque
 	_iniciar_reposicionamento()

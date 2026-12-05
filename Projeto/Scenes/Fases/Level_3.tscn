@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="7_hud"]
 [ext_resource type="AudioStream" uid="uid://bdijn4agy1i0n" path="res://Sound Effects/BossBattle.mp3" id="8_music"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="9_font"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/perfect_run_score.tscn" id="10_score"]
 [ext_resource type="Texture2D" uid="uid://7wwcxu5ammpl" path="res://Sprites/cenario/level3_glass_overlay.svg" id="11_glass"]
 [ext_resource type="Texture2D" uid="uid://b64akuafpib8i" path="res://Sprites/cenario/Nuven.png" id="12_cloud"]
 [ext_resource type="Texture2D" uid="uid://m6xq73xoi56g" path="res://Sprites/cenario/AnimatedAutum.png" id="13_autumn"]
@@ -462,6 +463,20 @@ theme_override_font_sizes/font_size = 15
 text = "PONTUAÇÃO 00000"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ScoreReveal" parent="Interface/EndOverlay/Center/Panel/Content" instance=ExtResource("10_score")]
+visible = false
+custom_minimum_size = Vector2(375, 0)
+layout_mode = 2
+
+[node name="Continue" type="Button" parent="Interface/EndOverlay/Center/Panel/Content"]
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.91, 0.76, 1)
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 14
+text = "CONTINUAR  >"
 
 [node name="Retry" type="Button" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1423289508]
 layout_mode = 2

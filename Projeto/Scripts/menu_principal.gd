@@ -130,7 +130,7 @@ func _on_menu_button_pressed(button: Button) -> void:
 		"CarregarJogo":
 			get_tree().change_scene_to_file("res://Scenes/Menus/selecionar_save.tscn")
 		"Extras":
-			get_tree().set_meta("terminou", terminou)
+			get_tree().set_meta("terminou", terminou or SaveManager.completed_stages.has(5))
 			get_tree().change_scene_to_file("res://Scenes/Menus/extras.tscn")
 		"Sair":
 			get_tree().quit()

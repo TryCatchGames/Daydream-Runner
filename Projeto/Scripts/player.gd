@@ -75,6 +75,7 @@ var combo_request := false
 var attack_held := false
 var sword_hitbox_shape_origin: Vector2
 var health := MAX_HEALTH
+var took_damage := false
 var sword_hit_targets: Dictionary = {}
 var damage_flash_tween: Tween
 var knockback_velocity := Vector2.ZERO
@@ -312,6 +313,7 @@ func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
 
 	audio_hurt.play()
 	_flash_white()
+	took_damage = true
 	if amount >= health:
 		die()
 	else:

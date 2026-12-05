@@ -17,8 +17,8 @@ const ALTURAS_INIMIGOS := [450, 350, 510, 405]
 @export var bairro_residencial: Trecho
 @export var rua_de_casa: Trecho
 @export_group("Destino")
-## Deixe vazio para voltar ao menu após o mapa enquanto a fase 5 está em produção.
-@export_file("*.tscn") var proxima_fase := ""
+## A Fase 5 da campanha usa o encontro provisório da janela de casa.
+@export_file("*.tscn") var proxima_fase := "res://Scenes/Fases/Level_5.tscn"
 @export_range(100.0, 800.0, 10.0) var velocidade_corrida_final := 400.0
 
 @export_group("Janela do carro")
@@ -195,6 +195,7 @@ func _limpar(grupo: Node) -> void:
 
 func _derrota() -> void:
 	encerrada = true
+	score.finish()
 	gerenciador_carros.stop_spawning()
 	esteira.set_scrolling_enabled(false)
 	_limpar(trafego)
@@ -220,8 +221,8 @@ func _concluir() -> void:
 	if sobrevivencia != null:
 		sobrevivencia.desativar()
 	gerenciador_carros.stop_spawning()
-	var pontuacao_final := score.finish()
-	get_node("/root/SaveManager").complete_stage(FASE, pontuacao_final)
+	var vitoria := score.finish_victory(player.took_damage)
+	get_node("/root/SaveManager").complete_stage(FASE, vitoria.final_score)
 	player.start_exit_run(velocidade_corrida_final)
 	player.get_node("PowerUps").clear_effects()
 	_limpar(inimigos)
@@ -237,7 +238,7 @@ func _concluir() -> void:
 	add_child(resultados)
 	resultados.replay_requested.connect(_reiniciar)
 	resultados.continue_requested.connect(_continuar)
-	var partida := Leaderboard.Run.new(RANKING_ID, pontuacao_final)
+	var partida := Leaderboard.Run.from_victory(RANKING_ID, vitoria)
 	var nome: String = PhaseTransition.PHASE_NAMES[FASE - 1]
 	resultados.present(partida, FASE, nome, true)
 

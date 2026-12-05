@@ -43,11 +43,12 @@ func _ready() -> void:
 
 func present(run: Leaderboard.Run, phase_number: int, phase_name: String, can_continue: bool) -> void:
 	_run = run
+	_leaving = false
 	_letter_index = 0
 	_register_failed = false
 	_continue.visible = can_continue
 	%Phase.text = "FASE %02d  /  %s" % [phase_number, phase_name.to_upper()]
-	%FinalScore.text = "%05d" % run.score
+	%ScoreReveal.present(run.score, run.victory)
 	_entry.clear()
 	_refresh()
 	if _entry.is_visible_in_tree():

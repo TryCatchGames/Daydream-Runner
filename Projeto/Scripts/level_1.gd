@@ -415,8 +415,8 @@ func _concluir_fase() -> void:
 	_encerrada = true
 	sobrevivencia.desativar()
 	gerenciador_carros.stop_spawning()
-	var pontuacao_final := score.finish()
-	get_node("/root/SaveManager").complete_stage(1, pontuacao_final)
+	var vitoria := score.finish_victory(player.took_damage)
+	get_node("/root/SaveManager").complete_stage(1, vitoria.final_score)
 	player.set("tem_esteira", false)
 	player.set("can_move", false)
 	player.get_node("PowerUps").clear_effects()
@@ -424,7 +424,7 @@ func _concluir_fase() -> void:
 	_limpar(carros_tutorial)
 	_limpar(inimigos)
 	_limpar(coletas)
-	aviso.text = "FASE CONCLUÍDA   %05d" % pontuacao_final
+	aviso.text = "FASE CONCLUÍDA   %05d" % vitoria.base_score
 	await _desacelerar_esteira()
 	await get_tree().create_timer(0.8).timeout
 	$HUD.hide()
@@ -432,7 +432,7 @@ func _concluir_fase() -> void:
 	add_child(tela)
 	tela.replay_requested.connect(_reiniciar)
 	tela.continue_requested.connect(_continuar)
-	var partida := Leaderboard.Run.new(ID_RANKING, pontuacao_final)
+	var partida := Leaderboard.Run.from_victory(ID_RANKING, vitoria)
 	tela.present(partida, 1, "Tutorial", true)
 
 

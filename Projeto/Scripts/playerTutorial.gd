@@ -69,6 +69,7 @@ var combo_request := false
 var attack_held := false
 var sword_hitbox_shape_origin: Vector2
 var health := MAX_HEALTH
+var took_damage := false
 var sword_hit_targets: Dictionary = {}
 var damage_flash_tween: Tween
 var knockback_velocity := Vector2.ZERO
@@ -376,6 +377,21 @@ func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
 		clear_jump_buffer()
 	audio_hurt.play()
 	_flash_white()
+	took_damage = true
+	if amount >= health:
+		die()
+	else:
+		health -= amount
+		health_changed.emit(health, get_max_health())
+
+## Derrota direta, inclusive quando o motivo não causa dano convencional.
+func die() -> void:
+	if health <= 0:
+		return
+	health = 0
+	dashing = false
+	_dash_collisions.clear()
+	clear_jump_buffer()
 	health_changed.emit(health, get_max_health())
 	if health == 0:
 		_explode_body()
