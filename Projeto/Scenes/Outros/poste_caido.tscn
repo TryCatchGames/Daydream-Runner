@@ -1,27 +1,28 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cbti0f2hn0ne4"]
 
-[ext_resource type="Texture2D" path="res://Sprites/cenario/poste_quebrado1.png" id="poste"]
-[ext_resource type="Shader" path="res://Shaders/poste_alerta.gdshader" id="alerta"]
-[ext_resource type="Script" path="res://Scripts/poste_caido_visual.gd" id="visual"]
-
-[sub_resource type="RectangleShape2D" id="forma"]
-size = Vector2(158, 18)
+[ext_resource type="Texture2D" uid="uid://c8lursrltl14r" path="res://Sprites/cenario/Buraco.png" id="2_j4kbm"]
+[ext_resource type="Shader" uid="uid://cj677xxk2qvyv" path="res://Shaders/poste_alerta.gdshader" id="alerta"]
+[ext_resource type="Script" uid="uid://6rhr6yqigxk7" path="res://Scripts/poste_caido_visual.gd" id="visual"]
 
 [sub_resource type="ShaderMaterial" id="material_alerta"]
 resource_local_to_scene = true
 shader = ExtResource("alerta")
 shader_parameter/flash_tint = Color(1, 1, 1, 0)
 
-[node name="PosteCaido" type="Area2D"]
+[sub_resource type="RectangleShape2D" id="forma"]
+size = Vector2(103, 18)
+
+[node name="PosteCaido" type="Area2D" unique_id=767379771]
+position = Vector2(0, 2)
 collision_layer = 0
 
-[node name="Poste" type="Sprite2D" parent="."]
-script = ExtResource("visual")
+[node name="Poste" type="Sprite2D" parent="." unique_id=1289853942]
 material = SubResource("material_alerta")
-texture = ExtResource("poste")
-rotation = -1.46
-scale = Vector2(0.48, 0.48)
+position = Vector2(0, 2)
+scale = Vector2(0.02137029, 0.00740139)
+texture = ExtResource("2_j4kbm")
+script = ExtResource("visual")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=446301324]
+position = Vector2(0, 2)
 shape = SubResource("forma")
-rotation = 0.11
