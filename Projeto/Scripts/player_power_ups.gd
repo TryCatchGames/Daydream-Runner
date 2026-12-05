@@ -22,13 +22,15 @@ func _ready() -> void:
 	_contact_shape.scale = Vector2(1.1, 1.1)
 	_contact.add_child(_contact_shape)
 	add_child(_contact)
+	_contact.collision_layer = 0
+	_contact.collision_mask = 10
 	_contact.body_entered.connect(_on_body_entered)
 
 func _physics_process(delta: float) -> void:
 	double_points_remaining = maxf(0.0, double_points_remaining - delta)
 	invincibility_remaining = maxf(0.0, invincibility_remaining - delta)
 	_contact_shape.global_transform = body_shape.global_transform
-	_contact_shape.scale *= 1.1
+	_contact_shape.scale = Vector2(1.1, 1.1)
 	if is_invincible():
 		for body in _contact.get_overlapping_bodies():
 			_defeat_on_contact(body)
@@ -66,7 +68,12 @@ func _on_body_entered(body: Node2D) -> void:
 		player.call("take_damage", 1, body)
 
 func _defeat_on_contact(body: Node2D) -> void:
-	if is_invincible() and body.is_in_group("inimigo") and body.has_method("take_damage"):
+	if (
+		is_invincible()
+		and not body.is_in_group("chefe_final")
+		and body.is_in_group("inimigo")
+		and body.has_method("take_damage")
+	):
 		body.call("take_damage", int(body.get("health")), player)
 
 ## Chamar também ao concluir uma fase sem remover o jogador da árvore.
