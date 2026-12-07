@@ -94,6 +94,7 @@ var _shuriken_direction := Vector2.ZERO
 var _pending_shuriken_slot := -1
 var _exit_run_speed := 0.0
 var _exit_run_frame_size := Vector2.ZERO
+var victory_sequence_locked := false
 
 signal health_changed(current_health: int, max_health: int)
 signal shuriken_state_changed(unlocked: bool, charge_progress: PackedFloat32Array)
@@ -131,7 +132,7 @@ func update_sprite_offset() -> void:
 
 
 func attack() -> void:
-	if shooting or dashing:
+	if victory_sequence_locked or shooting or dashing:
 		return
 
 	attack_held = true
@@ -147,6 +148,8 @@ func attack() -> void:
 
 
 func executar_disparo(gamepad_direction := Vector2.ZERO) -> void:
+	if victory_sequence_locked:
+		return
 	if not _has_shuriken_access():
 		return
 	if attacking or shooting or dashing:
@@ -307,7 +310,7 @@ func update_ponto_disparo_direction() -> void:
 			ponto_disparo.position.x = abs(ponto_disparo.position.x)
 
 func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
-	if dashing or _exit_run_speed > 0.0 or health <= 0 or amount <= 0 or ($PowerUps as PlayerPowerUps).is_invincible():
+	if victory_sequence_locked or dashing or _exit_run_speed > 0.0 or health <= 0 or amount <= 0 or ($PowerUps as PlayerPowerUps).is_invincible():
 		return
 
 	if is_instance_valid(attacker):
@@ -324,7 +327,7 @@ func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
 
 ## Derrota direta, inclusive quando o motivo não causa dano convencional.
 func die() -> void:
-	if health <= 0 or _exit_run_speed > 0.0:
+	if victory_sequence_locked or health <= 0 or _exit_run_speed > 0.0:
 		return
 	health = 0
 	dashing = false
@@ -514,6 +517,31 @@ func _exit_tree() -> void:
 
 func clear_jump_buffer() -> void:
 	_jump_buffer.reset()
+
+
+func lock_for_victory_sequence(play_fall_animation: bool = true) -> void:
+	victory_sequence_locked = true
+	clear_jump_buffer()
+	finish_dash()
+	attacking = false
+	shooting = false
+	combo_request = false
+	attack_held = false
+	shuriken_spawned = false
+	_pending_shuriken_slot = -1
+	knockback_velocity = Vector2.ZERO
+	velocity = Vector2.ZERO
+	disable_sword_hitbox()
+	animated_sprite.play("Fall" if play_fall_animation else "Idle")
+	set_physics_process(false)
+
+
+func unlock_after_victory_sequence() -> void:
+	victory_sequence_locked = false
+	velocity = Vector2.ZERO
+	animated_sprite.rotation = 0.0
+	animated_sprite.play("Idle")
+	set_physics_process(true)
 
 
 func _physics_process(delta: float) -> void:

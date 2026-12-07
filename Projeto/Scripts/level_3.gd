@@ -3,6 +3,7 @@ extends Node2D
 const STAGE_FOUR := "res://Scenes/Fases/Level_4.tscn"
 const MAIN_MENU := "res://Scenes/Menus/menu_principal.tscn"
 const TRANSITION_SCRIPT: Script = preload("res://Scripts/transicao_fase.gd")
+const SHURIKEN_PICKUP_SCENE: PackedScene = preload("res://Scenes/Outros/shuriken_pickup.tscn")
 
 @export_group("Limites da arena")
 @export_range(0.0, 200.0, 1.0) var arena_left_limit := 30.0
@@ -40,6 +41,9 @@ const TRANSITION_SCRIPT: Script = preload("res://Scripts/transicao_fase.gd")
 var ended := false
 var last_boss_health := 20
 var _leaving_victory := false
+var _boss_death_sequence_started := false
+var _victory_collected := false
+var _pending_victory: ScoreSystem.Victory
 
 
 func _ready() -> void:
@@ -95,7 +99,7 @@ func _add_score_source(source_id: StringName, points: int) -> void:
 
 func _intro_sequence() -> void:
 	await get_tree().create_timer(2.4, false).timeout
-	if not ended and is_instance_valid(intro_label):
+	if not ended and not _boss_death_sequence_started and is_instance_valid(intro_label):
 		intro_label.hide()
 
 
@@ -113,7 +117,7 @@ func _update_boss_health_text(current_health: int, maximum_health: int) -> void:
 
 
 func _on_player_died() -> void:
-	if ended:
+	if ended or _boss_death_sequence_started:
 		return
 	ended = true
 	_stop_battle()
@@ -126,22 +130,79 @@ func _on_player_died() -> void:
 
 
 func _on_boss_died() -> void:
-	if ended:
+	if ended or _boss_death_sequence_started:
 		return
-	ended = true
+	_boss_death_sequence_started = true
 	score_system.award(&"boss_defeated")
-	var victory := score_system.finish_victory(player.took_damage)
-	SaveManager.complete_stage(3, victory.final_score)
-	player.clear_jump_buffer()
-	player.finish_dash()
-	player.set_physics_process(false)
+	_pending_victory = score_system.finish_victory(player.took_damage)
+	var boss_death_position := boss.global_position
+	player.call("lock_for_victory_sequence")
+	intro_label.hide()
 	_clear_spells()
 	boss_health_bar.get_parent().hide()
+	await _throw_player_to_arena_corner()
+	await boss.tree_exited
+	if _leaving_victory or not is_inside_tree() or is_queued_for_deletion():
+		return
+	var pickup := SHURIKEN_PICKUP_SCENE.instantiate()
+	if pickup == null:
+		push_error("Não foi possível criar a shuriken de recompensa da Fase 3.")
+		return
+	add_child(pickup)
+	pickup.global_position = Vector2(boss_death_position.x, floor_height - 30.0)
+	pickup.connect("collected", Callable(self, "_on_shuriken_collected"))
+	player.call("unlock_after_victory_sequence")
+
+
+func _throw_player_to_arena_corner() -> void:
+	var push_direction := signf(player.global_position.x - boss.global_position.x)
+	if is_zero_approx(push_direction):
+		push_direction = -1.0 if bool(boss.get("facing_left")) else 1.0
+	var target_x := arena_left_limit + 45.0 if push_direction < 0.0 else arena_right_limit - 45.0
+	var start_position := player.global_position
+	var target_position := Vector2(target_x, floor_height)
+	var distance := start_position.distance_to(target_position)
+	var duration := clampf(distance / 1100.0, 0.35, 0.8)
+	var sprite := player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if sprite != null:
+		sprite.flip_h = push_direction < 0.0
+		sprite.rotation = 0.0
+		player.call("update_collision")
+		player.call("update_sprite_offset")
+	var launch := func(progress: float) -> void:
+		if not is_instance_valid(player):
+			return
+		player.global_position = start_position.lerp(target_position, progress)
+		player.global_position.y -= sin(progress * PI) * 125.0
+		if is_instance_valid(sprite):
+			sprite.rotation = sin(progress * PI) * 0.22 * push_direction
+	var tween := create_tween()
+	tween.tween_method(launch, 0.0, 1.0, duration)
+	await tween.finished
+	if is_instance_valid(player):
+		player.global_position = target_position
+		if is_instance_valid(sprite):
+			sprite.rotation = 0.0
+			sprite.play("Idle")
+
+
+func _on_shuriken_collected(_collector: Node2D) -> void:
+	if _victory_collected or ended or _pending_victory == null:
+		return
+	_victory_collected = true
+	ended = true
+	player.call("lock_for_victory_sequence", false)
+	SaveManager.complete_stage(3, _pending_victory.final_score)
+	_show_victory(_pending_victory)
+
+
+func _show_victory(victory: ScoreSystem.Victory) -> void:
 	end_title.text = "VITÓRIA!"
 	end_message.text = "SHURIKEN OBTIDA\nPONTUAÇÃO %05d" % victory.final_score
+	continue_button.show()
+	menu_button.show()
 	if victory.perfect_run:
 		end_message.text = "SHURIKEN OBTIDA"
-		intro_label.hide()
 		$HUD.hide()
 		var card := end_overlay.get_node("Center/Panel") as PanelContainer
 		var style := card.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
@@ -151,20 +212,11 @@ func _on_boss_died() -> void:
 		style.content_margin_bottom = 22
 		card.add_theme_stylebox_override("panel", style)
 		victory_score.show()
-		continue_button.show()
 	retry_button.hide()
-	menu_button.hide()
 	end_overlay.show()
 	if victory.perfect_run:
 		victory_score.present(victory.final_score, victory, 0.23)
-		continue_button.grab_focus()
-	await boss.tree_exited
-	if _leaving_victory or not is_inside_tree() or is_queued_for_deletion():
-		return
-	await get_tree().create_timer(0.55, false).timeout
-	if victory_score.is_animating():
-		await victory_score.celebration_finished
-	_continue_after_victory()
+	continue_button.grab_focus()
 
 
 func _continue_after_victory() -> void:

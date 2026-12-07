@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bqtl3lk0ixnvb"
+path="res://.godot/imported/BossDie.mp3-8f2f54503475c1e96d254ca442543732.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/BossDie.mp3"
+dest_files=["res://.godot/imported/BossDie.mp3-8f2f54503475c1e96d254ca442543732.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
