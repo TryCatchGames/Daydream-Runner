@@ -57,16 +57,17 @@ func _run() -> void:
 	world.add_child(boss)
 	_check(boss.health == 30 and boss.max_health == 30, "fase 1 inicia com 30 HP")
 	_check(boss.fase_inicial == InimigoBossFinal.CombatPhase.FASE_1, "seletor do Inspector usa Fase 1 por padrao")
+	_check(is_equal_approx(boss.explosion_sprite.position.y, -66.0), "explosao usa y -66 no primeiro quadro")
 	_check(boss.vida_fase1 == 30 and boss.vida_fase2 == 40, "Inspector define 30 HP e 40 HP para as fases")
 	_check(
 		boss.attack_fase1_quadro_inicial == 9
 		and boss.attack_fase1_quadro_final == 13
-		and boss.attack2_fase1_quadro_inicial == 7
-		and boss.attack2_fase1_quadro_final == 11
+		and boss.attack2_fase1_quadro_inicial == 8
+		and boss.attack2_fase1_quadro_final == 12
 		and boss.attack_fase2_quadro_inicial == 7
 		and boss.attack_fase2_quadro_final == 11
-		and boss.attack2_fase2_quadro_inicial == 7
-		and boss.attack2_fase2_quadro_final == 11,
+		and boss.attack2_fase2_quadro_inicial == 8
+		and boss.attack2_fase2_quadro_final == 12,
 		"janelas de ataque configuradas permanecem preservadas"
 	)
 	_check(
@@ -115,7 +116,7 @@ func _run() -> void:
 	_check(not boss.contact_area.monitoring and boss.contact_area.collision_mask == 4, "hitbox de contato usa a camada corporal do jogador e fica desligada no start")
 	_check(not boss.body_collision.disabled and not boss.attack_area.monitoring and boss.attack_shape.disabled and boss.run_attack_shape.disabled, "corpo começa detectável e hitboxes ofensivas desligadas")
 	var frames: SpriteFrames = boss.animated_sprite.sprite_frames
-	for animation_name in [&"start", &"attack", &"attack2", &"hurt", &"morte", &"explosão", &"attack_fase2", &"attack2_fase2", &"hurt_fase2", &"morte_fase2", &"runattack_fase2"]:
+	for animation_name in [&"start", &"attack", &"attack2", &"morte", &"explosão", &"attack_fase2", &"attack2_fase2", &"morte_fase2", &"runattack_fase2"]:
 		_check(not frames.get_animation_loop(animation_name), "%s termina sem repetir" % animation_name)
 	boss.take_damage(1, player)
 	_check(boss.health == 30, "start protege a vida até o combate começar")
@@ -157,24 +158,42 @@ func _run() -> void:
 		and boss.animated_sprite.frame == attack_frame_before_damage,
 		"dano durante ataque reduz HP sem interromper a animacao"
 	)
-	boss.accepted_hits_before_protection = 0
 	boss._finish_action()
 	boss.take_damage(1, player)
-	_check(boss.health == 28 and boss.state == InimigoBossFinal.State.HURT, "dano fora de ataque inicia hurt")
-	_check(boss.animated_sprite.animation == &"hurt", "hurt corresponde à fase 1")
-	boss.animated_sprite.frame = 4
+	var phase1_animation_during_flash := boss.animated_sprite.animation
+	var phase1_frame_during_flash := boss.animated_sprite.frame
+	_check(
+		boss.health == 28
+		and boss.state == InimigoBossFinal.State.IDLE
+		and boss.animated_sprite.animation == phase1_animation_during_flash,
+		"dano fora de ataque aplica flash sem trocar a animacao"
+	)
+	_check(is_equal_approx(boss.damage_flash_material.get_shader_parameter("flash_amount"), 1.0), "acerto inicia flash branco")
 	boss.take_damage(1, player)
 	_check(
 		boss.health == 27
-		and boss.state == InimigoBossFinal.State.HURT
-		and boss.animated_sprite.animation == &"hurt"
-		and boss.animated_sprite.frame == 0,
-		"cada golpe valido reinicia hurt desde o primeiro quadro"
+		and boss.state == InimigoBossFinal.State.IDLE
+		and boss.animated_sprite.animation == phase1_animation_during_flash
+		and boss.animated_sprite.frame == phase1_frame_during_flash
+		and is_equal_approx(boss.damage_flash_material.get_shader_parameter("flash_amount"), 1.0),
+		"acertos consecutivos piscam sem reiniciar idle"
 	)
-	boss.damage_protection_timer = 0.0
-	boss.accepted_hits_before_protection = 0
-	boss._on_animation_finished()
-	_check(boss.state == InimigoBossFinal.State.IDLE, "hurt retorna ao combate")
+	boss.take_damage(1, player)
+	_check(boss.health == 26 and boss.state == InimigoBossFinal.State.IDLE, "boss continua recebendo dano durante o flash")
+	boss.attack_cooldown = 0.0
+	boss.chance_attack_inicial = 1.0
+	boss.attack_sequence_state = InimigoBossFinal.AttackSequenceState.INITIAL
+	player.position = Vector2(100.0, 207.5)
+	boss._physics_process(1.0 / 60.0)
+	_check(
+		boss.state == InimigoBossFinal.State.ATTACK
+		and boss.animated_sprite.animation == &"attack"
+		and is_zero_approx(boss.attack_cooldown),
+		"boss continua apto a atacar enquanto o flash toca"
+	)
+	boss.chance_attack_inicial = 2.0 / 3.0
+	boss._finish_action()
+	boss.attack_sequence_state = InimigoBossFinal.AttackSequenceState.INITIAL
 
 	boss._begin_attack(&"attack")
 	boss.animated_sprite.pause()
@@ -189,8 +208,6 @@ func _run() -> void:
 		and boss.animated_sprite.frame == 5,
 		"dano durante attack reduz HP sem trocar para hurt nem reiniciar o ataque"
 	)
-	boss.damage_protection_timer = 0.0
-	boss.accepted_hits_before_protection = 0
 	boss._finish_action()
 
 	player.position = Vector2(50.0, 207.5)
@@ -258,15 +275,33 @@ func _run() -> void:
 	boss.set_physics_process(false)
 	_check(boss.is_on_floor() and absf(boss.position.y - transition_start_y) < 1.0, "boss permanece apoiado no chão durante morte")
 	_check(player.health == 100, "encostar no boss durante morte não causa dano ao jogador")
-	boss.animated_sprite.pause()
-	boss.animated_sprite.frame = 34
-	boss._on_frame_changed()
-	_check(not boss.explosion_sprite.visible, "explosão ainda não aparece no quadro 34")
-	boss.animated_sprite.frame = 35
-	boss._on_frame_changed()
-	_check(boss.explosion_sprite.visible, "explosão começa exatamente no quadro 35 da morte")
+	var explosion_started_on_frame_35 := false
+	for frame in 360:
+		await process_frame
+		if boss.explosion_sprite.visible:
+			explosion_started_on_frame_35 = true
+			break
+	_check(explosion_started_on_frame_35, "sinal real da animação inicia a explosão durante a transição")
+	_check(
+		boss.animated_sprite.frame == 35
+		and boss.explosion_sprite.animation == &"explosão"
+		and boss.explosion_sprite.is_playing(),
+		"explosão começa no quadro 35 da morte e sua animação está tocando"
+	)
 	_check(is_equal_approx(boss.explosion_sprite.modulate.a, 0.25), "explosão tem 25% de opacidade")
-	_check(boss.explosion_sprite.z_index < boss.animated_sprite.z_index, "explosão renderiza atrás do boss")
+	_check(
+		boss.explosion_sprite.z_index == boss.animated_sprite.z_index
+		and boss.explosion_sprite.get_index() < boss.animated_sprite.get_index(),
+		"explosao fica acima do cenario e atras do boss pela ordem dos nos"
+	)
+	_check(is_equal_approx(boss.explosion_sprite.position.y, -66.0), "explosao continua em y -66 durante a reproducao")
+	var explosion_frame_when_started := boss.explosion_sprite.frame
+	for frame in 10:
+		await process_frame
+	_check(
+		boss.explosion_sprite.frame > explosion_frame_when_started,
+		"animação da explosão avança sem interromper morte"
+	)
 	var position_during_transition := boss.position
 	boss.animated_sprite.frame = 48
 	boss._on_animation_finished()
@@ -301,8 +336,25 @@ func _run() -> void:
 	boss._set_state_animation(InimigoBossFinal.State.IDLE, &"idle")
 
 	boss.take_damage(1, player)
-	_check(boss.health == 39 and boss.animated_sprite.animation == &"hurt_fase2", "hurt_fase2 reduz vida da fase 2")
-	boss._on_animation_finished()
+	_check(
+		boss.health == 39
+		and boss.state == InimigoBossFinal.State.IDLE
+		and boss.animated_sprite.animation == &"idle_fase2"
+		and is_equal_approx(boss.damage_flash_material.get_shader_parameter("flash_amount"), 1.0),
+		"dano na fase 2 usa flash sem trocar idle_fase2"
+	)
+	boss.chance_attack_inicial = 1.0
+	boss.attack_sequence_state = InimigoBossFinal.AttackSequenceState.INITIAL
+	boss.attack_cooldown = 0.0
+	player.position = Vector2(100.0, 207.5)
+	boss._physics_process(1.0 / 60.0)
+	_check(
+		boss.state == InimigoBossFinal.State.ATTACK
+		and boss.animated_sprite.animation == &"attack_fase2",
+		"fase 2 continua atacando durante o flash"
+	)
+	boss.chance_attack_inicial = 2.0 / 3.0
+	boss._finish_action()
 	boss._begin_attack(&"attack_fase2")
 	boss.animated_sprite.pause()
 	player.health = 100
@@ -390,26 +442,26 @@ func _run() -> void:
 		"fim da investida reinicia contador e ciclo probabilistico"
 	)
 
-	# O estado pendente aguarda hurt, mesmo com tres ataques ja contados.
+	# A investida pendente continua esperando o jogador entrar no alcance.
 	boss.attack_cooldown = 0.0
 	boss.ataques_normais_fase2 = 3
-	boss.damage_protection_timer = 0.0
-	boss.accepted_hits_before_protection = 0
+	player.position = Vector2(500.0, 207.5)
 	boss.take_damage(1, player)
 	boss.set_physics_process(true)
 	for frame in 10:
 		await physics_frame
 	_check(
-		boss.state == InimigoBossFinal.State.HURT
-		and boss.ataques_normais_fase2 == 3
+		boss.ataques_normais_fase2 == 3
+		and boss.state in [InimigoBossFinal.State.IDLE, InimigoBossFinal.State.WALK]
 		and not boss.attack_area._is_effectively_active(),
-		"runattack aguarda enquanto o boss recebe dano"
+		"boss nao investe enquanto o jogador esta fora do alcance"
 	)
+	player.position = Vector2(150.0, 207.5)
 	for frame in 100:
 		await physics_frame
 		if boss.state == InimigoBossFinal.State.RUN_ATTACK:
 			break
-	_check(boss.state == InimigoBossFinal.State.RUN_ATTACK, "runattack pendente inicia depois de hurt_fase2")
+	_check(boss.state == InimigoBossFinal.State.RUN_ATTACK, "runattack pendente inicia quando o jogador entra no alcance")
 	boss.set_physics_process(false)
 	boss._finish_action()
 	player.position = Vector2(500.0, 207.5)
@@ -419,13 +471,14 @@ func _run() -> void:
 	boss._begin_attack(&"runattack_fase2")
 	boss.animated_sprite.pause()
 	boss.set_physics_process(true)
-	boss.animated_sprite.frame = 8
+	var runattack_start_frame := boss.runattack_quadro_inicial
+	boss.animated_sprite.frame = runattack_start_frame - 1
 	await physics_frame
-	_check(is_zero_approx(boss.position.x), "runattack não desloca o boss até o quadro 8")
-	boss.animated_sprite.frame = 9
+	_check(is_zero_approx(boss.position.x), "runattack aguarda o quadro configurado para iniciar o movimento")
+	boss.animated_sprite.frame = runattack_start_frame
 	boss._on_frame_changed()
 	await physics_frame
-	_check(boss.position.x > 0.0 and boss.attack_area.monitoring, "runattack começa a avançar e ativa a hitbox no quadro 9")
+	_check(boss.position.x > 0.0 and boss.attack_area.monitoring, "runattack avança e ativa a hitbox no quadro configurado")
 	_check(boss.run_attack_shape.disabled == false and boss.attack_shape.disabled, "investida usa apenas sua hitbox")
 	_check(boss.facing_left == false, "investida vira para o jogador")
 	boss.set_physics_process(false)
@@ -438,7 +491,7 @@ func _run() -> void:
 	boss._begin_attack(&"runattack_fase2")
 	boss.animated_sprite.pause()
 	boss.set_physics_process(true)
-	boss.animated_sprite.frame = 9
+	boss.animated_sprite.frame = boss.runattack_quadro_inicial
 	boss._on_frame_changed()
 	await physics_frame
 	await physics_frame
@@ -479,8 +532,10 @@ func _run() -> void:
 	phase2_start_boss._on_frame_changed()
 	_check(
 		phase2_start_boss.explosion_sprite.visible
-		and is_equal_approx(phase2_start_boss.explosion_sprite.modulate.a, 0.25),
-		"transformacao inicial exibe a explosao no quadro 35 com 25 por cento de opacidade"
+		and is_equal_approx(phase2_start_boss.explosion_sprite.modulate.a, 0.25)
+		and phase2_start_boss.explosion_sprite.z_index == phase2_start_boss.animated_sprite.z_index
+		and phase2_start_boss.explosion_sprite.get_index() < phase2_start_boss.animated_sprite.get_index(),
+		"transformacao exibe a explosao no quadro 35, acima do cenario e atras do boss"
 	)
 	phase2_start_boss.animated_sprite.frame = 48
 	phase2_start_boss._on_animation_finished()

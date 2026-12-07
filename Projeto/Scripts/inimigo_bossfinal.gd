@@ -1,11 +1,13 @@
 class_name InimigoBossFinal
 extends CharacterBody2D
 
-enum State { START, IDLE, WALK, ATTACK, ATTACK2, HURT, PHASE_TRANSITION, RUN_ATTACK, DEATH, DEAD }
+enum State { START, IDLE, WALK, ATTACK, ATTACK2, PHASE_TRANSITION, RUN_ATTACK, DEATH, DEAD }
 enum CombatPhase { FASE_1, FASE_2 }
 enum AttackSequenceState { INITIAL, AFTER_ATTACK, FORCE_ATTACK2 }
 
 const DEATH_EXPLOSION_FRAME := 35
+const DAMAGE_FLASH_DURATION := 0.12
+const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 
 @export_group("Vida e dano")
 @export_range(1, 100, 1) var vida_fase1 := 30
@@ -14,7 +16,6 @@ const DEATH_EXPLOSION_FRAME := 35
 @export_range(0, 100, 1) var dano_attack2 := 1
 @export_range(0, 100, 1) var dano_runattack := 1
 @export_range(0, 10, 1) var dano_contato := 1
-@export_range(0.0, 5.0, 0.05, "suffix:s") var intervalo_protecao_apos_dois_golpes := 1.0
 @export_group("Inicializacao")
 @export_enum("Fase 1", "Fase 2") var fase_inicial: int = CombatPhase.FASE_1
 
@@ -52,10 +53,8 @@ const DEATH_EXPLOSION_FRAME := 35
 @export var ajuste_hitbox_corpo := Vector2.ZERO
 @export var tamanho_corpo_idle_fase1 := Vector2(74.0, 78.0)
 @export var tamanho_corpo_ataque_fase1 := Vector2(74.0, 78.0)
-@export var tamanho_corpo_hurt_fase1 := Vector2(70.0, 76.0)
 @export var tamanho_corpo_idle_fase2 := Vector2(78.0, 82.0)
 @export var tamanho_corpo_ataque_fase2 := Vector2(78.0, 82.0)
-@export var tamanho_corpo_hurt_fase2 := Vector2(74.0, 80.0)
 
 @export_group("Hitboxes ofensivas")
 @export var tamanho_hitbox_attack_fase1 := Vector2(76.0, 88.0)
@@ -66,7 +65,7 @@ const DEATH_EXPLOSION_FRAME := 35
 
 @export_group("Efeito da transicao")
 @export_range(0.0, 1.0, 0.01) var opacidade_explosao := 0.25
-@export var deslocamento_explosao := Vector2(0.0, 18.0)
+@export var deslocamento_explosao := Vector2(0.0, -66.0)
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
@@ -85,14 +84,14 @@ var facing_left := true
 var attack_cooldown := 0.0
 var attack_sequence_state: AttackSequenceState = AttackSequenceState.INITIAL
 var ataques_normais_fase2 := 0
-var damage_protection_timer := 0.0
-var accepted_hits_before_protection := 0
 var run_travelled := 0.0
 var run_direction := 1.0
 var transition_explosion_played := false
 var battle_stopped := false
 var _body_rectangle: RectangleShape2D
 var _frame_foot_anchor_cache: Dictionary = {}
+var damage_flash_material: ShaderMaterial
+var damage_flash_tween: Tween
 
 signal health_changed(current_health: int, maximum_health: int)
 signal phase_changed(phase_number: int)
@@ -104,6 +103,7 @@ func _ready() -> void:
 	add_to_group("chefe_final")
 	collision_layer = 8
 	collision_mask = 1
+	_setup_damage_flash()
 	health = vida_fase1
 	max_health = vida_fase1
 	attack_cooldown = atraso_ataque_inicial
@@ -116,8 +116,8 @@ func _ready() -> void:
 
 	# Estas animações são ações completas. Os estados de repouso e caminhada repetem.
 	for animation_name in [
-		&"start", &"attack", &"attack2", &"hurt", &"morte", &"explosão",
-		&"attack_fase2", &"attack2_fase2", &"hurt_fase2", &"morte_fase2", &"runattack_fase2"
+		&"start", &"attack", &"attack2", &"morte", &"explosão",
+		&"attack_fase2", &"attack2_fase2", &"morte_fase2", &"runattack_fase2"
 	]:
 		animated_sprite.sprite_frames.set_animation_loop(animation_name, false)
 	animated_sprite.sprite_frames.set_animation_loop(&"idle", true)
@@ -133,6 +133,10 @@ func _ready() -> void:
 	explosion_sprite.animation_finished.connect(_on_explosion_finished)
 	explosion_sprite.modulate = Color(1.0, 1.0, 1.0, opacidade_explosao)
 	explosion_sprite.position = deslocamento_explosao
+	# Mantem o efeito na camada do boss, mas desenha-o antes do sprite principal.
+	# Um z_index menor que o da arena colocava a explosao atras do cenario inteiro.
+	explosion_sprite.z_index = animated_sprite.z_index
+	move_child(explosion_sprite, animated_sprite.get_index())
 	explosion_sprite.hide()
 	attack_area.deactivate()
 	contact_area.collision_layer = 0
@@ -158,15 +162,11 @@ func _physics_process(delta: float) -> void:
 
 	_update_body_hitbox()
 	_apply_gravity(delta)
-	if damage_protection_timer > 0.0:
-		damage_protection_timer = maxf(damage_protection_timer - delta, 0.0)
-		if damage_protection_timer <= 0.0:
-			accepted_hits_before_protection = 0
 	match state:
 		State.START, State.PHASE_TRANSITION, State.DEATH:
 			velocity.x = 0.0
 			move_and_slide()
-		State.ATTACK, State.ATTACK2, State.HURT:
+		State.ATTACK, State.ATTACK2:
 			velocity.x = 0.0
 			move_and_slide()
 		State.RUN_ATTACK:
@@ -185,6 +185,28 @@ func _apply_gravity(delta: float) -> void:
 		velocity.y = 0.0
 
 
+func _setup_damage_flash() -> void:
+	damage_flash_material = ShaderMaterial.new()
+	damage_flash_material.shader = HIT_FLASH_SHADER
+	damage_flash_material.set_shader_parameter("flash_amount", 0.0)
+	animated_sprite.material = damage_flash_material
+
+
+func _flash_white() -> void:
+	if damage_flash_material == null:
+		return
+	if damage_flash_tween != null and damage_flash_tween.is_running():
+		damage_flash_tween.kill()
+	damage_flash_material.set_shader_parameter("flash_amount", 1.0)
+	damage_flash_tween = create_tween()
+	damage_flash_tween.tween_method(_set_damage_flash, 1.0, 0.0, DAMAGE_FLASH_DURATION)
+
+
+func _set_damage_flash(amount: float) -> void:
+	if damage_flash_material != null:
+		damage_flash_material.set_shader_parameter("flash_amount", amount)
+
+
 func _process_combat_movement(delta: float) -> void:
 	attack_cooldown = maxf(attack_cooldown - delta, 0.0)
 	var player := _get_player()
@@ -199,10 +221,7 @@ func _process_combat_movement(delta: float) -> void:
 	if distance_x > 2.0:
 		_set_facing(offset.x < 0.0)
 
-	var player_in_attack_range := (
-		distance_x <= alcance_ataque
-		and _get_vertical_gap_to_player(player) <= tolerancia_vertical_ataque
-	)
+	var player_in_attack_range := _player_is_in_attack_range(player)
 	if phase == CombatPhase.FASE_2 and ataques_normais_fase2 >= 3 and player_in_attack_range:
 		_begin_attack(&"runattack_fase2")
 		move_and_slide()
@@ -220,6 +239,13 @@ func _process_combat_movement(delta: float) -> void:
 		velocity.x = 0.0
 		_set_state_animation(State.IDLE, &"idle")
 	move_and_slide()
+
+
+func _player_is_in_attack_range(player: Node2D) -> bool:
+	return (
+		absf(player.global_position.x - global_position.x) <= alcance_ataque
+		and _get_vertical_gap_to_player(player) <= tolerancia_vertical_ataque
+	)
 
 
 func _start_normal_attack() -> void:
@@ -345,35 +371,15 @@ func _on_contact_area_body_entered(body: Node2D) -> void:
 func take_damage(amount: int = 1, _attacker: Node2D = null) -> void:
 	if amount <= 0 or state in [State.START, State.PHASE_TRANSITION, State.DEATH, State.DEAD] or battle_stopped:
 		return
-	if damage_protection_timer > 0.0:
-		return
-	var attack_was_playing := state in [State.ATTACK, State.ATTACK2, State.RUN_ATTACK]
 	health = maxi(health - amount, 0)
 	health_changed.emit(health, max_health)
-	accepted_hits_before_protection += 1
-	if accepted_hits_before_protection >= 2:
-		accepted_hits_before_protection = 0
-		damage_protection_timer = intervalo_protecao_apos_dois_golpes
+	_flash_white()
 	if health == 0:
 		if phase == CombatPhase.FASE_1:
 			_begin_phase_transition()
 		else:
 			_begin_final_death()
 		return
-
-	if not attack_was_playing:
-		_play_hurt_animation()
-
-
-func _play_hurt_animation() -> void:
-	state = State.HURT
-	velocity.x = 0.0
-	attack_area.deactivate()
-	animated_sprite.stop()
-	animated_sprite.play(_phase_animation(&"hurt"))
-	animated_sprite.frame = 0
-	animated_sprite.frame_progress = 0.0
-
 
 func _begin_phase_transition() -> void:
 	state = State.PHASE_TRANSITION
@@ -391,8 +397,6 @@ func _start_phase2() -> void:
 	attack_cooldown = atraso_ataque_inicial
 	attack_sequence_state = AttackSequenceState.INITIAL
 	ataques_normais_fase2 = 0
-	damage_protection_timer = 0.0
-	accepted_hits_before_protection = 0
 	state = State.IDLE
 	_set_collision_enabled(true)
 	phase_changed.emit(2)
@@ -433,10 +437,6 @@ func _on_animation_finished() -> void:
 				animated_sprite.play(&"idle")
 		State.ATTACK, State.ATTACK2, State.RUN_ATTACK:
 			_finish_action()
-		State.HURT:
-			state = State.IDLE
-			attack_cooldown = _next_attack_interval()
-			animated_sprite.play(_phase_animation(&"idle"))
 		State.PHASE_TRANSITION:
 			if animated_sprite.animation == &"morte":
 				_start_phase2()
@@ -452,7 +452,8 @@ func _on_explosion_finished() -> void:
 
 func _play_transition_explosion() -> void:
 	explosion_sprite.modulate = Color(1.0, 1.0, 1.0, opacidade_explosao)
-	explosion_sprite.position = deslocamento_explosao
+	var deslocamento_horizontal := 10.0 if not facing_left else -10.0
+	explosion_sprite.position = deslocamento_explosao + Vector2(deslocamento_horizontal, 0.0)
 	explosion_sprite.show()
 	explosion_sprite.play(&"explosão")
 
@@ -488,8 +489,6 @@ func _update_body_hitbox() -> void:
 		size = tamanho_corpo_idle_fase2
 	if state in [State.ATTACK, State.ATTACK2, State.RUN_ATTACK]:
 		size = tamanho_corpo_ataque_fase1 if phase == CombatPhase.FASE_1 else tamanho_corpo_ataque_fase2
-	elif state == State.HURT:
-		size = tamanho_corpo_hurt_fase1 if phase == CombatPhase.FASE_1 else tamanho_corpo_hurt_fase2
 	_body_rectangle.size = size
 	(contact_shape.shape as RectangleShape2D).size = size
 	var facing_offset := -1.0 if animated_sprite.flip_h else 1.0

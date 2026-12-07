@@ -1035,6 +1035,7 @@ size = Vector2(74, 78)
 scale = Vector2(3.5, 3.5)
 collision_layer = 8
 script = ExtResource("boss_final_script")
+opacidade_explosao = 0.5
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2097990346]
 position = Vector2(-5.9604645e-08, 5.9604645e-08)
@@ -1074,9 +1075,8 @@ position = Vector2(-2, 14)
 shape = SubResource("RectangleShape2D_d3swl")
 
 [node name="ExplosionSprite" type="AnimatedSprite2D" parent="." unique_id=1234978775]
-visible = false
 modulate = Color(1, 1, 1, 0.25)
-z_index = -1
-position = Vector2(0, 18)
+position = Vector2(0, -66)
+scale = Vector2(0.65624994, 1.1176)
 sprite_frames = SubResource("SpriteFrames_d3swl")
 animation = &"explosão"

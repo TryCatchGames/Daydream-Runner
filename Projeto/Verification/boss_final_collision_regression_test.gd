@@ -26,6 +26,10 @@ func _run() -> void:
 	var scene_boss := final_battle.get_node("inimigo_bossfinal") as CharacterBody2D
 	var scene_attack := scene_boss.get_node("AnimatedSprite2D/AttackArea") as Area2D
 	var scene_contact := scene_boss.get_node("AnimatedSprite2D/ContactArea") as Area2D
+	_check(
+		is_equal_approx((scene_boss.get("deslocamento_explosao") as Vector2).y, -66.0),
+		"FaseBatalha carrega o deslocamento vertical da explosao em -66"
+	)
 	_check(scene_player.collision_layer == 4 and scene_player.collision_mask == 11, "jogador mantem as camadas configuradas na cena final")
 	_check(scene_boss.collision_layer == 8, "boss mantem sua camada de colisao na cena final")
 	_check(
@@ -81,9 +85,9 @@ func _run() -> void:
 	_check(boss.attack_area.collision_mask == 4 and boss.contact_area.collision_mask == 4, "hitboxes do boss detectam a camada corporal do jogador")
 	_check(boss.contact_area.monitoring, "hitbox de contato e ativada no combate")
 	var visual_animations: Array[StringName] = [
-		&"start", &"idle", &"walk", &"attack", &"attack2", &"hurt", &"morte",
+		&"start", &"idle", &"walk", &"attack", &"attack2", &"morte",
 		&"idle_fase2", &"walk_fase2", &"attack_fase2", &"attack2_fase2",
-		&"hurt_fase2", &"morte_fase2", &"runattack_fase2"
+		&"morte_fase2", &"runattack_fase2"
 	]
 	for look_left in [false, true]:
 		boss._set_facing(look_left)
@@ -255,8 +259,17 @@ func _run() -> void:
 	player.set("sword_hit_targets", {})
 	player.get_node("SwordHitBox").set("monitoring", true)
 	player.get_node("SwordHitBox/CollisionShape2D").set("disabled", true)
+	var phase1_animation_before_hit := boss.animated_sprite.animation
+	var phase1_frame_before_hit := boss.animated_sprite.frame
 	player.call("_damage_enemy", boss)
-	_check(boss.health == 29 and boss.animated_sprite.animation == &"hurt", "primeira espadada remove exatamente 1 HP e toca hurt")
+	_check(
+		boss.health == 29
+		and boss.state == InimigoBossFinal.State.IDLE
+		and boss.animated_sprite.animation == phase1_animation_before_hit
+		and boss.animated_sprite.frame == phase1_frame_before_hit
+		and is_equal_approx(boss.damage_flash_material.get_shader_parameter("flash_amount"), 1.0),
+		"primeira espadada remove 1 HP e pisca sem trocar a animacao"
+	)
 	player.call("_damage_enemy", boss)
 	_check(boss.health == 29, "a mesma espadada nao remove HP novamente")
 	boss.animated_sprite.pause()
@@ -265,31 +278,33 @@ func _run() -> void:
 	player_sprite.play("Attack2Sword")
 	player_sprite.frame = 3
 	player_sprite.pause()
+	var phase1_animation_before_second_hit := boss.animated_sprite.animation
+	var phase1_frame_before_second_hit := boss.animated_sprite.frame
 	player.call("_damage_enemy", boss)
-	_check(boss.health == 28 and boss.state == InimigoBossFinal.State.HURT, "segunda espadada consecutiva remove 1 HP e toca hurt novamente")
-	_check(boss.animated_sprite.frame == 0 and boss.damage_protection_timer > 0.0, "proteção do boss começa depois de dois golpes e hurt reinicia")
+	_check(
+		boss.health == 28
+		and boss.state == InimigoBossFinal.State.IDLE
+		and boss.animated_sprite.animation == phase1_animation_before_second_hit
+		and boss.animated_sprite.frame == phase1_frame_before_second_hit,
+		"segunda espadada reduz vida sem interromper idle"
+	)
 	player.set("attacking", true)
 	player_sprite.play("Attack1Sword")
 	player_sprite.frame = 3
 	player_sprite.pause()
+	player.set("sword_hit_targets", {})
 	player.call("_damage_enemy", boss)
-	_check(boss.health == 28, "golpes durante o cooldown do boss nao reduzem a vida")
-	boss.set_physics_process(true)
-	for frame in 65:
-		await physics_frame
-	_check(is_zero_approx(boss.damage_protection_timer), "cooldown de protecao do boss termina")
-	boss._on_animation_finished()
+	_check(boss.health == 27 and boss.state == InimigoBossFinal.State.IDLE, "terceira espadada tambem pisca sem animacao de hurt")
 	player.set("attacking", true)
 	player_sprite.play("Attack2Sword")
 	player_sprite.frame = 3
 	player_sprite.pause()
+	player.set("sword_hit_targets", {})
 	player.call("_damage_enemy", boss)
-	_check(boss.health == 27 and boss.animated_sprite.animation == &"hurt", "boss volta a receber 1 HP de dano apos o cooldown")
+	_check(boss.health == 26 and boss.animated_sprite.animation == phase1_animation_before_hit, "boss continua recebendo dano sem animacao de hurt")
 	boss.set_physics_process(false)
 
 	boss.health = 1
-	boss.damage_protection_timer = 0.0
-	boss.accepted_hits_before_protection = 0
 	boss.take_damage(1, player)
 	_check(boss.state == InimigoBossFinal.State.PHASE_TRANSITION and not boss.attack_area.monitoring, "transicao desativa ataques ofensivos")
 	for frame in 2:
@@ -314,7 +329,13 @@ func _run() -> void:
 	player_sprite.pause()
 	player.set("sword_hit_targets", {})
 	player.call("_damage_enemy", boss)
-	_check(boss.health == 39 and boss.animated_sprite.animation == &"hurt_fase2", "espadada na fase 2 remove exatamente 1 HP")
+	_check(
+		boss.health == 39
+		and boss.state == InimigoBossFinal.State.IDLE
+		and boss.animated_sprite.animation == &"idle_fase2"
+		and is_equal_approx(boss.damage_flash_material.get_shader_parameter("flash_amount"), 1.0),
+		"espadada na fase 2 remove 1 HP e pisca sem trocar idle_fase2"
+	)
 	player.call("_damage_enemy", boss)
 	_check(boss.health == 39, "a mesma espadada na fase 2 conta uma vez")
 	player.set("attacking", true)
@@ -322,7 +343,7 @@ func _run() -> void:
 	player_sprite.frame = 3
 	player_sprite.pause()
 	player.call("_damage_enemy", boss)
-	_check(boss.health == 38 and boss.animated_sprite.animation == &"hurt_fase2" and boss.animated_sprite.frame == 0, "segundo golpe da fase 2 reinicia hurt_fase2")
+	_check(boss.health == 38 and boss.state == InimigoBossFinal.State.IDLE and boss.animated_sprite.animation == &"idle_fase2", "segundo golpe da fase 2 nao altera a animacao de combate")
 
 	print("BOSS_FINAL_COLLISION: %d verificacoes, %d falhas" % [checks, failures])
 	player.audio_hurt.stop()

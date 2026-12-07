@@ -4,16 +4,16 @@ const Leaderboard := preload("res://Scripts/leaderboard.gd")
 const PlayerController := preload("res://Scripts/player.gd")
 const Results := preload("res://Scenes/Menus/leaderboard_results.tscn")
 const MENU := "res://Scenes/Menus/menu_principal.tscn"
-const PROJECTILES := &"final_boss_projectiles"
 
 @export_range(0, 99999, 1) var points_per_boss_hit := 25
 @onready var player: PlayerController = $Player
-@onready var boss := $ChefeFinal
+@onready var boss: InimigoBossFinal = $ChefeFinal
 @onready var score: ScoreSystem = $HUD/ScoreSystem
 @onready var boss_health: ProgressBar = $BossHUD/Health
 @onready var defeat_screen: Control = $Interface/Defeat
 
 var _ended := false
+var _last_boss_health := 0
 
 
 func _ready() -> void:
@@ -23,10 +23,10 @@ func _ready() -> void:
 	hit.id = &"boss_hit"
 	hit.points = points_per_boss_hit
 	score.sources.append(hit)
-	_update_boss_health(boss.health, boss.vida_maxima)
+	_last_boss_health = boss.health
+	_update_boss_health(boss.health, boss.max_health)
 	boss.health_changed.connect(_on_boss_hit)
-	boss.projectile_fired.connect(func(shot: Area2D) -> void: shot.add_to_group(PROJECTILES))
-	boss.defeated.connect(_on_victory)
+	boss.died.connect(_on_victory)
 	player.died.connect(_on_defeat)
 	%Retry.pressed.connect(_retry)
 	%Menu.pressed.connect(_return_to_menu)
@@ -39,7 +39,9 @@ func _update_boss_health(current: int, maximum: int) -> void:
 
 func _on_boss_hit(current: int, maximum: int) -> void:
 	_update_boss_health(current, maximum)
-	score.award(&"boss_hit")
+	if current < _last_boss_health and not _ended:
+		score.award(&"boss_hit")
+	_last_boss_health = current
 
 
 func _on_victory() -> void:
@@ -52,7 +54,6 @@ func _on_victory() -> void:
 	player.finish_dash()
 	player.set_physics_process(false)
 	player.get_node("PowerUps").clear_effects()
-	_clear_projectiles()
 	$BossHUD.hide()
 	await boss.tree_exited
 	if not is_inside_tree() or is_queued_for_deletion():
@@ -76,18 +77,10 @@ func _on_defeat() -> void:
 	_ended = true
 	score.finish()
 	boss.stop_battle()
-	_clear_projectiles()
 	$BossHUD.hide()
 	%DefeatScore.text = "PONTUAÇÃO %05d" % score.get_score()
 	defeat_screen.show()
 	%Retry.grab_focus()
-
-
-func _clear_projectiles() -> void:
-	for shot: Node in get_tree().get_nodes_in_group(PROJECTILES):
-		# Um contato já enfileirado pela física pode chegar antes do queue_free.
-		shot.set("acertou_jogador", true)
-		shot.queue_free()
 
 
 func _unhandled_input(event: InputEvent) -> void:

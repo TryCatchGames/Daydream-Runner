@@ -98,3 +98,4 @@ position = Vector2(510, 422)
 position = Vector2(1053, 234)
 scale = Vector2(2.5, 2.5)
 fase_inicial = 1
+deslocamento_explosao = Vector2(-10, -66)

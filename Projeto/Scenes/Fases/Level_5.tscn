@@ -1,12 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dhhemdhj5lrye"]
 
-[ext_resource type="Script" path="res://Scripts/level_5.gd" id="1_level"]
-[ext_resource type="PackedScene" path="res://Scenes/Personagens/player.tscn" id="2_player"]
-[ext_resource type="PackedScene" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="3_demon"]
-[ext_resource type="Script" path="res://Scripts/chefe_final_provisorio.gd" id="4_boss"]
-[ext_resource type="PackedScene" path="res://Scenes/Menus/hud.tscn" id="5_hud"]
-[ext_resource type="AudioStream" path="res://Sound Effects/BossBattle.mp3" id="6_music"]
-[ext_resource type="FontFile" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="7_font"]
+[ext_resource type="Script" uid="uid://bm3ble8x55cc" path="res://Scripts/level_5.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://b4ck5asjlu7om" path="res://Scenes/Personagens/inimigo_bossfinal.tscn" id="4_f3yyd"]
+[ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="5_hud"]
+[ext_resource type="AudioStream" uid="uid://bdijn4agy1i0n" path="res://Sound Effects/BossBattle.mp3" id="6_music"]
+[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="7_font"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="8_lighting"]
 
 [sub_resource type="Gradient" id="Sunset"]
@@ -43,6 +42,10 @@ bg_color = Color(0.92, 0.36, 0.38, 1)
 border_width_top = 3
 border_color = Color(1, 0.57, 0.49, 1)
 
+[sub_resource type="Theme" id="Arcade"]
+default_font = ExtResource("7_font")
+default_font_size = 14
+
 [sub_resource type="StyleBoxFlat" id="DefeatPanel"]
 content_margin_left = 25.0
 content_margin_top = 25.0
@@ -55,31 +58,27 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.76, 0.45, 0.45, 1)
 
-[sub_resource type="Theme" id="Arcade"]
-default_font = ExtResource("7_font")
-default_font_size = 14
-
-[node name="Level_5" type="Node2D"]
+[node name="Level_5" type="Node2D" unique_id=1185356691]
 script = ExtResource("1_level")
 
-[node name="IluminacaoSolar" parent="." instance=ExtResource("8_lighting")]
+[node name="IluminacaoSolar" parent="." unique_id=750108338 instance=ExtResource("8_lighting")]
 cor_ambiente = Color(1, 0.92, 0.82, 1)
 cor_sol = Color(1, 0.8, 0.59, 1)
 energia_sol = 0.16
 rotacao_sol_graus = 30.0
 
-[node name="Room" type="Node2D" parent="."]
+[node name="Room" type="Node2D" parent="." unique_id=326366189]
 z_index = -20
 
-[node name="Wall" type="Polygon2D" parent="Room"]
-color = Color(0.30, 0.17, 0.24, 1)
+[node name="Wall" type="Polygon2D" parent="Room" unique_id=1070261396]
+color = Color(0.3, 0.17, 0.24, 1)
 polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 720, 0, 720)
 
-[node name="Recess" type="Polygon2D" parent="Room"]
+[node name="Recess" type="Polygon2D" parent="Room" unique_id=1085007297]
 color = Color(0.16, 0.09, 0.17, 1)
 polygon = PackedVector2Array(97, 83, 1183, 83, 1183, 552, 97, 552)
 
-[node name="Sky" type="TextureRect" parent="Room"]
+[node name="Sky" type="TextureRect" parent="Room" unique_id=11369394]
 offset_left = 122.0
 offset_top = 106.0
 offset_right = 1158.0
@@ -88,76 +87,76 @@ mouse_filter = 2
 texture = SubResource("Sky")
 expand_mode = 1
 
-[node name="Sun" type="Polygon2D" parent="Room"]
+[node name="Sun" type="Polygon2D" parent="Room" unique_id=1594115610]
 color = Color(1, 0.81, 0.54, 1)
 polygon = PackedVector2Array(886, 270, 914, 270, 914, 278, 930, 278, 930, 288, 939, 288, 939, 322, 930, 322, 930, 333, 914, 333, 914, 341, 886, 341, 886, 333, 870, 333, 870, 322, 861, 322, 861, 288, 870, 288, 870, 278, 886, 278)
 
-[node name="HighCloud" type="Polygon2D" parent="Room"]
+[node name="HighCloud" type="Polygon2D" parent="Room" unique_id=668412380]
 color = Color(1, 0.67, 0.58, 0.48)
 polygon = PackedVector2Array(204, 229, 240, 229, 240, 222, 293, 222, 293, 216, 347, 216, 347, 223, 416, 223, 416, 229, 468, 229, 468, 237, 204, 237)
 
-[node name="LowCloud" type="Polygon2D" parent="Room"]
+[node name="LowCloud" type="Polygon2D" parent="Room" unique_id=603184637]
 color = Color(1, 0.74, 0.63, 0.52)
 polygon = PackedVector2Array(766, 350, 814, 350, 814, 344, 876, 344, 876, 350, 958, 350, 958, 355, 1016, 355, 1016, 361, 766, 361)
 
-[node name="DistantHouses" type="Polygon2D" parent="Room"]
+[node name="DistantHouses" type="Polygon2D" parent="Room" unique_id=1518119990]
 color = Color(0.47, 0.25, 0.36, 1)
 polygon = PackedVector2Array(122, 445, 168, 445, 168, 418, 222, 387, 287, 423, 287, 456, 341, 456, 341, 435, 389, 402, 441, 437, 441, 450, 507, 450, 507, 427, 556, 395, 617, 427, 617, 457, 682, 457, 682, 433, 729, 404, 780, 434, 780, 452, 838, 452, 838, 431, 889, 399, 938, 430, 938, 449, 991, 449, 991, 422, 1048, 394, 1110, 422, 1110, 442, 1158, 442, 1158, 533, 122, 533)
 
-[node name="Roofline" type="Polygon2D" parent="Room"]
-color = Color(0.30, 0.15, 0.25, 1)
+[node name="Roofline" type="Polygon2D" parent="Room" unique_id=639626463]
+color = Color(0.3, 0.15, 0.25, 1)
 polygon = PackedVector2Array(122, 477, 194, 466, 258, 473, 336, 455, 386, 470, 499, 482, 590, 471, 652, 480, 742, 461, 802, 476, 880, 476, 980, 459, 1070, 469, 1158, 466, 1158, 548, 122, 548)
 
-[node name="WindowMullions" type="Polygon2D" parent="Room"]
+[node name="WindowMullions" type="Polygon2D" parent="Room" unique_id=1970069407]
 color = Color(0.21, 0.11, 0.18, 1)
 polygon = PackedVector2Array(630, 103, 650, 103, 650, 306, 1158, 306, 1158, 318, 650, 318, 650, 530, 630, 530, 630, 318, 122, 318, 122, 306, 630, 306)
 
-[node name="Sill" type="Polygon2D" parent="Room"]
-color = Color(0.50, 0.26, 0.29, 1)
+[node name="Sill" type="Polygon2D" parent="Room" unique_id=1580914354]
+color = Color(0.5, 0.26, 0.29, 1)
 polygon = PackedVector2Array(79, 523, 1201, 523, 1201, 537, 1184, 554, 96, 554, 79, 537)
 
-[node name="Floorboards" type="Polygon2D" parent="Room"]
+[node name="Floorboards" type="Polygon2D" parent="Room" unique_id=1529207652]
 color = Color(0.38, 0.19, 0.21, 1)
 polygon = PackedVector2Array(0, 607, 1280, 607, 1280, 720, 0, 720)
 
-[node name="BoardSeam" type="Polygon2D" parent="Room"]
+[node name="BoardSeam" type="Polygon2D" parent="Room" unique_id=552697276]
 color = Color(0.61, 0.32, 0.28, 1)
 polygon = PackedVector2Array(0, 615, 1280, 615, 1280, 619, 0, 619)
 
-[node name="BoardRows" type="Polygon2D" parent="Room"]
+[node name="BoardRows" type="Polygon2D" parent="Room" unique_id=234055191]
 color = Color(0.27, 0.13, 0.18, 1)
 polygon = PackedVector2Array(0, 648, 438, 648, 478, 618, 485, 618, 445, 648, 1280, 648, 1280, 653, 983, 653, 1059, 687, 1280, 687, 1280, 692, 0, 692, 0, 687, 1048, 687, 973, 653, 0, 653)
 
-[node name="Floor" type="StaticBody2D" parent="."]
+[node name="Floor" type="StaticBody2D" parent="." unique_id=1418042957]
 position = Vector2(640, 655)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=242814349]
 shape = SubResource("Floor")
 
-[node name="WallLeft" type="StaticBody2D" parent="."]
+[node name="WallLeft" type="StaticBody2D" parent="." unique_id=1469971675]
 position = Vector2(22, 360)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft" unique_id=58253744]
 shape = SubResource("Wall")
 
-[node name="WallRight" type="StaticBody2D" parent="."]
+[node name="WallRight" type="StaticBody2D" parent="." unique_id=1271400434]
 position = Vector2(1258, 360)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight" unique_id=1192123111]
 shape = SubResource("Wall")
 
-[node name="Player" parent="." instance=ExtResource("2_player")]
+[node name="Player" parent="." unique_id=333973571 instance=ExtResource("2_player")]
 position = Vector2(260, 615)
 scale = Vector2(2.4, 2.4)
+collision_layer = 4
+collision_mask = 11
 shuriken_enabled = true
 
-[node name="ChefeFinal" parent="." instance=ExtResource("3_demon")]
-position = Vector2(958, 494)
-scale = Vector2(1.75, 1.75)
-script = ExtResource("4_boss")
-vida_maxima = 14
+[node name="ChefeFinal" parent="." unique_id=962925367 instance=ExtResource("4_f3yyd")]
+position = Vector2(909.99994, 429.99997)
+slide_on_ceiling = false
 
-[node name="Music" type="AudioStreamPlayer" parent="."]
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=416119609]
 process_mode = 3
 stream = ExtResource("6_music")
 volume_db = -10.0
@@ -165,83 +164,87 @@ autoplay = true
 bus = &"Music"
 parameters/looping = true
 
-[node name="HUD" parent="." instance=ExtResource("5_hud")]
+[node name="HUD" parent="." unique_id=1057701878 instance=ExtResource("5_hud")]
 
-[node name="BossHUD" type="CanvasLayer" parent="."]
+[node name="BossHUD" type="CanvasLayer" parent="." unique_id=895952041]
 layer = 2
 
-[node name="Title" type="Label" parent="BossHUD"]
+[node name="Title" type="Label" parent="BossHUD" unique_id=977948102]
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -200.0
-offset_right = 200.0
 offset_top = 22.0
+offset_right = 200.0
 offset_bottom = 43.0
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(1, 0.85, 0.72, 1)
 theme_override_colors/font_outline_color = Color(0.18, 0.09, 0.18, 1)
 theme_override_constants/outline_size = 6
-text = "DEMÔNIO VOADOR"
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 14
+text = "BOSS FINAL"
 horizontal_alignment = 1
 
-[node name="Health" type="ProgressBar" parent="BossHUD"]
+[node name="Health" type="ProgressBar" parent="BossHUD" unique_id=881521430]
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -180.0
-offset_right = 180.0
 offset_top = 49.0
+offset_right = 180.0
 offset_bottom = 63.0
 theme_override_styles/background = SubResource("BossBar")
 theme_override_styles/fill = SubResource("BossLife")
 show_percentage = false
 
-[node name="Interface" type="CanvasLayer" parent="."]
+[node name="Interface" type="CanvasLayer" parent="." unique_id=828354888]
 layer = 3
 
-[node name="Defeat" type="ColorRect" parent="Interface"]
+[node name="Defeat" type="ColorRect" parent="Interface" unique_id=1696398414]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.035, 0.02, 0.05, 0.82)
 theme = SubResource("Arcade")
+color = Color(0.035, 0.02, 0.05, 0.82)
 
-[node name="Center" type="CenterContainer" parent="Interface/Defeat"]
+[node name="Center" type="CenterContainer" parent="Interface/Defeat" unique_id=1970044424]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Interface/Defeat/Center"]
+[node name="Panel" type="PanelContainer" parent="Interface/Defeat/Center" unique_id=1481039108]
 layout_mode = 2
 theme_override_styles/panel = SubResource("DefeatPanel")
 
-[node name="Content" type="VBoxContainer" parent="Interface/Defeat/Center/Panel"]
+[node name="Content" type="VBoxContainer" parent="Interface/Defeat/Center/Panel" unique_id=1028958444]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="Title" type="Label" parent="Interface/Defeat/Center/Panel/Content"]
+[node name="Title" type="Label" parent="Interface/Defeat/Center/Panel/Content" unique_id=1215653745]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.74, 0.56, 1)
 theme_override_font_sizes/font_size = 24
 text = "FIM DE JOGO"
 horizontal_alignment = 1
 
-[node name="DefeatScore" type="Label" parent="Interface/Defeat/Center/Panel/Content"]
+[node name="DefeatScore" type="Label" parent="Interface/Defeat/Center/Panel/Content" unique_id=536578036]
 unique_name_in_owner = true
 layout_mode = 2
 text = "PONTUAÇÃO 00000"
 horizontal_alignment = 1
 
-[node name="Retry" type="Button" parent="Interface/Defeat/Center/Panel/Content"]
+[node name="Retry" type="Button" parent="Interface/Defeat/Center/Panel/Content" unique_id=1622566625]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 42)
 layout_mode = 2
 focus_neighbor_bottom = NodePath("../Menu")
 text = "TENTAR DE NOVO"
 
-[node name="Menu" type="Button" parent="Interface/Defeat/Center/Panel/Content"]
+[node name="Menu" type="Button" parent="Interface/Defeat/Center/Panel/Content" unique_id=361855168]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 42)
 layout_mode = 2
