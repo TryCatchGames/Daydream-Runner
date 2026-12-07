@@ -1004,16 +1004,16 @@ animations = [{
 "speed": 12.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_d3swl"]
-size = Vector2(74, 78)
-
 [sub_resource type="RectangleShape2D" id="BossAttackShape"]
-size = Vector2(82, 58)
+size = Vector2(76, 88)
 
 [sub_resource type="RectangleShape2D" id="BossRunAttackShape"]
-size = Vector2(92, 68)
+size = Vector2(76, 84)
 
 [sub_resource type="RectangleShape2D" id="BossContactShape"]
+size = Vector2(74, 78)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d3swl"]
 size = Vector2(74, 78)
 
 [node name="inimigo_bossfinal" type="CharacterBody2D" unique_id=962925367]
@@ -1022,38 +1022,41 @@ collision_layer = 8
 script = ExtResource("boss_final_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2097990346]
-position = Vector2(-107.99999, -21.714285)
+position = Vector2(-5.9604645e-08, 5.9604645e-08)
 sprite_frames = SubResource("SpriteFrames_d3swl")
-animation = &"attack"
+animation = &"idle"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1798641322]
-position = Vector2(-2, 14)
-shape = SubResource("RectangleShape2D_d3swl")
-
-[node name="AttackArea" type="Area2D" parent="." unique_id=1629073699]
+[node name="AttackArea" type="Area2D" parent="AnimatedSprite2D" unique_id=1629073699]
 collision_layer = 0
 collision_mask = 4
 monitoring = false
 script = ExtResource("boss_hitbox_script")
 
-[node name="AttackShape" type="CollisionShape2D" parent="AttackArea" unique_id=502676616]
-position = Vector2(54, 24)
+[node name="AttackShape" type="CollisionShape2D" parent="AnimatedSprite2D/AttackArea" unique_id=502676616]
+position = Vector2(37.999996, -43.999996)
+scale = Vector2(0.99999976, 0.99999976)
 shape = SubResource("BossAttackShape")
 disabled = true
 
-[node name="RunAttackShape" type="CollisionShape2D" parent="AttackArea" unique_id=144879952]
-position = Vector2(54, 24)
+[node name="RunAttackShape" type="CollisionShape2D" parent="AnimatedSprite2D/AttackArea" unique_id=144879952]
+position = Vector2(34, -40)
+scale = Vector2(0.99999994, 0.99999994)
 shape = SubResource("BossRunAttackShape")
 disabled = true
 
-[node name="ContactArea" type="Area2D" parent="." unique_id=1101617503]
+[node name="ContactArea" type="Area2D" parent="AnimatedSprite2D" unique_id=1101617503]
 collision_layer = 0
 collision_mask = 4
 monitoring = false
 
-[node name="ContactShape" type="CollisionShape2D" parent="ContactArea" unique_id=340439034]
-position = Vector2(-2, 14)
+[node name="ContactShape" type="CollisionShape2D" parent="AnimatedSprite2D/ContactArea" unique_id=340439034]
+position = Vector2(0, -39)
+scale = Vector2(0.99999994, 0.99999994)
 shape = SubResource("BossContactShape")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1798641322]
+position = Vector2(-2, 14)
+shape = SubResource("RectangleShape2D_d3swl")
 
 [node name="ExplosionSprite" type="AnimatedSprite2D" parent="." unique_id=1234978775]
 visible = false

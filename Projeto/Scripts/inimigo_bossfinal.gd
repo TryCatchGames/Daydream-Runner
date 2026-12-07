@@ -3,6 +3,7 @@ extends CharacterBody2D
 
 enum State { START, IDLE, WALK, ATTACK, ATTACK2, HURT, PHASE_TRANSITION, RUN_ATTACK, DEATH, DEAD }
 enum CombatPhase { FASE_1, FASE_2 }
+enum AttackSequenceState { INITIAL, AFTER_ATTACK, FORCE_ATTACK2 }
 
 const DEATH_EXPLOSION_FRAME := 35
 
@@ -15,15 +16,15 @@ const DEATH_EXPLOSION_FRAME := 35
 @export_range(0, 10, 1) var dano_contato := 1
 @export_range(0.0, 5.0, 0.05, "suffix:s") var intervalo_protecao_apos_dois_golpes := 1.0
 
-@export_group("Pesos e intervalo dos ataques")
-@export_range(0.0, 100.0, 0.1) var peso_attack_fase1 := 1.0
-@export_range(0.0, 100.0, 0.1) var peso_attack2_fase1 := 3.0
-@export_range(0.0, 100.0, 0.1) var peso_attack_fase2 := 1.0
-@export_range(0.0, 100.0, 0.1) var peso_attack2_fase2 := 3.0
+@export_group("Probabilidades dos ataques normais")
+@export_range(0.0, 1.0, 0.001) var chance_attack_inicial := 2.0 / 3.0
+@export_range(0.0, 1.0, 0.01) var chance_attack_apos_attack := 0.5
+@export_group("Alcance dos ataques normais")
+@export_range(0.0, 200.0, 1.0, "suffix:px") var alcance_adicional_hitboxes_normais := 50.0
+@export_group("Intervalo entre ataques")
 @export_range(0.0, 10.0, 0.05, "suffix:s") var intervalo_ataque_min := 0.35
 @export_range(0.0, 10.0, 0.05, "suffix:s") var intervalo_ataque_max := 0.65
 @export_range(0.0, 10.0, 0.05, "suffix:s") var atraso_ataque_inicial := 0.0
-@export_range(0.1, 60.0, 0.1, "suffix:s") var intervalo_runattack := 15.0
 
 @export_group("Movimento")
 @export_range(0.0, 600.0, 1.0, "suffix:px/s") var velocidade_caminhada := 90.0
@@ -46,7 +47,7 @@ const DEATH_EXPLOSION_FRAME := 35
 @export_range(0, 24, 1) var runattack_quadro_final := 24
 
 @export_group("Hitboxes do corpo")
-@export var posicao_hitbox_corpo := Vector2(-2.0, 14.0)
+@export var ajuste_hitbox_corpo := Vector2.ZERO
 @export var tamanho_corpo_idle_fase1 := Vector2(74.0, 78.0)
 @export var tamanho_corpo_ataque_fase1 := Vector2(74.0, 78.0)
 @export var tamanho_corpo_hurt_fase1 := Vector2(70.0, 76.0)
@@ -55,12 +56,11 @@ const DEATH_EXPLOSION_FRAME := 35
 @export var tamanho_corpo_hurt_fase2 := Vector2(74.0, 80.0)
 
 @export_group("Hitboxes ofensivas")
-@export var tamanho_hitbox_attack_fase1 := Vector2(82.0, 58.0)
-@export var tamanho_hitbox_attack2_fase1 := Vector2(76.0, 64.0)
-@export var tamanho_hitbox_attack_fase2 := Vector2(86.0, 62.0)
-@export var tamanho_hitbox_attack2_fase2 := Vector2(80.0, 68.0)
-@export var tamanho_hitbox_runattack := Vector2(92.0, 68.0)
-@export var deslocamento_hitbox_ofensiva := Vector2(54.0, 24.0)
+@export var tamanho_hitbox_attack_fase1 := Vector2(76.0, 88.0)
+@export var tamanho_hitbox_attack2_fase1 := Vector2(66.0, 88.0)
+@export var tamanho_hitbox_attack_fase2 := Vector2(84.0, 88.0)
+@export var tamanho_hitbox_attack2_fase2 := Vector2(66.0, 88.0)
+@export var tamanho_hitbox_runattack := Vector2(76.0, 84.0)
 
 @export_group("Efeito da transicao")
 @export_range(0.0, 1.0, 0.01) var opacidade_explosao := 0.25
@@ -68,11 +68,11 @@ const DEATH_EXPLOSION_FRAME := 35
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
-@onready var attack_area: BossFinalHitbox = $AttackArea
-@onready var attack_shape: CollisionShape2D = $AttackArea/AttackShape
-@onready var run_attack_shape: CollisionShape2D = $AttackArea/RunAttackShape
-@onready var contact_area: Area2D = $ContactArea
-@onready var contact_shape: CollisionShape2D = $ContactArea/ContactShape
+@onready var attack_area: BossFinalHitbox = $AnimatedSprite2D/AttackArea
+@onready var attack_shape: CollisionShape2D = $AnimatedSprite2D/AttackArea/AttackShape
+@onready var run_attack_shape: CollisionShape2D = $AnimatedSprite2D/AttackArea/RunAttackShape
+@onready var contact_area: Area2D = $AnimatedSprite2D/ContactArea
+@onready var contact_shape: CollisionShape2D = $AnimatedSprite2D/ContactArea/ContactShape
 @onready var explosion_sprite: AnimatedSprite2D = $ExplosionSprite
 
 var health := 30
@@ -81,7 +81,8 @@ var phase: CombatPhase = CombatPhase.FASE_1
 var state: State = State.START
 var facing_left := true
 var attack_cooldown := 0.0
-var runattack_timer := 15.0
+var attack_sequence_state: AttackSequenceState = AttackSequenceState.INITIAL
+var ataques_normais_fase2 := 0
 var damage_protection_timer := 0.0
 var accepted_hits_before_protection := 0
 var run_travelled := 0.0
@@ -89,6 +90,7 @@ var run_direction := 1.0
 var transition_explosion_played := false
 var battle_stopped := false
 var _body_rectangle: RectangleShape2D
+var _frame_foot_anchor_cache: Dictionary = {}
 
 signal health_changed(current_health: int, maximum_health: int)
 signal phase_changed(phase_number: int)
@@ -146,13 +148,12 @@ func _physics_process(delta: float) -> void:
 	if battle_stopped or state == State.DEAD:
 		return
 
+	_update_body_hitbox()
 	_apply_gravity(delta)
 	if damage_protection_timer > 0.0:
 		damage_protection_timer = maxf(damage_protection_timer - delta, 0.0)
 		if damage_protection_timer <= 0.0:
 			accepted_hits_before_protection = 0
-	if phase == CombatPhase.FASE_2 and state not in [State.DEATH, State.DEAD]:
-		runattack_timer = maxf(runattack_timer - delta, 0.0)
 	match state:
 		State.START, State.PHASE_TRANSITION, State.DEATH:
 			velocity.x = 0.0
@@ -194,17 +195,13 @@ func _process_combat_movement(delta: float) -> void:
 		distance_x <= alcance_ataque
 		and _get_vertical_gap_to_player(player) <= tolerancia_vertical_ataque
 	)
-	if (
-		phase == CombatPhase.FASE_2
-		and runattack_timer <= 0.0
-		and player_in_attack_range
-	):
+	if phase == CombatPhase.FASE_2 and ataques_normais_fase2 >= 3 and player_in_attack_range:
 		_begin_attack(&"runattack_fase2")
 		move_and_slide()
 		return
 
 	if attack_cooldown <= 0.0 and player_in_attack_range:
-		_start_weighted_attack()
+		_start_normal_attack()
 		move_and_slide()
 		return
 
@@ -217,33 +214,39 @@ func _process_combat_movement(delta: float) -> void:
 	move_and_slide()
 
 
-func _start_weighted_attack() -> void:
-	var choices: Array[Dictionary] = []
-	if phase == CombatPhase.FASE_1:
-		choices = [
-			{ "animation": &"attack", "weight": peso_attack_fase1 },
-			{ "animation": &"attack2", "weight": peso_attack2_fase1 }
-		]
+func _start_normal_attack() -> void:
+	_begin_attack(_choose_normal_attack())
+
+
+func _choose_normal_attack(roll: float = -1.0) -> StringName:
+	if roll < 0.0:
+		roll = randf()
 	else:
-		choices = [
-			{ "animation": &"attack_fase2", "weight": peso_attack_fase2 },
-			{ "animation": &"attack2_fase2", "weight": peso_attack2_fase2 }
-		]
+		roll = clampf(roll, 0.0, 0.999999)
 
-	var total_weight := 0.0
-	for choice in choices:
-		total_weight += maxf(float(choice["weight"]), 0.0)
-	if total_weight <= 0.0:
-		attack_cooldown = _next_attack_interval()
-		return
+	var choose_attack := false
+	match attack_sequence_state:
+		AttackSequenceState.INITIAL:
+			choose_attack = roll < clampf(chance_attack_inicial, 0.0, 1.0)
+			attack_sequence_state = AttackSequenceState.AFTER_ATTACK if choose_attack else AttackSequenceState.INITIAL
+		AttackSequenceState.AFTER_ATTACK:
+			choose_attack = roll < clampf(chance_attack_apos_attack, 0.0, 1.0)
+			attack_sequence_state = AttackSequenceState.FORCE_ATTACK2 if choose_attack else AttackSequenceState.INITIAL
+		AttackSequenceState.FORCE_ATTACK2:
+			attack_sequence_state = AttackSequenceState.INITIAL
+			return _phase_animation(&"attack2")
+		_:
+			attack_sequence_state = AttackSequenceState.INITIAL
+			choose_attack = roll < clampf(chance_attack_inicial, 0.0, 1.0)
+			attack_sequence_state = AttackSequenceState.AFTER_ATTACK if choose_attack else AttackSequenceState.INITIAL
 
-	var roll := randf() * total_weight
-	for choice in choices:
-		roll -= maxf(float(choice["weight"]), 0.0)
-		if roll < 0.0:
-			_begin_attack(StringName(choice["animation"]))
-			return
-	_begin_attack(StringName(choices.back()["animation"]))
+	return _phase_animation(&"attack" if choose_attack else &"attack2")
+
+
+func _normal_hitbox_with_added_reach(base_size: Vector2) -> Vector2:
+	var horizontal_scale := maxf(absf(attack_shape.global_scale.x), 0.001)
+	return Vector2(base_size.x + alcance_adicional_hitboxes_normais / horizontal_scale, base_size.y)
+
 
 func _begin_attack(animation_name: StringName) -> void:
 	attack_area.deactivate()
@@ -251,7 +254,7 @@ func _begin_attack(animation_name: StringName) -> void:
 		state = State.RUN_ATTACK
 		run_travelled = 0.0
 		run_direction = -1.0 if facing_left else 1.0
-		runattack_timer = intervalo_runattack
+		attack_sequence_state = AttackSequenceState.INITIAL
 		velocity.x = 0.0
 		attack_area.begin_attack(
 			animation_name,
@@ -266,15 +269,21 @@ func _begin_attack(animation_name: StringName) -> void:
 
 	if animation_name in [&"attack", &"attack_fase2"]:
 		state = State.ATTACK
+		if phase == CombatPhase.FASE_2:
+			ataques_normais_fase2 += 1
 		var first := attack_fase1_quadro_inicial if phase == CombatPhase.FASE_1 else attack_fase2_quadro_inicial
 		var last := attack_fase1_quadro_final if phase == CombatPhase.FASE_1 else attack_fase2_quadro_final
-		var hitbox_size := tamanho_hitbox_attack_fase1 if phase == CombatPhase.FASE_1 else tamanho_hitbox_attack_fase2
+		var base_size := tamanho_hitbox_attack_fase1 if phase == CombatPhase.FASE_1 else tamanho_hitbox_attack_fase2
+		var hitbox_size := _normal_hitbox_with_added_reach(base_size)
 		attack_area.begin_attack(animation_name, dano_attack, first, last, hitbox_size)
 	else:
 		state = State.ATTACK2
+		if phase == CombatPhase.FASE_2:
+			ataques_normais_fase2 += 1
 		var first := attack2_fase1_quadro_inicial if phase == CombatPhase.FASE_1 else attack2_fase2_quadro_inicial
 		var last := attack2_fase1_quadro_final if phase == CombatPhase.FASE_1 else attack2_fase2_quadro_final
-		var hitbox_size := tamanho_hitbox_attack2_fase1 if phase == CombatPhase.FASE_1 else tamanho_hitbox_attack2_fase2
+		var base_size := tamanho_hitbox_attack2_fase1 if phase == CombatPhase.FASE_1 else tamanho_hitbox_attack2_fase2
+		var hitbox_size := _normal_hitbox_with_added_reach(base_size)
 		attack_area.begin_attack(animation_name, dano_attack2, first, last, hitbox_size)
 	velocity.x = 0.0
 	animated_sprite.play(animation_name)
@@ -308,6 +317,7 @@ func _on_frame_changed() -> void:
 		if animated_sprite.frame == DEATH_EXPLOSION_FRAME and not transition_explosion_played:
 			transition_explosion_played = true
 			_play_transition_explosion()
+	_update_body_hitbox()
 	attack_area.update_frame(animated_sprite.frame)
 
 
@@ -329,7 +339,7 @@ func take_damage(amount: int = 1, _attacker: Node2D = null) -> void:
 		return
 	if damage_protection_timer > 0.0:
 		return
-	var should_play_hurt := accepted_hits_before_protection == 0
+	var attack_was_playing := state in [State.ATTACK, State.ATTACK2, State.RUN_ATTACK]
 	health = maxi(health - amount, 0)
 	health_changed.emit(health, max_health)
 	accepted_hits_before_protection += 1
@@ -343,11 +353,18 @@ func take_damage(amount: int = 1, _attacker: Node2D = null) -> void:
 			_begin_final_death()
 		return
 
-	if should_play_hurt:
-		state = State.HURT
-		velocity.x = 0.0
-		attack_area.deactivate()
-		animated_sprite.play(_phase_animation(&"hurt"))
+	if not attack_was_playing:
+		_play_hurt_animation()
+
+
+func _play_hurt_animation() -> void:
+	state = State.HURT
+	velocity.x = 0.0
+	attack_area.deactivate()
+	animated_sprite.stop()
+	animated_sprite.play(_phase_animation(&"hurt"))
+	animated_sprite.frame = 0
+	animated_sprite.frame_progress = 0.0
 
 
 func _begin_phase_transition() -> void:
@@ -364,7 +381,8 @@ func _start_phase2() -> void:
 	health = vida_fase2
 	max_health = vida_fase2
 	attack_cooldown = atraso_ataque_inicial
-	runattack_timer = intervalo_runattack
+	attack_sequence_state = AttackSequenceState.INITIAL
+	ataques_normais_fase2 = 0
 	damage_protection_timer = 0.0
 	accepted_hits_before_protection = 0
 	state = State.IDLE
@@ -386,9 +404,13 @@ func _begin_final_death() -> void:
 func _finish_action() -> void:
 	if state != State.ATTACK and state != State.ATTACK2 and state != State.RUN_ATTACK:
 		return
+	var finished_runattack := state == State.RUN_ATTACK
 	state = State.IDLE
 	velocity.x = 0.0
 	attack_area.deactivate()
+	if finished_runattack:
+		ataques_normais_fase2 = 0
+		attack_sequence_state = AttackSequenceState.INITIAL
 	attack_cooldown = _next_attack_interval()
 	animated_sprite.play(_phase_animation(&"idle"))
 
@@ -434,8 +456,6 @@ func _on_animation_changed() -> void:
 func _update_body_hitbox() -> void:
 	if _body_rectangle == null:
 		return
-	body_collision.position = posicao_hitbox_corpo
-	contact_shape.position = posicao_hitbox_corpo
 	if animated_sprite.animation in [&"morte", &"morte_fase2"]:
 		return
 
@@ -448,12 +468,72 @@ func _update_body_hitbox() -> void:
 		size = tamanho_corpo_hurt_fase1 if phase == CombatPhase.FASE_1 else tamanho_corpo_hurt_fase2
 	_body_rectangle.size = size
 	(contact_shape.shape as RectangleShape2D).size = size
+	var facing_offset := -1.0 if animated_sprite.flip_h else 1.0
+	contact_shape.position = Vector2(
+		ajuste_hitbox_corpo.x * facing_offset,
+		-size.y * 0.5 + ajuste_hitbox_corpo.y
+	)
+	var frame_anchor := _get_frame_foot_anchor()
+	contact_area.position = frame_anchor
+	attack_area.position = frame_anchor
+	attack_area.set_facing(animated_sprite.flip_h)
+	body_collision.global_transform = contact_shape.global_transform
+
+
+func _get_frame_foot_anchor() -> Vector2:
+	var frames := animated_sprite.sprite_frames
+	var animation_name := animated_sprite.animation
+	if frames == null or not frames.has_animation(animation_name):
+		return animated_sprite.offset
+	var texture := frames.get_frame_texture(animation_name, animated_sprite.frame)
+	if texture == null:
+		return animated_sprite.offset
+	var cache_key := texture.resource_path
+	if cache_key.is_empty():
+		cache_key = str(texture.get_instance_id())
+	var pixel_anchor: Vector2
+	if _frame_foot_anchor_cache.has(cache_key):
+		pixel_anchor = _frame_foot_anchor_cache[cache_key]
+	else:
+		pixel_anchor = _calculate_frame_foot_anchor(texture)
+		_frame_foot_anchor_cache[cache_key] = pixel_anchor
+
+	if animated_sprite.centered:
+		pixel_anchor -= texture.get_size() * 0.5
+	if animated_sprite.flip_h:
+		pixel_anchor.x = -pixel_anchor.x
+	if animated_sprite.flip_v:
+		pixel_anchor.y = -pixel_anchor.y
+	return pixel_anchor + animated_sprite.offset
+
+
+func _calculate_frame_foot_anchor(texture: Texture2D) -> Vector2:
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		return Vector2.ZERO
+	var width := image.get_width()
+	var height := image.get_height()
+	var first_y := int(floor(float(height) * 0.84))
+	var weight_sum := 0.0
+	var weighted_x_sum := 0.0
+	var bottom_y := -1
+	for y in range(first_y, height):
+		for x in width:
+			var alpha := image.get_pixel(x, y).a
+			if alpha <= 0.05:
+				continue
+			weight_sum += alpha
+			weighted_x_sum += float(x) * alpha
+			bottom_y = maxi(bottom_y, y)
+	if weight_sum <= 0.0:
+		return Vector2.ZERO
+	return Vector2(weighted_x_sum / weight_sum, float(bottom_y))
 
 
 func _set_facing(look_left: bool) -> void:
 	facing_left = look_left
 	animated_sprite.flip_h = look_left
-	attack_area.set_facing(look_left, deslocamento_hitbox_ofensiva)
+	_update_body_hitbox()
 
 
 func _set_state_animation(next_state: State, base_animation: StringName) -> void:

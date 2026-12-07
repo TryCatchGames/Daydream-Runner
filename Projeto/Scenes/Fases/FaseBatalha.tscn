@@ -74,6 +74,7 @@ shape = SubResource("RectangleShape2D_xns8o")
 position = Vector2(350, 498.00003)
 scale = Vector2(2.4, 2.4)
 collision_layer = 4
+collision_mask = 11
 shuriken_enabled = true
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2131787483]

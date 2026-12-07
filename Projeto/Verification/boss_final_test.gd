@@ -57,8 +57,60 @@ func _run() -> void:
 	world.add_child(boss)
 	_check(boss.health == 30 and boss.max_health == 30, "fase 1 inicia com 30 HP")
 	_check(boss.vida_fase1 == 30 and boss.vida_fase2 == 40, "Inspector define 30 HP e 40 HP para as fases")
+	_check(
+		boss.attack_fase1_quadro_inicial == 9
+		and boss.attack_fase1_quadro_final == 13
+		and boss.attack2_fase1_quadro_inicial == 7
+		and boss.attack2_fase1_quadro_final == 11
+		and boss.attack_fase2_quadro_inicial == 7
+		and boss.attack_fase2_quadro_final == 11
+		and boss.attack2_fase2_quadro_inicial == 7
+		and boss.attack2_fase2_quadro_final == 11,
+		"janelas de ataque configuradas permanecem preservadas"
+	)
+	_check(
+		is_equal_approx(boss.chance_attack_inicial, 2.0 / 3.0)
+		and is_equal_approx(boss.chance_attack_apos_attack, 0.5),
+		"probabilidades iniciais e apos attack usam os valores configurados"
+	)
+	_check(
+		boss._choose_normal_attack(0.66) == &"attack"
+		and boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.AFTER_ATTACK,
+		"primeira escolha seleciona attack e guarda o historico"
+	)
+	_check(
+		boss._choose_normal_attack(0.49) == &"attack"
+		and boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.FORCE_ATTACK2,
+		"apos attack, a decisao usa 50 por cento"
+	)
+	_check(
+		boss._choose_normal_attack(0.99) == &"attack2"
+		and boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.INITIAL,
+		"dois attack consecutivos obrigam attack2 e resetam"
+	)
+	_check(boss._choose_normal_attack(0.0) == &"attack", "novo ciclo volta a probabilidade inicial")
+	_check(
+		boss._choose_normal_attack(0.99) == &"attack2"
+		and boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.INITIAL,
+		"attack2 reseta o ciclo mesmo apos um attack"
+	)
+	_check(
+		boss._choose_normal_attack(0.99) == &"attack2"
+		and boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.INITIAL,
+		"attack2 inicial mantem o ciclo resetado"
+	)
+	_check(boss._choose_normal_attack(0.667) == &"attack2", "limite da probabilidade inicial preserva a chance de attack2")
+	# Esta validacao testa janelas editadas pelo Inspector; os valores de producao foram conferidos acima.
+	boss.attack_fase1_quadro_inicial = 6
+	boss.attack_fase1_quadro_final = 11
+	boss.attack2_fase1_quadro_inicial = 3
+	boss.attack2_fase1_quadro_final = 7
+	boss.attack_fase2_quadro_inicial = 6
+	boss.attack_fase2_quadro_final = 11
+	boss.attack2_fase2_quadro_inicial = 3
+	boss.attack2_fase2_quadro_final = 7
 	_check(boss.state == InimigoBossFinal.State.START and boss.animated_sprite.animation == &"start", "start toca uma vez no início")
-	_check(boss.collision_layer == 0 and boss.collision_mask == 1 and boss.attack_area.collision_mask == 4, "start colide com o cenário e ignora contato com o jogador")
+	_check(boss.collision_layer == 0 and boss.collision_mask == 1 and boss.attack_area.collision_mask == 4, "start desativa o alvo de dano e mantém colisão com o cenário")
 	_check(not boss.contact_area.monitoring and boss.contact_area.collision_mask == 4, "hitbox de contato usa a camada corporal do jogador e fica desligada no start")
 	_check(not boss.body_collision.disabled and not boss.attack_area.monitoring and boss.attack_shape.disabled and boss.run_attack_shape.disabled, "corpo começa detectável e hitboxes ofensivas desligadas")
 	var frames: SpriteFrames = boss.animated_sprite.sprite_frames
@@ -71,20 +123,19 @@ func _run() -> void:
 		if boss.state != InimigoBossFinal.State.START:
 			break
 	_check(boss.state == InimigoBossFinal.State.IDLE and boss.animated_sprite.animation == &"idle", "start termina e libera a fase 1")
-	_check(boss.collision_layer == 8 and boss.collision_mask == 1 and boss.contact_area.monitoring, "start reativa detecção sem colisão física com o jogador")
+	_check(boss.collision_layer == 8 and boss.collision_mask == 1 and boss.contact_area.monitoring, "start reativa o alvo do boss para ataques do jogador")
 	boss.set_physics_process(false)
 	player.add_to_group("player")
 	player.position = Vector2(150.0, 207.5)
 	boss.collision_mask = 1
-	boss.peso_attack_fase1 = 1.0
-	boss.peso_attack2_fase1 = 0.0
+	boss.chance_attack_inicial = 1.0
+	boss.chance_attack_apos_attack = 0.0
 	boss.attack_cooldown = 0.0
 	await physics_frame
 	boss.set_physics_process(true)
 	await physics_frame
 	_check(boss.state == InimigoBossFinal.State.ATTACK and boss.animated_sprite.animation == &"attack", "ao entrar no alcance, a fase 1 inicia attack sem demora")
-	boss.peso_attack_fase1 = 0.0
-	boss.peso_attack2_fase1 = 1.0
+	_check(boss.ataques_normais_fase2 == 0, "ataques da fase 1 nao contam para a investida da fase 2")
 	for frame in 160:
 		await physics_frame
 		if boss.state == InimigoBossFinal.State.ATTACK2:
@@ -95,11 +146,51 @@ func _run() -> void:
 	player.health = 100
 	player.position = Vector2(200.0, 207.5)
 
+	var attack_animation_before_damage := boss.animated_sprite.animation
+	var attack_frame_before_damage := boss.animated_sprite.frame
 	boss.take_damage(1, player)
-	_check(boss.health == 29 and boss.state == InimigoBossFinal.State.HURT, "dano reduz HP e interrompe para hurt")
+	_check(
+		boss.health == 29
+		and boss.state in [InimigoBossFinal.State.ATTACK, InimigoBossFinal.State.ATTACK2]
+		and boss.animated_sprite.animation == attack_animation_before_damage
+		and boss.animated_sprite.frame == attack_frame_before_damage,
+		"dano durante ataque reduz HP sem interromper a animacao"
+	)
+	boss.accepted_hits_before_protection = 0
+	boss._finish_action()
+	boss.take_damage(1, player)
+	_check(boss.health == 28 and boss.state == InimigoBossFinal.State.HURT, "dano fora de ataque inicia hurt")
 	_check(boss.animated_sprite.animation == &"hurt", "hurt corresponde à fase 1")
+	boss.animated_sprite.frame = 4
+	boss.take_damage(1, player)
+	_check(
+		boss.health == 27
+		and boss.state == InimigoBossFinal.State.HURT
+		and boss.animated_sprite.animation == &"hurt"
+		and boss.animated_sprite.frame == 0,
+		"cada golpe valido reinicia hurt desde o primeiro quadro"
+	)
+	boss.damage_protection_timer = 0.0
+	boss.accepted_hits_before_protection = 0
 	boss._on_animation_finished()
 	_check(boss.state == InimigoBossFinal.State.IDLE, "hurt retorna ao combate")
+
+	boss._begin_attack(&"attack")
+	boss.animated_sprite.pause()
+	boss.animated_sprite.frame = 5
+	boss._on_frame_changed()
+	var health_before_damage_during_attack := boss.health
+	boss.take_damage(1, player)
+	_check(
+		boss.health == health_before_damage_during_attack - 1
+		and boss.state == InimigoBossFinal.State.ATTACK
+		and boss.animated_sprite.animation == &"attack"
+		and boss.animated_sprite.frame == 5,
+		"dano durante attack reduz HP sem trocar para hurt nem reiniciar o ataque"
+	)
+	boss.damage_protection_timer = 0.0
+	boss.accepted_hits_before_protection = 0
+	boss._finish_action()
 
 	player.position = Vector2(50.0, 207.5)
 	boss._set_facing(false)
@@ -145,14 +236,17 @@ func _run() -> void:
 	boss._on_frame_changed()
 	await physics_frame
 	_check(not boss.attack_area.monitoring, "attack2 desliga após o quadro 7")
-	_check(boss.peso_attack2_fase1 > boss.peso_attack_fase1, "pesos favorecem attack2 na fase 1")
+	_check(boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.INITIAL, "escolher attack2 reseta a sequencia na fase 1")
 	boss._finish_action()
+	boss.chance_attack_inicial = 2.0 / 3.0
+	boss.chance_attack_apos_attack = 0.5
 
 	player.health = 100
 	boss.take_damage(boss.health, player)
+	await physics_frame
 	_check(boss.state == InimigoBossFinal.State.PHASE_TRANSITION and boss.health == 0, "0 HP inicia a transição sem recuperar a vida da fase 1")
 	_check(boss.animated_sprite.animation == &"morte" and not boss.attack_area.monitoring, "transição toca morte e desliga ataques")
-	_check(not boss.body_collision.disabled and boss.collision_layer == 0 and boss.collision_mask == 1, "na morte mantém o corpo no cenário, sem colisão com ataques ou jogador")
+	_check(not boss.body_collision.disabled and boss.collision_layer == 0 and boss.collision_mask == 1, "na morte mantém o corpo no cenário sem ser atacável")
 	_check(boss.attack_shape.disabled and boss.run_attack_shape.disabled, "na morte nenhuma hitbox ofensiva fica ativa")
 	boss.take_damage(1, player)
 	_check(boss.health == 0, "boss ignora dano durante a transição")
@@ -176,12 +270,31 @@ func _run() -> void:
 	boss.animated_sprite.frame = 48
 	boss._on_animation_finished()
 	_check(boss.phase == InimigoBossFinal.CombatPhase.FASE_2 and boss.health == 40 and boss.max_health == 40, "segunda fase começa com 40 HP próprios")
-	_check(is_equal_approx(boss.intervalo_runattack, 15.0) and is_equal_approx(boss.runattack_timer, 15.0), "temporizador da investida inicia com 15 segundos")
+	_check(
+		boss.ataques_normais_fase2 == 0
+		and boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.INITIAL,
+		"transicao reinicia os contadores da fase 2"
+	)
+	_check(
+		boss._choose_normal_attack(0.66) == &"attack_fase2"
+		and boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.AFTER_ATTACK,
+		"fase 2 inicia o mesmo ciclo probabilistico com ataque da fase correta"
+	)
+	_check(
+		boss._choose_normal_attack(0.49) == &"attack_fase2"
+		and boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.FORCE_ATTACK2,
+		"fase 2 tambem aplica 50 por cento apos attack_fase2"
+	)
+	_check(
+		boss._choose_normal_attack(0.99) == &"attack2_fase2"
+		and boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.INITIAL,
+		"dois ataques fortes da fase 2 obrigam attack2_fase2"
+	)
 	_check(boss.animated_sprite.animation == &"idle_fase2", "segunda fase começa com animação fase2")
 	_check(boss.position == position_during_transition, "efeito visual não move o boss")
 	_check(not boss.body_collision.disabled and (boss.body_collision.shape as RectangleShape2D).size == boss.tamanho_corpo_idle_fase2, "hitbox corporal muda ao tamanho da fase 2")
 	_check(boss.animated_sprite.sprite_frames.get_frame_count(&"walk_fase2") == 10, "walk_fase2 usa os quadros Ember existentes")
-	_check(boss.peso_attack2_fase2 > boss.peso_attack_fase2, "pesos favorecem attack2 na fase 2")
+	_check(is_equal_approx(boss.chance_attack_inicial, 2.0 / 3.0), "fase 2 preserva a probabilidade inicial de attack")
 	boss._set_state_animation(InimigoBossFinal.State.WALK, &"walk")
 	_check(boss.animated_sprite.animation == &"walk_fase2", "locomoção da fase 2 usa exclusivamente walk_fase2")
 	boss._set_state_animation(InimigoBossFinal.State.IDLE, &"idle")
@@ -225,86 +338,79 @@ func _run() -> void:
 	_check(not boss.attack_area.monitoring and player.health == 99, "attack2_fase2 desliga após o quadro 7 sem repetir dano")
 	boss._finish_action()
 
-	# Usa um intervalo curto apenas nesta validacao, para cobrir o ciclo sem esperar 15 s reais.
-	boss.intervalo_runattack = 2.5
-	boss.runattack_timer = boss.intervalo_runattack
+	# Testa a contagem de tres ataques normais antes da investida.
+	boss.ataques_normais_fase2 = 0
+	boss.attack_sequence_state = InimigoBossFinal.AttackSequenceState.INITIAL
 	boss.attack_cooldown = 0.0
+	boss.chance_attack_inicial = 1.0
+	boss.chance_attack_apos_attack = 1.0
 	boss.collision_mask = 1
-	boss.peso_attack_fase2 = 1.0
-	boss.peso_attack2_fase2 = 0.0
 	player.position = Vector2(150.0, 207.5)
 	boss.position = Vector2(0.0, 214.5)
-	await physics_frame
 	boss.set_physics_process(true)
 	await physics_frame
-	_check(boss.state == InimigoBossFinal.State.ATTACK and boss.animated_sprite.animation == &"attack_fase2", "fase 2 continua com ataque normal enquanto aguarda a investida")
-	boss.peso_attack_fase2 = 0.0
-	boss.peso_attack2_fase2 = 1.0
-	for frame in 135:
-		await physics_frame
-		if boss.state == InimigoBossFinal.State.ATTACK2:
-			break
-	_check(boss.state == InimigoBossFinal.State.ATTACK2 and boss.animated_sprite.animation == &"attack2_fase2", "fase 2 tambem segue com attack2_fase2 entre investidas")
-	boss.runattack_timer = 0.1
-	for frame in 10:
-		await physics_frame
-	_check(boss.state == InimigoBossFinal.State.ATTACK2 and boss.runattack_timer <= 0.0, "temporizador vence durante attack2 sem interromper a animacao")
-	for frame in 160:
-		await physics_frame
-		if boss.state == InimigoBossFinal.State.RUN_ATTACK:
-			break
-	_check(boss.state == InimigoBossFinal.State.RUN_ATTACK and boss.animated_sprite.animation == &"runattack_fase2", "investida pendente comeca quando o boss fica livre para atacar")
-	_check(is_equal_approx(boss.runattack_timer, boss.intervalo_runattack), "timer reinicia quando a investida comeca")
+	_check(
+		boss.state == InimigoBossFinal.State.ATTACK
+		and boss.animated_sprite.animation == &"attack_fase2"
+		and boss.ataques_normais_fase2 == 1,
+		"primeiro ataque normal da fase 2 inicia a contagem"
+	)
 	boss._finish_action()
-	player.position = Vector2(500.0, 207.5)
-	boss.attack_cooldown = 10.0
+	boss.attack_cooldown = 0.0
 	await physics_frame
-	for frame in 5:
-		await physics_frame
-	_check(boss.state != InimigoBossFinal.State.RUN_ATTACK and boss.runattack_timer > 0.0, "segunda investida nao acontece antes do intervalo")
-	player.position = Vector2(90.0, 207.5)
+	_check(
+		boss.state == InimigoBossFinal.State.ATTACK
+		and boss.ataques_normais_fase2 == 2,
+		"segundo ataque normal nao antecipa a investida"
+	)
+	boss._finish_action()
+	boss.attack_cooldown = 0.0
 	await physics_frame
-	for frame in 160:
-		await physics_frame
-		if boss.state == InimigoBossFinal.State.RUN_ATTACK:
-			break
-	_check(boss.state == InimigoBossFinal.State.RUN_ATTACK, "investida periodica se repete depois do intervalo")
+	_check(
+		boss.state == InimigoBossFinal.State.ATTACK2
+		and boss.animated_sprite.animation == &"attack2_fase2"
+		and boss.ataques_normais_fase2 == 3,
+		"terceiro ataque normal completa a contagem antes da investida"
+	)
+	boss._finish_action()
+	boss.attack_cooldown = 0.0
+	await physics_frame
+	_check(
+		boss.state == InimigoBossFinal.State.RUN_ATTACK
+		and boss.animated_sprite.animation == &"runattack_fase2",
+		"runattack substitui a escolha normal apos tres ataques"
+	)
+	_check(boss.ataques_normais_fase2 == 3, "contagem mantem os tres ataques ate a investida terminar")
 	boss.set_physics_process(false)
 	boss._finish_action()
-	boss.intervalo_runattack = 0.1
-	boss.runattack_timer = boss.intervalo_runattack
+	_check(
+		boss.ataques_normais_fase2 == 0
+		and boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.INITIAL,
+		"fim da investida reinicia contador e ciclo probabilistico"
+	)
+
+	# O estado pendente aguarda hurt, mesmo com tres ataques ja contados.
+	boss.attack_cooldown = 0.0
+	boss.ataques_normais_fase2 = 3
 	boss.damage_protection_timer = 0.0
 	boss.accepted_hits_before_protection = 0
 	boss.take_damage(1, player)
 	boss.set_physics_process(true)
 	for frame in 10:
 		await physics_frame
-	_check(boss.state == InimigoBossFinal.State.HURT and boss.runattack_timer <= 0.0 and not boss.attack_area.monitoring, "investida pendente aguarda o fim de hurt_fase2")
+	_check(
+		boss.state == InimigoBossFinal.State.HURT
+		and boss.ataques_normais_fase2 == 3
+		and not boss.attack_area._is_effectively_active(),
+		"runattack aguarda enquanto o boss recebe dano"
+	)
 	for frame in 100:
 		await physics_frame
 		if boss.state == InimigoBossFinal.State.RUN_ATTACK:
 			break
-	_check(boss.state == InimigoBossFinal.State.RUN_ATTACK, "investida pendente inicia depois de hurt_fase2")
+	_check(boss.state == InimigoBossFinal.State.RUN_ATTACK, "runattack pendente inicia depois de hurt_fase2")
 	boss.set_physics_process(false)
 	boss._finish_action()
-	boss.intervalo_runattack = 15.0
-	boss.runattack_timer = 15.0
-	boss.attack_cooldown = 10.0
-	player.position = Vector2(500.0, 207.5)
-	await physics_frame
-	boss.set_physics_process(true)
-	for frame in 897:
-		await physics_frame
-	_check(boss.state != InimigoBossFinal.State.RUN_ATTACK and boss.runattack_timer > 0.0, "temporizador padrao ainda nao inicia a investida antes de 15 segundos")
-	for frame in 3:
-		await physics_frame
-	_check(boss.state != InimigoBossFinal.State.RUN_ATTACK and boss.runattack_timer <= 0.0, "investida fica pendente ao completar 15 segundos fora do alcance")
-	player.position = Vector2(90.0, 207.5)
-	await physics_frame
-	_check(boss.state == InimigoBossFinal.State.RUN_ATTACK, "investida automatica inicia ao completar 15 segundos")
-	boss.set_physics_process(false)
-	boss._finish_action()
-
 	player.position = Vector2(500.0, 207.5)
 	await physics_frame
 	boss.position = Vector2(0.0, 214.5)
