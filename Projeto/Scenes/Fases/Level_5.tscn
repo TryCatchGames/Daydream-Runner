@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" uid="uid://bdijn4agy1i0n" path="res://Sound Effects/BossBattle.mp3" id="6_music"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="7_font"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="8_lighting"]
+[ext_resource type="Script" uid="uid://dneahmjksrutv" path="res://Scripts/camera_shake.gd" id="9_camera_shake"]
 
 [sub_resource type="Gradient" id="Sunset"]
 offsets = PackedFloat32Array(0, 0.47, 0.83, 1)
@@ -155,6 +156,11 @@ shuriken_enabled = true
 [node name="ChefeFinal" parent="." unique_id=962925367 instance=ExtResource("4_f3yyd")]
 position = Vector2(909.99994, 429.99997)
 slide_on_ceiling = false
+fase_inicial = 1
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1846201873]
+position = Vector2(640, 360)
+script = ExtResource("9_camera_shake")
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=416119609]
 process_mode = 3

@@ -8,6 +8,7 @@ const MENU := "res://Scenes/Menus/menu_principal.tscn"
 @export_range(0, 99999, 1) var points_per_boss_hit := 25
 @onready var player: PlayerController = $Player
 @onready var boss: InimigoBossFinal = $ChefeFinal
+@onready var camera: Camera2D = $Camera2D
 @onready var score: ScoreSystem = $HUD/ScoreSystem
 @onready var boss_health: ProgressBar = $BossHUD/Health
 @onready var defeat_screen: Control = $Interface/Defeat
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_update_boss_health(boss.health, boss.max_health)
 	boss.health_changed.connect(_on_boss_hit)
 	boss.died.connect(_on_victory)
+	boss.phase_transition_impact.connect(_on_boss_phase_transition_impact)
 	player.died.connect(_on_defeat)
 	%Retry.pressed.connect(_retry)
 	%Menu.pressed.connect(_return_to_menu)
@@ -42,6 +44,10 @@ func _on_boss_hit(current: int, maximum: int) -> void:
 	if current < _last_boss_health and not _ended:
 		score.award(&"boss_hit")
 	_last_boss_health = current
+
+
+func _on_boss_phase_transition_impact(shake_duration: float) -> void:
+	camera.call("shake", shake_duration)
 
 
 func _on_victory() -> void:

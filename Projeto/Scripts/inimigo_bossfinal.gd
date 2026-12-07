@@ -95,6 +95,7 @@ var damage_flash_tween: Tween
 
 signal health_changed(current_health: int, maximum_health: int)
 signal phase_changed(phase_number: int)
+signal phase_transition_impact(shake_duration: float)
 signal died
 
 
@@ -351,8 +352,25 @@ func _on_frame_changed() -> void:
 		if animated_sprite.frame == DEATH_EXPLOSION_FRAME and not transition_explosion_played:
 			transition_explosion_played = true
 			_play_transition_explosion()
+			phase_transition_impact.emit(_get_remaining_animation_duration())
 	_update_body_hitbox()
 	attack_area.update_frame(animated_sprite.frame)
+
+
+func _get_remaining_animation_duration() -> float:
+	var frames := animated_sprite.sprite_frames
+	var animation_name := animated_sprite.animation
+	var frame_count := frames.get_frame_count(animation_name)
+	var playback_speed := frames.get_animation_speed(animation_name) * absf(animated_sprite.speed_scale)
+	if frame_count <= 0 or playback_speed <= 0.0:
+		return 0.0
+
+	var current_frame := clampi(animated_sprite.frame, 0, frame_count - 1)
+	var remaining_frame_duration := frames.get_frame_duration(animation_name, current_frame)
+	remaining_frame_duration *= 1.0 - clampf(animated_sprite.frame_progress, 0.0, 1.0)
+	for frame_index in range(current_frame + 1, frame_count):
+		remaining_frame_duration += frames.get_frame_duration(animation_name, frame_index)
+	return remaining_frame_duration / playback_speed
 
 
 func _on_attack_area_player_hit(_player: Node2D) -> void:

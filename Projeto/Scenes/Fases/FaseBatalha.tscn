@@ -10,11 +10,14 @@
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="11_abyke"]
 [ext_resource type="PackedScene" uid="uid://b4ck5asjlu7om" path="res://Scenes/Personagens/inimigo_bossfinal.tscn" id="16_ksy62"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
+[ext_resource type="Script" path="res://Scripts/fase_batalha.gd" id="17_battle_controller"]
+[ext_resource type="Script" path="res://Scripts/camera_shake.gd" id="18_camera_shake"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xns8o"]
 size = Vector2(99969, 119.25)
 
 [node name="FaseBatalha" type="Node2D" unique_id=558237694]
+script = ExtResource("17_battle_controller")
 
 [node name="IluminacaoSolar" parent="." unique_id=951842570 instance=ExtResource("lighting")]
 cor_ambiente = Color(1, 0.92, 0.82, 1)
@@ -80,6 +83,7 @@ shuriken_enabled = true
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2131787483]
 position = Vector2(916, 229)
 zoom = Vector2(0.7, 0.7)
+script = ExtResource("18_camera_shake")
 
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("8_ctb8x")]
 

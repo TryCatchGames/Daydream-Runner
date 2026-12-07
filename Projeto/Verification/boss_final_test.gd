@@ -2,6 +2,7 @@ extends SceneTree
 ## Executar com: Godot --headless --fixed-fps 60 --path Projeto --script res://Verification/boss_final_test.gd
 
 const BOSS_SCENE := preload("res://Scenes/Personagens/inimigo_bossfinal.tscn")
+const CAMERA_SHAKE_SCRIPT := preload("res://Scripts/camera_shake.gd")
 
 class DummyPlayer:
 	extends CharacterBody2D
@@ -13,6 +14,10 @@ class DummyPlayer:
 var failures := 0
 var checks := 0
 var deaths := 0
+var transition_impacts := 0
+var last_shake_duration := 0.0
+var shake_camera: Camera2D
+var original_camera_offset := Vector2(3.0, -2.0)
 
 
 func _initialize() -> void:
@@ -49,12 +54,17 @@ func _run() -> void:
 	player_shape.shape = player_rectangle
 	player.add_child(player_shape)
 	world.add_child(player)
+	shake_camera = Camera2D.new()
+	shake_camera.offset = original_camera_offset
+	shake_camera.set_script(CAMERA_SHAKE_SCRIPT)
+	world.add_child(shake_camera)
 
 	var boss := BOSS_SCENE.instantiate() as InimigoBossFinal
 	boss.position = Vector2(0.0, 214.5)
 	boss.velocidade_caminhada = 0.0
 	boss.dano_contato = 0
 	world.add_child(boss)
+	boss.phase_transition_impact.connect(_on_transition_impact)
 	_check(boss.health == 30 and boss.max_health == 30, "fase 1 inicia com 30 HP")
 	_check(boss.fase_inicial == InimigoBossFinal.CombatPhase.FASE_1, "seletor do Inspector usa Fase 1 por padrao")
 	_check(is_equal_approx(boss.explosion_sprite.position.y, -66.0), "explosao usa y -66 no primeiro quadro")
@@ -288,7 +298,14 @@ func _run() -> void:
 		and boss.explosion_sprite.is_playing(),
 		"explosão começa no quadro 35 da morte e sua animação está tocando"
 	)
-	_check(is_equal_approx(boss.explosion_sprite.modulate.a, 0.25), "explosão tem 25% de opacidade")
+	_check(transition_impacts == 1, "frame 35 dispara tremor uma vez na transição normal")
+	_check(last_shake_duration > 1.6 and last_shake_duration < 1.9, "tremor cobre o restante da animação morte")
+	await process_frame
+	_check(shake_camera.offset != original_camera_offset, "Camera2D treme junto com a explosão")
+	_check(
+		is_equal_approx(boss.explosion_sprite.modulate.a, boss.opacidade_explosao),
+		"explosao preserva a opacidade configurada no Inspector"
+	)
 	_check(
 		boss.explosion_sprite.z_index == boss.animated_sprite.z_index
 		and boss.explosion_sprite.get_index() < boss.animated_sprite.get_index(),
@@ -510,6 +527,7 @@ func _run() -> void:
 	var phase2_start_boss := BOSS_SCENE.instantiate() as InimigoBossFinal
 	phase2_start_boss.fase_inicial = InimigoBossFinal.CombatPhase.FASE_2
 	phase2_start_boss.position = Vector2(-300.0, 214.5)
+	phase2_start_boss.phase_transition_impact.connect(_on_transition_impact)
 	world.add_child(phase2_start_boss)
 	phase2_start_boss.set_physics_process(false)
 	_check(
@@ -532,11 +550,12 @@ func _run() -> void:
 	phase2_start_boss._on_frame_changed()
 	_check(
 		phase2_start_boss.explosion_sprite.visible
-		and is_equal_approx(phase2_start_boss.explosion_sprite.modulate.a, 0.25)
+		and is_equal_approx(phase2_start_boss.explosion_sprite.modulate.a, phase2_start_boss.opacidade_explosao)
 		and phase2_start_boss.explosion_sprite.z_index == phase2_start_boss.animated_sprite.z_index
 		and phase2_start_boss.explosion_sprite.get_index() < phase2_start_boss.animated_sprite.get_index(),
 		"transformacao exibe a explosao no quadro 35, acima do cenario e atras do boss"
 	)
+	_check(transition_impacts == 2, "inicio direto na fase 2 tambem dispara tremor uma vez")
 	phase2_start_boss.animated_sprite.frame = 48
 	phase2_start_boss._on_animation_finished()
 	_check(
@@ -555,9 +574,18 @@ func _run() -> void:
 	)
 
 	print("BOSS_FINAL: %d verificações, %d falhas" % [checks, failures])
+	for _frame in 120:
+		await process_frame
+	_check(shake_camera.offset == original_camera_offset, "Camera2D retorna exatamente ao offset original")
 	world.queue_free()
 	quit(1 if failures else 0)
 
 
 func _on_boss_died() -> void:
 	deaths += 1
+
+
+func _on_transition_impact(shake_duration: float) -> void:
+	transition_impacts += 1
+	last_shake_duration = shake_duration
+	shake_camera.call("shake", shake_duration)
