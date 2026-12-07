@@ -12,6 +12,7 @@ const FASE := 2
 const RANKING_ID := "level_2"
 const ALTURAS_INIMIGOS := [450.0, 350.0, 510.0, 405.0]
 const POSICOES_COLETA := [Vector2(900, 442), Vector2(540, 520), Vector2(700, 390)]
+const MARGEM_SPAWN_FORA_DA_TELA := 180.0
 
 @export_group("Semáforo")
 @export_range(1.0, 180.0, 1.0) var duracao_semaforo := 60.0
@@ -19,6 +20,8 @@ const POSICOES_COLETA := [Vector2(900, 442), Vector2(540, 520), Vector2(700, 390
 @export_range(1, 12, 1) var limite_inimigos := 3
 @export_range(0.5, 30.0, 0.1) var intervalo_reposicao := 2.5
 @export var inimigo_voador: PackedScene
+@export var inimigo_esqueleto: PackedScene
+@export var inimigo_diabo_voador: PackedScene
 @export var coleta_tempo_extra: PackedScene
 @export_range(1.0, 60.0, 1.0) var tempo_ate_coleta_de_tempo := 20.0
 @export_group("Corrida")
@@ -51,6 +54,9 @@ var ate_coleta := 7.0
 var ate_inimigo := 0.0
 var indice_obstaculo := 0
 var indice_inimigo := 0
+var indice_semaforo := 0
+var repor_inimigos := false
+var composicao_reposicao: Array[PackedScene] = []
 var pickup_tempo_criado := false
 var em_batalha := false
 var encerrada := false
@@ -73,6 +79,7 @@ func _physics_process(delta: float) -> void:
 	player.position.x = minf(player.position.x, 1190.0)
 	if em_batalha:
 		_processar_semaforo(delta)
+		_limpar_trafego_fora_da_tela()
 	else:
 		_processar_corrida(delta)
 	if not encerrada:
@@ -86,8 +93,7 @@ func _processar_corrida(delta: float) -> void:
 	for item: Node2D in trafego.get_children():
 		if item is Area2D:
 			item.position.x -= esteira.get_scroll_speed() * delta
-		if item.global_position.x < -300.0:
-			item.queue_free()
+	_limpar_trafego_fora_da_tela()
 
 	ate_coleta -= delta
 	if ate_coleta <= 0.0 and not power_ups_de_corrida.is_empty() and coletas.get_child_count() == 0:
@@ -99,9 +105,10 @@ func _processar_semaforo(delta: float) -> void:
 	decorrido_no_semaforo += delta
 	ate_inimigo -= delta
 	if (
-		ate_inimigo <= 0.0
+		repor_inimigos
+		and ate_inimigo <= 0.0
 		and inimigos.get_child_count() < limite_inimigos
-		and inimigo_voador != null
+		and not composicao_reposicao.is_empty()
 	):
 		_repor_inimigo()
 	if (
@@ -111,7 +118,7 @@ func _processar_semaforo(delta: float) -> void:
 	):
 		_criar_coleta_de_tempo()
 	if restante <= 0.0:
-		_concluir()
+		_finalizar_sessao_semaforo()
 		return
 
 
@@ -119,16 +126,103 @@ func _ao_chegar_na_esquina(_esquina: Node2D, _automatica: bool) -> void:
 	if encerrada or em_batalha:
 		return
 	em_batalha = true
+	indice_semaforo += 1
 	gerenciador_carros.stop_spawning()
 	restante = duracao_semaforo
 	decorrido_no_semaforo = 0.0
 	ate_inimigo = 0.0
 	indice_inimigo = 0
+	repor_inimigos = false
+	composicao_reposicao.clear()
 	esteira.set_scrolling_enabled(false)
 	player.set("tem_esteira", false)
-	_limpar(trafego)
+	_limpar_obstaculos_de_corrida()
 	_limpar(coletas)
+	_iniciar_inimigos_do_semaforo()
 	aviso.show()
+
+
+func _iniciar_inimigos_do_semaforo() -> void:
+	match indice_semaforo:
+		1:
+			_criar_inimigo(inimigo_voador, _posicao_fora_da_tela(ALTURAS_INIMIGOS[0], true))
+			_criar_inimigo(inimigo_esqueleto, _posicao_fora_da_tela(610.0, false))
+			ate_inimigo = intervalo_reposicao
+			_configurar_composicao_reposicao([inimigo_voador, inimigo_esqueleto])
+		2:
+			_criar_inimigo(inimigo_esqueleto, _posicao_fora_da_tela(610.0, false))
+			_criar_inimigo(inimigo_voador, _posicao_fora_da_tela(ALTURAS_INIMIGOS[0], true))
+			_criar_inimigo(inimigo_diabo_voador, _posicao_fora_da_tela(ALTURAS_INIMIGOS[1], false, 160.0))
+			ate_inimigo = intervalo_reposicao
+			_configurar_composicao_reposicao([
+				inimigo_esqueleto,
+				inimigo_voador,
+				inimigo_diabo_voador,
+			])
+		_:
+			_configurar_composicao_reposicao([inimigo_voador])
+
+
+func _configurar_composicao_reposicao(cenas: Array[PackedScene]) -> void:
+	composicao_reposicao.clear()
+	for cena in cenas:
+		if cena != null:
+			composicao_reposicao.append(cena)
+	repor_inimigos = not composicao_reposicao.is_empty()
+
+
+func _criar_inimigo(cena: PackedScene, posicao: Vector2) -> void:
+	if cena == null:
+		return
+	var novo := cena.instantiate() as Node2D
+	if novo == null:
+		push_error("A cena de inimigo do semáforo precisa ter raiz Node2D.")
+		return
+	novo.position = posicao
+	inimigos.add_child(novo)
+	indice_inimigo += 1
+
+
+func _posicao_fora_da_tela(altura: float, lado_direito: bool, margem_extra: float = 0.0) -> Vector2:
+	var margem := MARGEM_SPAWN_FORA_DA_TELA + maxf(margem_extra, 0.0)
+	var largura_tela := get_viewport_rect().size.x
+	return Vector2(largura_tela + margem if lado_direito else -margem, altura)
+
+
+func _limpar_obstaculos_de_corrida() -> void:
+	for item in trafego.get_children():
+		if item.is_in_group("car_platform"):
+			continue
+		item.queue_free()
+
+
+func _limpar_trafego_fora_da_tela() -> void:
+	for item in trafego.get_children():
+		if item is Node2D and item.global_position.x < -300.0:
+			item.queue_free()
+
+
+func _finalizar_sessao_semaforo() -> void:
+	_limpar(inimigos)
+	_limpar(coletas)
+	repor_inimigos = false
+	composicao_reposicao.clear()
+	pickup_tempo_criado = false
+	if indice_semaforo >= percurso.paradas.size():
+		_concluir()
+		return
+	em_batalha = false
+	esteira.set_scrolling_enabled(true)
+	player.set("tem_esteira", true)
+	gerenciador_carros.start_spawning()
+	ate_obstaculo = rng.randf_range(
+		minf(intervalo_obstaculos_min, intervalo_obstaculos_max),
+		maxf(intervalo_obstaculos_min, intervalo_obstaculos_max)
+	)
+	ate_coleta = rng.randf_range(
+		minf(intervalo_coletas_min, intervalo_coletas_max),
+		maxf(intervalo_coletas_min, intervalo_coletas_max)
+	)
 
 
 func _criar_obstaculo() -> void:
@@ -170,15 +264,23 @@ func _criar_coleta_de_corrida() -> void:
 
 
 func _repor_inimigo() -> void:
-	var novo := inimigo_voador.instantiate() as Node2D
-	var lado_direito: bool = (player.position.x < 640.0) if indice_inimigo == 0 else (indice_inimigo % 2 == 0)
-	novo.position = Vector2(
-		1340.0 if lado_direito else -65.0,
-		ALTURAS_INIMIGOS[indice_inimigo % ALTURAS_INIMIGOS.size()]
-	)
-	inimigos.add_child(novo)
-	indice_inimigo += 1
+	if composicao_reposicao.is_empty():
+		repor_inimigos = false
+		return
+	var cena := Trecho.sortear_cena(composicao_reposicao, rng)
+	if cena == null:
+		return
+	_criar_inimigo(cena, _posicao_de_reposicao(cena))
 	ate_inimigo = intervalo_reposicao
+
+
+func _posicao_de_reposicao(cena: PackedScene) -> Vector2:
+	var lado_direito := indice_inimigo % 2 == 0
+	if cena == inimigo_voador:
+		return _posicao_fora_da_tela(ALTURAS_INIMIGOS[indice_inimigo % ALTURAS_INIMIGOS.size()], lado_direito)
+	if cena == inimigo_esqueleto:
+		return _posicao_fora_da_tela(610.0, lado_direito)
+	return _posicao_fora_da_tela(ALTURAS_INIMIGOS[1], lado_direito)
 
 
 func _criar_coleta_de_tempo() -> void:

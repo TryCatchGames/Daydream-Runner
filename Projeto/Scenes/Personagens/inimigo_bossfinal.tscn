@@ -447,7 +447,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"explosão",
-"speed": 12.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -1040,7 +1040,7 @@ opacidade_explosao = 0.5
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2097990346]
 position = Vector2(-5.9604645e-08, 5.9604645e-08)
 sprite_frames = SubResource("SpriteFrames_d3swl")
-animation = &"runattack_fase2"
+animation = &"explosão"
 
 [node name="AttackArea" type="Area2D" parent="AnimatedSprite2D" unique_id=1629073699]
 collision_layer = 0
@@ -1079,4 +1079,4 @@ modulate = Color(1, 1, 1, 0.25)
 position = Vector2(0, -66)
 scale = Vector2(0.65624994, 1.1176)
 sprite_frames = SubResource("SpriteFrames_d3swl")
-animation = &"explosão"
+animation = &"morte"

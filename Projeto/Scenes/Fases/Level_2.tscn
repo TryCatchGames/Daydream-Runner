@@ -14,8 +14,10 @@
 [ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="conveyor_script"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/DoublePoints.tscn" id="double_points"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraTime.tscn" id="extra_time"]
-[ext_resource type="PackedScene" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
+[ext_resource type="PackedScene" uid="uid://cbti0f2hn0ne4" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
 [ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="flying_enemy"]
+[ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="skeleton_enemy"]
+[ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="devil_enemy"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
@@ -25,10 +27,11 @@
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="loop_script"]
 [ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="music"]
-[ext_resource type="PackedScene" uid="uid://b7emk0h021v3g" path="res://Scenes/Personagens/player_kunai.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://Scenes/Personagens/player_kunai.tscn" id="player"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="road"]
 [ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="route_script"]
-[ext_resource type="PackedScene" uid="uid://csgtmstr8td4b" path="res://Scenes/Outros/esquina_ida.tscn" id="school_crossing"]
+[ext_resource type="PackedScene" uid="uid://brhtrfjilycq" path="res://Scenes/Outros/esquina_bairro.tscn" id="neighborhood_crossing"]
+[ext_resource type="PackedScene" uid="uid://dhf0e4spatvg" path="res://Scenes/Outros/esquina_avenida.tscn" id="avenue_crossing"]
 [ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
 
 [sub_resource type="Gradient" id="SkyGradient"]
@@ -45,6 +48,8 @@ script = ExtResource("level_script")
 duracao_semaforo = 30.0
 limite_inimigos = 4
 inimigo_voador = ExtResource("flying_enemy")
+inimigo_esqueleto = ExtResource("skeleton_enemy")
+inimigo_diabo_voador = ExtResource("devil_enemy")
 coleta_tempo_extra = ExtResource("extra_time")
 obstaculos = Array[PackedScene]([null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null, null, ExtResource("fallen_pole"), null])
 power_ups_de_corrida = Array[PackedScene]([ExtResource("heart"), ExtResource("invincibility"), ExtResource("double_points")])
@@ -141,7 +146,8 @@ texture = ExtResource("road")
 
 [node name="Percurso" type="Node2D" parent="Esteira" unique_id=1322132779]
 script = ExtResource("route_script")
-modelos = Array[PackedScene]([ExtResource("school_crossing")])
+ciclos = 2
+modelos = Array[PackedScene]([ExtResource("neighborhood_crossing"), ExtResource("avenue_crossing")])
 
 [node name="Adicionais" type="Node2D" parent="Esteira/Percurso" unique_id=1234610861]
 
