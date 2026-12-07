@@ -97,3 +97,4 @@ position = Vector2(510, 422)
 [node name="inimigo_bossfinal" parent="." unique_id=962925367 instance=ExtResource("16_ksy62")]
 position = Vector2(1053, 234)
 scale = Vector2(2.5, 2.5)
+fase_inicial = 1

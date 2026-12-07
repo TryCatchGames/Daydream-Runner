@@ -56,6 +56,7 @@ func _run() -> void:
 	boss.dano_contato = 0
 	world.add_child(boss)
 	_check(boss.health == 30 and boss.max_health == 30, "fase 1 inicia com 30 HP")
+	_check(boss.fase_inicial == InimigoBossFinal.CombatPhase.FASE_1, "seletor do Inspector usa Fase 1 por padrao")
 	_check(boss.vida_fase1 == 30 and boss.vida_fase2 == 40, "Inspector define 30 HP e 40 HP para as fases")
 	_check(
 		boss.attack_fase1_quadro_inicial == 9
@@ -452,6 +453,51 @@ func _run() -> void:
 	_check(deaths == 1 and not boss.attack_area.monitoring, "morte final sinaliza uma vez e desliga ataques")
 	boss._on_animation_finished()
 	_check(boss.state == InimigoBossFinal.State.DEAD and boss.is_queued_for_deletion(), "fim de morte_fase2 encerra o boss")
+
+	var phase2_start_boss := BOSS_SCENE.instantiate() as InimigoBossFinal
+	phase2_start_boss.fase_inicial = InimigoBossFinal.CombatPhase.FASE_2
+	phase2_start_boss.position = Vector2(-300.0, 214.5)
+	world.add_child(phase2_start_boss)
+	phase2_start_boss.set_physics_process(false)
+	_check(
+		phase2_start_boss.state == InimigoBossFinal.State.PHASE_TRANSITION
+		and phase2_start_boss.phase == InimigoBossFinal.CombatPhase.FASE_2
+		and phase2_start_boss.animated_sprite.animation == &"morte",
+		"seletor Fase 2 inicia diretamente na transformacao, sem combate da fase 1"
+	)
+	_check(
+		phase2_start_boss.health == 40
+		and phase2_start_boss.max_health == 40
+		and not phase2_start_boss.attack_area.monitoring
+		and phase2_start_boss.collision_layer == 0,
+		"transformacao inicial da fase 2 preserva vida propria e bloqueia combate"
+	)
+	phase2_start_boss.animated_sprite.frame = 34
+	phase2_start_boss._on_frame_changed()
+	_check(not phase2_start_boss.explosion_sprite.visible, "transformacao inicial aguarda o quadro 35 para a explosao")
+	phase2_start_boss.animated_sprite.frame = 35
+	phase2_start_boss._on_frame_changed()
+	_check(
+		phase2_start_boss.explosion_sprite.visible
+		and is_equal_approx(phase2_start_boss.explosion_sprite.modulate.a, 0.25),
+		"transformacao inicial exibe a explosao no quadro 35 com 25 por cento de opacidade"
+	)
+	phase2_start_boss.animated_sprite.frame = 48
+	phase2_start_boss._on_animation_finished()
+	_check(
+		phase2_start_boss.state == InimigoBossFinal.State.IDLE
+		and phase2_start_boss.phase == InimigoBossFinal.CombatPhase.FASE_2
+		and phase2_start_boss.health == 40
+		and phase2_start_boss.max_health == 40
+		and phase2_start_boss.animated_sprite.animation == &"idle_fase2",
+		"fim da transformacao inicial comeca o combate em idle_fase2 com 40 HP"
+	)
+	_check(
+		phase2_start_boss.ataques_normais_fase2 == 0
+		and phase2_start_boss.attack_sequence_state == InimigoBossFinal.AttackSequenceState.INITIAL
+		and phase2_start_boss._choose_normal_attack(0.66) == &"attack_fase2",
+		"fase 2 inicializa contagem zerada e ciclo de ataque na configuracao inicial"
+	)
 
 	print("BOSS_FINAL: %d verificações, %d falhas" % [checks, failures])
 	world.queue_free()

@@ -272,6 +272,9 @@ animations = [{
 "texture": ExtResource("6_irfly")
 }, {
 "duration": 1.0,
+"texture": ExtResource("6_irfly")
+}, {
+"duration": 1.0,
 "texture": ExtResource("20_1m7g5")
 }, {
 "duration": 1.0,
@@ -320,6 +323,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("50_q6vay")
+}, {
+"duration": 1.0,
+"texture": ExtResource("49_xj86w")
 }, {
 "duration": 1.0,
 "texture": ExtResource("34_3ox7j")
@@ -829,6 +835,15 @@ animations = [{
 "texture": ExtResource("147_22j0h")
 }, {
 "duration": 1.0,
+"texture": ExtResource("146_k26ag")
+}, {
+"duration": 1.0,
+"texture": ExtResource("147_22j0h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("146_k26ag")
+}, {
+"duration": 1.0,
 "texture": ExtResource("162_5gs7w")
 }, {
 "duration": 1.0,
@@ -1024,7 +1039,7 @@ script = ExtResource("boss_final_script")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2097990346]
 position = Vector2(-5.9604645e-08, 5.9604645e-08)
 sprite_frames = SubResource("SpriteFrames_d3swl")
-animation = &"idle"
+animation = &"runattack_fase2"
 
 [node name="AttackArea" type="Area2D" parent="AnimatedSprite2D" unique_id=1629073699]
 collision_layer = 0

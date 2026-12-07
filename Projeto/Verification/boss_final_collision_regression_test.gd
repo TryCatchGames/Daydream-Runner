@@ -80,6 +80,34 @@ func _run() -> void:
 	)
 	_check(boss.attack_area.collision_mask == 4 and boss.contact_area.collision_mask == 4, "hitboxes do boss detectam a camada corporal do jogador")
 	_check(boss.contact_area.monitoring, "hitbox de contato e ativada no combate")
+	var visual_animations: Array[StringName] = [
+		&"start", &"idle", &"walk", &"attack", &"attack2", &"hurt", &"morte",
+		&"idle_fase2", &"walk_fase2", &"attack_fase2", &"attack2_fase2",
+		&"hurt_fase2", &"morte_fase2", &"runattack_fase2"
+	]
+	for look_left in [false, true]:
+		boss._set_facing(look_left)
+		var idle_anchor := boss._get_unshifted_frame_foot_anchor(&"idle", 0)
+		for animation_name in visual_animations:
+			boss.animated_sprite.play(animation_name)
+			boss.animated_sprite.pause()
+			boss.animated_sprite.frame = 0
+			boss._align_sprite_animation_anchor()
+			_check(
+				boss._get_frame_foot_anchor().distance_to(idle_anchor) < 0.1,
+				"origem visual de %s alinha com idle olhando para %s" % [animation_name, "esquerda" if look_left else "direita"]
+			)
+			if animation_name in [&"attack", &"attack2", &"attack_fase2", &"attack2_fase2"]:
+				var calibrated_offset := boss.animated_sprite.offset
+				boss.animated_sprite.frame = 1
+				_check(
+					boss.animated_sprite.offset == calibrated_offset,
+					"offset de %s permanece fixo durante a animacao" % animation_name
+				)
+	boss.animated_sprite.play(&"idle")
+	boss.animated_sprite.pause()
+	boss.animated_sprite.frame = 0
+	boss._set_facing(false)
 	var idle_contact_position := boss.contact_shape.global_position
 	boss._begin_attack(&"attack")
 	boss.animated_sprite.pause()

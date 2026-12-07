@@ -15,6 +15,8 @@ const DEATH_EXPLOSION_FRAME := 35
 @export_range(0, 100, 1) var dano_runattack := 1
 @export_range(0, 10, 1) var dano_contato := 1
 @export_range(0.0, 5.0, 0.05, "suffix:s") var intervalo_protecao_apos_dois_golpes := 1.0
+@export_group("Inicializacao")
+@export_enum("Fase 1", "Fase 2") var fase_inicial: int = CombatPhase.FASE_1
 
 @export_group("Probabilidades dos ataques normais")
 @export_range(0.0, 1.0, 0.001) var chance_attack_inicial := 2.0 / 3.0
@@ -37,14 +39,14 @@ const DEATH_EXPLOSION_FRAME := 35
 @export_group("Quadros de ativacao das hitboxes")
 @export_range(0, 15, 1) var attack_fase1_quadro_inicial := 9
 @export_range(0, 15, 1) var attack_fase1_quadro_final := 13
-@export_range(0, 13, 1) var attack2_fase1_quadro_inicial := 7
-@export_range(0, 13, 1) var attack2_fase1_quadro_final := 11
+@export_range(0, 13, 1) var attack2_fase1_quadro_inicial := 8
+@export_range(0, 13, 1) var attack2_fase1_quadro_final := 12
 @export_range(0, 15, 1) var attack_fase2_quadro_inicial := 7
 @export_range(0, 15, 1) var attack_fase2_quadro_final := 11
-@export_range(0, 13, 1) var attack2_fase2_quadro_inicial := 7
-@export_range(0, 13, 1) var attack2_fase2_quadro_final := 11
-@export_range(0, 24, 1) var runattack_quadro_inicial := 9
-@export_range(0, 24, 1) var runattack_quadro_final := 24
+@export_range(0, 13, 1) var attack2_fase2_quadro_inicial := 8
+@export_range(0, 13, 1) var attack2_fase2_quadro_final := 12
+@export_range(0, 24, 1) var runattack_quadro_inicial := 12
+@export_range(0, 24, 1) var runattack_quadro_final := 27
 
 @export_group("Hitboxes do corpo")
 @export var ajuste_hitbox_corpo := Vector2.ZERO
@@ -139,8 +141,14 @@ func _ready() -> void:
 	_update_body_hitbox()
 	var player := _get_player()
 	_set_facing(player != null and player.global_position.x < global_position.x)
-	_set_collision_enabled(false)
-	animated_sprite.play(&"start")
+	if fase_inicial == CombatPhase.FASE_2:
+		phase = CombatPhase.FASE_2
+		health = vida_fase2
+		max_health = vida_fase2
+		_begin_phase_transition()
+	else:
+		_set_collision_enabled(false)
+		animated_sprite.play(&"start")
 	health_changed.emit(health, max_health)
 
 
@@ -450,7 +458,23 @@ func _play_transition_explosion() -> void:
 
 
 func _on_animation_changed() -> void:
+	_align_sprite_animation_anchor()
 	_update_body_hitbox()
+
+
+func _align_sprite_animation_anchor() -> void:
+	var animation_name := animated_sprite.animation
+	if (
+		animated_sprite.sprite_frames == null
+		or not animated_sprite.sprite_frames.has_animation(animation_name)
+		or not animated_sprite.sprite_frames.has_animation(&"idle")
+	):
+		return
+	# Aplica um offset fixo por animação com base no primeiro quadro. Os demais
+	# quadros mantêm seu movimento original, e as áreas acompanham o pé atual.
+	var reference_anchor := _get_unshifted_frame_foot_anchor(&"idle", 0)
+	var animation_anchor := _get_unshifted_frame_foot_anchor(animation_name, 0)
+	animated_sprite.offset = reference_anchor - animation_anchor
 
 
 func _update_body_hitbox() -> void:
@@ -481,13 +505,17 @@ func _update_body_hitbox() -> void:
 
 
 func _get_frame_foot_anchor() -> Vector2:
+	return _get_unshifted_frame_foot_anchor(animated_sprite.animation, animated_sprite.frame) + animated_sprite.offset
+
+
+func _get_unshifted_frame_foot_anchor(animation_name: StringName, frame_index: int) -> Vector2:
 	var frames := animated_sprite.sprite_frames
-	var animation_name := animated_sprite.animation
 	if frames == null or not frames.has_animation(animation_name):
-		return animated_sprite.offset
-	var texture := frames.get_frame_texture(animation_name, animated_sprite.frame)
+		return Vector2.ZERO
+	var safe_frame := clampi(frame_index, 0, frames.get_frame_count(animation_name) - 1)
+	var texture := frames.get_frame_texture(animation_name, safe_frame)
 	if texture == null:
-		return animated_sprite.offset
+		return Vector2.ZERO
 	var cache_key := texture.resource_path
 	if cache_key.is_empty():
 		cache_key = str(texture.get_instance_id())
@@ -504,7 +532,7 @@ func _get_frame_foot_anchor() -> Vector2:
 		pixel_anchor.x = -pixel_anchor.x
 	if animated_sprite.flip_v:
 		pixel_anchor.y = -pixel_anchor.y
-	return pixel_anchor + animated_sprite.offset
+	return pixel_anchor
 
 
 func _calculate_frame_foot_anchor(texture: Texture2D) -> Vector2:
@@ -533,6 +561,7 @@ func _calculate_frame_foot_anchor(texture: Texture2D) -> Vector2:
 func _set_facing(look_left: bool) -> void:
 	facing_left = look_left
 	animated_sprite.flip_h = look_left
+	_align_sprite_animation_anchor()
 	_update_body_hitbox()
 
 
