@@ -22,8 +22,8 @@ const MAX_HEALTH := 6
 const SWORD_DAMAGE := 1
 const ATTACK_HIT_FRAME := 3
 const SHOOT_FRAME := 1
-const MAX_SHURIKENS := 3
-const SHURIKEN_RECHARGE_SECONDS := 3.0
+const MAX_SHURIKENS := 4
+const SHURIKEN_RECHARGE_SECONDS := 5.0
 const PLAYER_KNOCKBACK_STRENGTH := 200.0
 const PLAYER_KNOCKBACK_DECAY := 800.0
 const DEATH_FRAGMENT_COLUMNS := 16
@@ -97,6 +97,7 @@ var dash_direction := 1.0
 var dash_cooldown_timer := 0.0
 var shuriken_spawned := false
 var shuriken_recharge_remaining := PackedFloat32Array()
+var _shuriken_recharge_queue: Array[int] = []
 var _shuriken_direction := Vector2.ZERO
 var _pending_shuriken_slot := -1
 var _exit_run_speed := 0.0
@@ -188,10 +189,9 @@ func executar_disparo(gamepad_direction := Vector2.ZERO) -> void:
 
 
 func _has_shuriken_access() -> bool:
-	if not shuriken_enabled:
-		return false
-	var save_manager := get_node_or_null("/root/SaveManager")
-	return save_manager != null and bool(save_manager.get("shuriken_unlocked"))
+	# A cena controla em quais fases a arma está disponível. O SaveManager
+	# controla progressão, mas não deve bloquear testes ou partidas iniciadas direto na Fase 4+.
+	return shuriken_enabled
 
 
 func get_shuriken_indicator_state() -> Dictionary:
@@ -220,13 +220,20 @@ func _emit_shuriken_state_changed() -> void:
 
 
 func _update_shuriken_recharges(delta: float) -> void:
-	var recharging := false
-	for index in range(shuriken_recharge_remaining.size()):
-		if shuriken_recharge_remaining[index] <= 0.0:
-			continue
-		shuriken_recharge_remaining[index] = maxf(shuriken_recharge_remaining[index] - delta, 0.0)
-		recharging = true
-	if recharging:
+	var time_left := delta
+	var recharged := false
+	while not _shuriken_recharge_queue.is_empty() and time_left > 0.0:
+		var slot := _shuriken_recharge_queue[0]
+		var remaining := shuriken_recharge_remaining[slot]
+		var elapsed := minf(remaining, time_left)
+		shuriken_recharge_remaining[slot] = maxf(remaining - elapsed, 0.0)
+		time_left -= elapsed
+		if shuriken_recharge_remaining[slot] <= 0.0:
+			_shuriken_recharge_queue.pop_front()
+			recharged = true
+		else:
+			break
+	if not _shuriken_recharge_queue.is_empty() or recharged:
 		_emit_shuriken_state_changed()
 
 func _on_frame_changed() -> void:
@@ -254,6 +261,7 @@ func atirar() -> void:
 		return
 	parent.add_child(projetil)
 	shuriken_recharge_remaining[_pending_shuriken_slot] = SHURIKEN_RECHARGE_SECONDS
+	_shuriken_recharge_queue.append(_pending_shuriken_slot)
 	_pending_shuriken_slot = -1
 	_emit_shuriken_state_changed()
 

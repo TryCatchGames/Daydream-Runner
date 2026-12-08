@@ -76,8 +76,8 @@ const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 @onready var contact_shape: CollisionShape2D = $ContactArea/ContactShape
 @onready var explosion_sprite: AnimatedSprite2D = $ExplosionSprite
 
-var health := 30
-var max_health := 30
+var health := 30.0
+var max_health := 30.0
 var phase: CombatPhase = CombatPhase.FASE_1
 var state: State = State.START
 var facing_left := true
@@ -93,7 +93,7 @@ var _frame_foot_anchor_cache: Dictionary = {}
 var damage_flash_material: ShaderMaterial
 var damage_flash_tween: Tween
 
-signal health_changed(current_health: int, maximum_health: int)
+signal health_changed(current_health: float, maximum_health: float)
 signal phase_changed(phase_number: int)
 signal phase_transition_impact(shake_duration: float)
 signal died
@@ -390,13 +390,13 @@ func _on_contact_area_body_entered(body: Node2D) -> void:
 	body.call("take_damage", dano_contato, self)
 
 
-func take_damage(amount: int = 1, _attacker: Node2D = null) -> void:
+func take_damage(amount: float = 1.0, _attacker: Node2D = null) -> void:
 	if amount <= 0 or state in [State.START, State.PHASE_TRANSITION, State.DEATH, State.DEAD] or battle_stopped:
 		return
-	health = maxi(health - amount, 0)
+	health = maxf(health - amount, 0.0)
 	health_changed.emit(health, max_health)
 	_flash_white()
-	if health == 0:
+	if is_zero_approx(health):
 		if phase == CombatPhase.FASE_1:
 			_begin_phase_transition()
 		else:

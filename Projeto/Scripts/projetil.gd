@@ -1,7 +1,7 @@
 extends Area2D
 
 @export var speed: float = 650.0
-@export var damage: int = 1
+@export_range(0.0, 10.0, 0.1) var damage: float = 0.5
 
 var direction: Vector2 = Vector2.RIGHT
 var hit_done := false

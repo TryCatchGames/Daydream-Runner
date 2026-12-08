@@ -11,7 +11,7 @@ const KNOCKBACK_DECAY := 500.0
 var speed := 120.0
 var attack_distance := 70.0
 var current_state: State = State.IDLE
-var health := MAX_HEALTH
+var health: float = MAX_HEALTH
 var player: Node2D = null
 var knockback_velocity := Vector2.ZERO
 var attack_targets: Dictionary = {}
@@ -159,11 +159,11 @@ func _damage_player(body: Node2D) -> void:
 	body.call("take_damage", DAMAGE, self)
 	_apply_knockback_away_from(player_position)
 
-func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
+func take_damage(amount: float = 1.0, attacker: Node2D = null) -> void:
 	if current_state == State.DEAD or amount <= 0:
 		return
 
-	health = maxi(health - amount, 0)
+	health = maxf(health - amount, 0.0)
 	var source_position := global_position
 	if is_instance_valid(attacker):
 		source_position = attacker.global_position
@@ -176,7 +176,7 @@ func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
 			source_position.x -= 1.0
 	_apply_knockback_away_from(source_position)
 
-	if health == 0:
+	if is_zero_approx(health):
 		_flash_white()
 		change_state(State.DEAD)
 	elif current_state == State.HURT:

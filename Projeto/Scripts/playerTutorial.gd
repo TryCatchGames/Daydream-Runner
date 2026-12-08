@@ -18,7 +18,7 @@ const DASH_SPEED_RIGHT := 550.0
 const DASH_SPEED_LEFT := 850.0
 const DASH_COOLDOWN := 0.5 # Segundos de espera após o fim do dash.
 const MAX_HEALTH := 6
-const SWORD_DAMAGE := 1
+const SWORD_DAMAGE := 0.5
 const ATTACK_HIT_FRAME := 3
 const PLAYER_KNOCKBACK_STRENGTH := 200.0
 const PLAYER_KNOCKBACK_DECAY := 800.0
@@ -84,6 +84,7 @@ var _damage_feedback := PlayerDamageFeedback.new()
 var knockback_velocity := Vector2.ZERO
 var tem_esteira := false
 var tutorial_horizontal_locked := false
+var tutorial_input_locked := false
 var tutorial_vertical_locked := false:
 	set(value):
 		tutorial_vertical_locked = value
@@ -130,6 +131,10 @@ func clear_jump_buffer() -> void:
 func _physics_process(delta: float) -> void:
 	_dash_collisions.restore_separated()
 	if tutorial_vertical_locked:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+	if tutorial_input_locked and not dashing:
 		velocity = Vector2.ZERO
 		move_and_slide()
 		return

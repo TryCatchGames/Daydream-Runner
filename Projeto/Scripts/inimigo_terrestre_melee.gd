@@ -4,7 +4,7 @@ const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 const SCORE_SOURCE: StringName = &"enemy_defeated"
 
 signal died
-signal health_changed(current_health: int, max_health: int)
+signal health_changed(current_health: float, max_health: float)
 
 @export_group("Combate")
 @export_range(1, 100, 1) var max_health := 2
@@ -47,7 +47,7 @@ signal health_changed(current_health: int, max_health: int)
 @onready var attack_area: Area2D = $AttackArea
 @onready var attack_shape: CollisionShape2D = $AttackArea/AttackShape
 
-var health := 2
+var health := 2.0
 var attack_cooldown_timer := 0.0
 var _player: Node2D
 var _facing_right := true
@@ -294,13 +294,13 @@ func _play_locomotion_animation() -> void:
 			animated_sprite.play("Idle")
 
 
-func take_damage(amount: int = 1, _attacker: Node2D = null) -> void:
+func take_damage(amount: float = 1.0, _attacker: Node2D = null) -> void:
 	if _is_dead or amount <= 0:
 		return
-	health = maxi(health - amount, 0)
+	health = maxf(health - amount, 0.0)
 	health_changed.emit(health, max_health)
 	_flash_white()
-	if health == 0:
+	if is_zero_approx(health):
 		_die()
 	elif not _is_attacking and not _is_hurt:
 		_is_hurt = true

@@ -41,7 +41,7 @@ const Results := preload("res://Scenes/Menus/leaderboard_results.tscn")
 @onready var menu_button: Button = $Interface/EndOverlay/Center/Panel/Content/Menu
 
 var ended := false
-var last_boss_health := 20
+var last_boss_health := 20.0
 var _leaving_victory := false
 var _boss_death_sequence_started := false
 var _victory_collected := false
@@ -105,7 +105,7 @@ func _intro_sequence() -> void:
 		intro_label.hide()
 
 
-func _on_boss_health_changed(current_health: int, maximum_health: int) -> void:
+func _on_boss_health_changed(current_health: float, maximum_health: float) -> void:
 	boss_health_bar.max_value = maximum_health
 	boss_health_bar.value = current_health
 	_update_boss_health_text(current_health, maximum_health)
@@ -114,8 +114,17 @@ func _on_boss_health_changed(current_health: int, maximum_health: int) -> void:
 	last_boss_health = current_health
 
 
-func _update_boss_health_text(current_health: int, maximum_health: int) -> void:
-	boss_health_text.text = "BOSS1   %02d / %02d" % [current_health, maximum_health]
+func _update_boss_health_text(current_health: float, maximum_health: float) -> void:
+	boss_health_text.text = "BOSS1   %s / %s" % [
+		_format_health(current_health),
+		_format_health(maximum_health),
+	]
+
+
+func _format_health(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return "%02d" % roundi(value)
+	return "%.1f" % value
 
 
 func _on_player_died() -> void:

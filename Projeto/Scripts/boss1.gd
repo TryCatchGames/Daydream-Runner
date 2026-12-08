@@ -46,7 +46,7 @@ var attack_shape_1_origin: Vector2
 var attack_shape_2_origin: Vector2
 var attack_area_origin: Vector2
 
-var health := 20
+var health := 20.0
 var facing_left := true
 var is_attacking := false
 var is_casting := false
@@ -58,7 +58,7 @@ var knockback_velocity := Vector2.ZERO
 var melee_hit_targets: Dictionary = {}
 var damage_flash_tween: Tween
 
-signal health_changed(current_health: int, max_health: int)
+signal health_changed(current_health: float, max_health: float)
 signal died
 
 
@@ -246,13 +246,13 @@ func _on_animation_finished() -> void:
 			queue_free()
 
 
-func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
+func take_damage(amount: float = 1.0, attacker: Node2D = null) -> void:
 	if is_dead or health <= 0 or amount <= 0:
 		return
-	health = maxi(health - amount, 0)
+	health = maxf(health - amount, 0.0)
 	_flash_white()
 	health_changed.emit(health, max_health)
-	if health == 0:
+	if is_zero_approx(health):
 		_die()
 	else:
 		_apply_knockback(attacker)

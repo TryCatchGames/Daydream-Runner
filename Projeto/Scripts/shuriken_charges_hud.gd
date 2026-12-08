@@ -1,6 +1,6 @@
 extends HBoxContainer
 
-@onready var _indicators: Array[Control] = [$Charge1, $Charge2, $Charge3]
+@onready var _indicators: Array[Control] = [$Charge1, $Charge2, $Charge3, $Charge4]
 
 var _player: Node
 
