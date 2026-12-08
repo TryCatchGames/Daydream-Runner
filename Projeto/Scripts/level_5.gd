@@ -5,7 +5,7 @@ const PlayerController := preload("res://Scripts/player.gd")
 const Results := preload("res://Scenes/Menus/leaderboard_results.tscn")
 const EXTRA_HEART_SCENE: PackedScene = preload("res://Scenes/PowerUps/ExtraHeart.tscn")
 const DOUBLE_POINTS_SCENE: PackedScene = preload("res://Scenes/PowerUps/DoublePoints.tscn")
-const MENU := "res://Scenes/Menus/menu_principal.tscn"
+const Credits := preload("res://Scripts/menu_creditos.gd")
 
 @export_range(0, 99999, 1) var points_per_boss_hit := 25
 @export_group("Power-ups da batalha")
@@ -157,9 +157,9 @@ func _show_results(victory: ScoreSystem.Victory) -> void:
 	var results := Results.instantiate()
 	add_child(results)
 	results.replay_requested.connect(_retry)
-	results.continue_requested.connect(_return_to_menu)
+	results.continue_requested.connect(_show_credits)
 	results.present(Leaderboard.Run.from_victory("level_5", victory), 5, "Janela de casa", true)
-	results.get_node("%Continue").text = "VOLTAR AO MENU"
+	results.get_node("%Continue").text = "VER CRÉDITOS"
 
 
 func _on_defeat() -> void:
@@ -176,5 +176,5 @@ func _retry() -> void:
 	get_tree().reload_current_scene()
 
 
-func _return_to_menu() -> void:
-	get_tree().change_scene_to_file(MENU)
+func _show_credits() -> void:
+	Credits.open_from_campaign(get_tree())

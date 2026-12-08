@@ -94,6 +94,8 @@ Nas interfaces, o analógico esquerdo e o direcional movem o foco, A/Cruz confir
 
 Ao concluir uma fase que tenha uma próxima fase, exibir uma cena de transição com o mapa e o Ninjinha correndo do ponto da fase concluída até o ponto da próxima. Ao terminar a animação, iniciar a fase seguinte. A quinta fase continua encerrando o jogo.
 
+**Revisão confirmada no pedido da equipe em 08/12/2026.** Ao avançar no leaderboard da Fase 5, o jogo exibe os créditos. Sair desses créditos leva ao menu principal. Os créditos abertos pelo menu Extras retornam a Extras.
+
 **Detalhes provisórios da implementação:** os quatro trajetos entre fases são curvas `Path2D` editáveis no viewport 2D da cena `transicao_fase.tscn`; os pontos iniciais são apenas uma prévia visual e precisam ser revisados pela equipe. A duração da corrida permanece ajustável no Inspetor.
 
 ### Power-ups
