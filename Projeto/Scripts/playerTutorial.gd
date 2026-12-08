@@ -4,6 +4,8 @@ const GameInputService := preload("res://Scripts/game_input.gd")
 const FastFall := preload("res://Scripts/fast_fall.gd")
 const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
 const DashEnemyCollisions := preload("res://Scripts/dash_enemy_collisions.gd")
+const JumpAscent := preload("res://Scripts/jump_ascent.gd")
+const PlayerDamageFeedback := preload("res://Scripts/player_damage_feedback.gd")
 
 # --- VARIÁVEIS DE BALANCEAMENTO ---
 const SPEED_RIGHT = 200.0
@@ -16,9 +18,8 @@ const DASH_SPEED_RIGHT := 550.0
 const DASH_SPEED_LEFT := 850.0
 const DASH_COOLDOWN := 0.5 # Segundos de espera após o fim do dash.
 const MAX_HEALTH := 6
-const SWORD_DAMAGE := 1
+const SWORD_DAMAGE := 0.5
 const ATTACK_HIT_FRAME := 3
-const DAMAGE_FLASH_DURATION := 0.12
 const PLAYER_KNOCKBACK_STRENGTH := 200.0
 const PLAYER_KNOCKBACK_DECAY := 800.0
 const DEATH_FRAGMENT_COLUMNS := 16
@@ -47,6 +48,12 @@ const ATTACK2_OFFSET_LEFT = Vector2(-32, 0)
 @export var jump_buffer_enabled := true
 @export_range(0.0, 1.0, 0.01, "or_greater", "suffix:s") var jump_buffer_duration := JumpBuffer.DEFAULT_DURATION
 
+@export_group("Subida do pulo")
+@export_range(1.0, 2.0, 0.01) var jump_ascent_multiplier := JumpAscent.DEFAULT_MULTIPLIER
+
+@export_group("Dano")
+@export_range(0.0, 3.0, 0.05, "or_greater", "suffix:s") var damage_invulnerability_duration := PlayerDamageFeedback.DEFAULT_PROTECTION_DURATION
+
 @onready var _game_input: GameInputService = get_node("/root/GameInput")
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision: CollisionShape2D = $CollisionShape2D
@@ -73,10 +80,11 @@ var sword_hitbox_shape_origin: Vector2
 var health := MAX_HEALTH
 var took_damage := false
 var sword_hit_targets: Dictionary = {}
-var damage_flash_tween: Tween
+var _damage_feedback := PlayerDamageFeedback.new()
 var knockback_velocity := Vector2.ZERO
 var tem_esteira := false
 var tutorial_horizontal_locked := false
+var tutorial_input_locked := false
 var tutorial_vertical_locked := false:
 	set(value):
 		tutorial_vertical_locked = value
@@ -126,6 +134,10 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		move_and_slide()
 		return
+	if tutorial_input_locked and not dashing:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
 
 	if is_on_floor():
 		air_jump_available = true
@@ -156,7 +168,6 @@ func _physics_process(delta: float) -> void:
 	# DASH
 	if (
 		_game_input.gameplay_just_pressed(&"dash")
-		and not attacking
 		and is_zero_approx(knockback_velocity.x)
 	):
 		start_dash()
@@ -176,18 +187,22 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# 1–2. O pulo tem prioridade e exige um novo toque para cancelar a subida.
+	var base_gravity_step := get_gravity() * delta
 	if not is_on_floor():
-		var gravity_step := get_gravity() * delta
+		var gravity_step := base_gravity_step
+		var down_pressed := fast_fall_enabled and not jumping and _game_input.gameplay_just_pressed(&"mover_baixo")
+		if not jumping and not down_pressed:
+			gravity_step.y = JumpAscent.gravity_for_tick(velocity.y, gravity_step.y, jump_ascent_multiplier)
 		if fast_fall_enabled and not jumping:
 			velocity = _fast_fall.apply(velocity, gravity_step,
 					fast_fall_gravity_multiplier, fast_fall_initial_speed, fast_fall_max_speed,
-					_game_input.gameplay_just_pressed(&"mover_baixo"))
+					down_pressed)
 		else:
 			_fast_fall.reset()
 			velocity += gravity_step
 	if jumping:
 		air_jump_available = is_on_floor()
-		velocity.y = JUMP_VELOCITY
+		velocity.y = JumpAscent.launch_velocity(JUMP_VELOCITY, base_gravity_step.y, jump_ascent_multiplier)
 
 	# 3. Ataque
 	if _game_input.gameplay_just_pressed(&"attack"):
@@ -291,6 +306,9 @@ func update_sprite_offset() -> void:
 		animated_sprite.offset = Vector2.ZERO
 
 func attack() -> void:
+	if dashing:
+		return
+
 	attack_held = true
 
 	if not attacking:
@@ -305,7 +323,7 @@ func attack() -> void:
 func _on_animation_finished() -> void:
 	if animated_sprite.animation == "Aparecendo":
 		animated_sprite.play("Idle")
-	elif animated_sprite.animation == "Attack1Sword":
+	elif attacking and animated_sprite.animation == "Attack1Sword":
 		if combo_request:
 			combo_request = false
 			animated_sprite.play("Attack2Sword")
@@ -314,7 +332,7 @@ func _on_animation_finished() -> void:
 			attacking = false
 			update_sword_hitbox()
 
-	elif animated_sprite.animation == "Attack2Sword":
+	elif attacking and animated_sprite.animation == "Attack2Sword":
 		if attack_held:
 			combo_request = false
 			animated_sprite.play("Attack1Sword")
@@ -330,6 +348,10 @@ func start_dash() -> void:
 	if dashing or dash_cooldown_timer > 0.0:
 		return
 
+	attacking = false
+	combo_request = false
+	attack_held = false
+	sword_hit_targets.clear()
 	dash_cooldown_timer = DASH_COOLDOWN
 	dashing = true
 	_dash_collisions.start(collision)
@@ -346,6 +368,7 @@ func finish_dash() -> void:
 		_dash_collisions.finish()
 
 func _exit_tree() -> void:
+	_damage_feedback.clear(animated_sprite)
 	dashing = false
 	_dash_collisions.clear()
 
@@ -357,7 +380,10 @@ func tutorial_double_jump() -> void:
 	_jump_buffer.reset()
 	_fast_fall.reset()
 	air_jump_available = false
-	velocity.y = JUMP_VELOCITY
+	# Este impulso é acionado antes do próximo tick, que já aplicará gravidade.
+	var gravity_step := get_gravity().y * get_physics_process_delta_time()
+	velocity.y = JumpAscent.launch_velocity(JUMP_VELOCITY + gravity_step, gravity_step, jump_ascent_multiplier)
+	velocity.y -= gravity_step * jump_ascent_multiplier * jump_ascent_multiplier
 
 func enable_sword_hitbox() -> void:
 	sword_hitbox.monitoring = true
@@ -384,14 +410,20 @@ func update_sword_hitbox_direction() -> void:
 	sword_hitbox_shape.position = shape_position
 
 func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
-	if dashing or health <= 0 or amount <= 0 or ($PowerUps as PlayerPowerUps).is_invincible():
+	if (
+		dashing
+		or health <= 0
+		or amount <= 0
+		or _damage_feedback.is_protected()
+		or ($PowerUps as PlayerPowerUps).is_invincible()
+	):
 		return
 
+	_damage_feedback.start(animated_sprite, damage_invulnerability_duration)
 	if is_instance_valid(attacker):
 		_apply_knockback_from(attacker)
 
 	audio_hurt.play()
-	_flash_white()
 	took_damage = true
 	if amount >= health:
 		die()
@@ -404,6 +436,7 @@ func die() -> void:
 	if health <= 0:
 		return
 	health = 0
+	_damage_feedback.clear(animated_sprite)
 	dashing = false
 	_dash_collisions.clear()
 	clear_jump_buffer()
@@ -420,23 +453,6 @@ func _apply_knockback_from(attacker: Node2D) -> void:
 	if is_zero_approx(direction):
 		direction = -1.0 if animated_sprite.flip_h else 1.0
 	knockback_velocity.x = direction * PLAYER_KNOCKBACK_STRENGTH
-
-func _flash_white() -> void:
-	var flash_material := animated_sprite.material as ShaderMaterial
-	if flash_material == null:
-		return
-
-	if damage_flash_tween and damage_flash_tween.is_running():
-		damage_flash_tween.kill()
-
-	flash_material.set_shader_parameter("flash_amount", 1.0)
-	damage_flash_tween = create_tween()
-	damage_flash_tween.tween_method(_set_damage_flash, 1.0, 0.0, DAMAGE_FLASH_DURATION)
-
-func _set_damage_flash(amount: float) -> void:
-	var flash_material := animated_sprite.material as ShaderMaterial
-	if flash_material != null:
-		flash_material.set_shader_parameter("flash_amount", amount)
 
 func _explode_body() -> void:
 	var frames := animated_sprite.sprite_frames

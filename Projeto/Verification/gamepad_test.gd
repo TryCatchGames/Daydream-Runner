@@ -1,9 +1,8 @@
 extends SceneTree
 ## Use um perfil user:// de teste e execute com --headless --fixed-fps 60 --script res://Verification/gamepad_test.gd.
-## Para capturar as interfaces, execute com vídeo e acrescente -- --capturar.
+## Use -- --ranking para testar o leaderboard e -- --capturar para capturar as interfaces com vídeo.
 
 const InputService := preload("res://Scripts/game_input.gd")
-const Leaderboard := preload("res://Scripts/leaderboard.gd")
 const DEVICE := 3
 const MAIN := "res://Scenes/Menus/menu_principal.tscn"
 const EXTRAS := "res://Scenes/Menus/extras.tscn"
@@ -23,14 +22,15 @@ func _initialize() -> void:
 
 func _verify() -> void:
 	_controls = root.get_node("GameInput")
-	await _test_player("player")
-	await _test_player("player_kunai")
-	await _test_menus()
-	await _test_device_change()
-	await _test_tutorial("Level_1")
-	await _test_tutorial("Tutorial")
-	await _test_pause_in_phases()
-	await _test_defeat_options()
+	if "--ranking" not in OS.get_cmdline_user_args():
+		await _test_player("player")
+		await _test_player("player_kunai")
+		await _test_menus()
+		await _test_device_change()
+		await _test_tutorial("Level_1")
+		await _test_tutorial("Tutorial")
+		await _test_pause_in_phases()
+		await _test_defeat_options()
 	await _test_initials()
 	await _test_phase_results()
 	print("GAMEPAD: %d verificações, %d falhas" % [_checks, _failures])
@@ -404,21 +404,32 @@ func _test_defeat_options() -> void:
 
 func _test_initials() -> void:
 	var scene := load("res://Scenes/Menus/leaderboard_results.tscn") as PackedScene
+	var leaderboard := load("res://Scripts/leaderboard.gd") as Script
 	var results = scene.instantiate()
 	root.add_child(results)
-	var phase_id := "gamepad_test_%s" % OS.get_process_id()
-	var run := Leaderboard.Run.new(phase_id, 500)
+	var phase_id := "level_4"
+	var run = leaderboard.Run.new(phase_id, 500)
 	results.present(run, 4, "Volta para casa", true)
 	await _frames(30)
 	var entry := results.get_node("%Initials") as LineEdit
 	_check(_focused("Initials"), "classificação foca as iniciais")
+	for _press in 3:
+		await _tap(JOY_BUTTON_A)
+	_check(entry.text.is_empty() and results.get_node("%Save").disabled and not run.saved,
+		"A não preenche nem confirma um nickname vazio")
 	await _tap(JOY_BUTTON_DPAD_DOWN)
-	_check(entry.text == "ZAA" and entry.get_selected_text() == "Z", "A passa para Z e destaca a letra")
+	_check(entry.text == "9" and entry.get_selected_text() == "9" and results.get_node("%Save").disabled,
+		"o direcional preenche apenas a posição editada")
+	await _tap(JOY_BUTTON_DPAD_UP)
+	_check(entry.text == "A", "o alfabeto volta do 9 para o A")
+	for _press in 10:
+		await _tap(JOY_BUTTON_DPAD_DOWN)
+	_check(entry.text == "0", "o controle percorre os dígitos")
 	await _tap(JOY_BUTTON_A)
 	_axis(JOY_AXIS_LEFT_Y, -0.9)
 	await _frames(4)
 	_axis(JOY_AXIS_LEFT_Y, 0.0)
-	_check(entry.text == "ZBA" and entry.get_selected_text() == "B", "analógico percorre as letras sem saltar posições")
+	_check(entry.text == "0A" and entry.get_selected_text() == "A", "analógico preenche a segunda posição")
 	await _tap(JOY_BUTTON_DPAD_RIGHT)
 	await _tap(JOY_BUTTON_B)
 	await _tap(JOY_BUTTON_DPAD_LEFT)
@@ -426,21 +437,24 @@ func _test_initials() -> void:
 	_check(_focused("Continue") and not run.saved, "B recua e permite continuar sem salvar")
 	await _tap(JOY_BUTTON_DPAD_UP)
 	await _tap(JOY_BUTTON_DPAD_RIGHT)
+	for _press in 10:
+		await _tap(JOY_BUTTON_DPAD_DOWN)
 	await _tap(JOY_BUTTON_DPAD_RIGHT)
-	await _tap(JOY_BUTTON_DPAD_UP)
-	_check("A/Cruz: salvar" in results.get_node("%Status").text, "última letra indica a confirmação do nickname")
+	for _press in 3:
+		await _tap(JOY_BUTTON_DPAD_DOWN)
+	_check("A/Cruz: salvar" in results.get_node("%Status").text, "último caractere indica a confirmação do nickname")
 	await _capture("iniciais")
 	await _tap(JOY_BUTTON_A)
-	_check(run.saved and run.entries[0].initials == "ZBB" and _focused("Replay"), "confirma e salva as três letras pelo controle")
-	var reloaded := Leaderboard.Run.new(phase_id, 420)
-	_check(reloaded.entries.size() == 1 and reloaded.entries[0].initials == "ZBB", "recupera as iniciais gravadas")
+	_check(run.saved and run.entries[0].initials == "007" and _focused("Replay"), "salva nickname numérico pelo controle")
+	var reloaded = leaderboard.Run.new(phase_id, 420)
+	_check(reloaded.entries.size() == 1 and reloaded.entries[0].initials == "007", "recupera zeros à esquerda")
 	await _tap(JOY_BUTTON_DPAD_RIGHT)
 	_check(_focused("Continue"), "foco alterna entre Jogar novamente e Continuar")
 	results.queue_free()
 	await _frames(2)
 	results = scene.instantiate()
 	root.add_child(results)
-	var keyboard_run := Leaderboard.Run.new(phase_id, 600)
+	var keyboard_run = leaderboard.Run.new(phase_id, 600)
 	results.present(keyboard_run, 4, "Volta para casa", true)
 	for letter in [KEY_G, KEY_H, KEY_I]:
 		_key(letter, true, letter + 32)
@@ -451,12 +465,11 @@ func _test_initials() -> void:
 	_key(KEY_ENTER, false)
 	_check(keyboard_run.saved and keyboard_run.entries[0].initials == "GHI", "teclado digita e salva as iniciais")
 	results.queue_free()
-	var test_save := ProjectSettings.globalize_path("user://high_scores_%s.cfg" % phase_id)
-	DirAccess.remove_absolute(test_save)
 	await _frames(2)
 
 
 func _test_phase_results() -> void:
+	root.get_node("SaveManager").select_slot(1)
 	await _open(PHASE_DIR + "Level_2.tscn")
 	current_scene.call("_concluir")
 	await _frames(75)
@@ -473,6 +486,18 @@ func _test_phase_results() -> void:
 	if current_scene.scene_file_path != PHASE_DIR + "Level_3.tscn":
 		return
 	current_scene.get_node("Boss1").take_damage(999)
+	for _frame in 300:
+		if current_scene.has_node("Results"):
+			break
+		await process_frame
+	_check(current_scene.has_node("Results"), "a vitória na Fase 3 oferece registrar o recorde")
+	if not current_scene.has_node("Results"):
+		return
+	if _focused("Initials"):
+		await _tap(JOY_BUTTON_B)
+	elif _focused("Replay"):
+		await _tap(JOY_BUTTON_DPAD_RIGHT)
+	await _tap(JOY_BUTTON_A)
 	_check(await _wait_for_phase("Level_4"), "vitória do chefe leva à Fase 4")
 	if current_scene.scene_file_path != PHASE_DIR + "Level_4.tscn":
 		return

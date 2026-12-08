@@ -36,6 +36,7 @@
 [ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
 [ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho_script"]
 [ext_resource type="Script" uid="uid://ddt15p473ye8p" path="res://Scripts/tutorial_batalha_popup.gd" id="tutorial_battle_popup"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/tutorial_info_popup.tscn" id="dash_info_popup"]
 
 [sub_resource type="Resource" id="trecho_semaforo_1"]
 resource_name = "Semáforo 1 — tutorial"
@@ -337,11 +338,14 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("tutorial_battle_popup")
 
-[node name="TutorialManager" type="Node2D" parent="." unique_id=1371083688 node_paths=PackedStringArray("esteira", "player", "label_tutorial", "key_hints")]
+[node name="DashInfoPopup" parent="Interface" instance=ExtResource("dash_info_popup")]
+
+[node name="TutorialManager" type="Node2D" parent="." unique_id=1371083688 node_paths=PackedStringArray("esteira", "player", "label_tutorial", "key_hints", "dash_info_popup")]
 script = ExtResource("1_mxa1e")
 esteira = NodePath("../Esteira")
 player = NodePath("../Player")
 label_tutorial = NodePath("../CanvasLayer/LabelTutorial")
 key_hints = NodePath("../CanvasLayer/KeyHints")
+dash_info_popup = NodePath("../Interface/DashInfoPopup")
 
 [editable path="HUD"]

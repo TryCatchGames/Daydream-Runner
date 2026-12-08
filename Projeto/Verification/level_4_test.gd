@@ -1,7 +1,7 @@
 extends SceneTree
 ## Executar com --headless --fixed-fps 60. Simula o percurso em tempo de jogo.
 
-const LEVEL := preload("res://Scenes/Fases/Level_4.tscn")
+const LEVEL_PATH := "res://Scenes/Fases/Level_4.tscn"
 const CAR_SPAWN_MANAGER := preload("res://Scripts/car_spawn_manager.gd")
 var falhas := 0
 
@@ -17,11 +17,24 @@ func testar() -> void:
 	change_scene_to_file("res://Scenes/Fases/Level_3.tscn")
 	await scene_changed
 	current_scene.get_node("Boss1").take_damage(9999)
+	for _frame in 250:
+		var coleta := current_scene.get_node_or_null("ShurikenPickup") as Area2D
+		if coleta != null:
+			var jogador_da_fase_3 := current_scene.get_node("Player") as CharacterBody2D
+			jogador_da_fase_3.global_position = coleta.global_position
+			break
+		await process_frame
+	for _frame in 250:
+		if current_scene.has_node("Results"):
+			break
+		await process_frame
+	if current_scene.has_node("Results"):
+		current_scene.get_node("Results/%Continue").pressed.emit()
 	for i in 600:
 		await process_frame
-		if current_scene != null and current_scene.scene_file_path == LEVEL.resource_path:
+		if current_scene != null and current_scene.scene_file_path == LEVEL_PATH:
 			break
-	conferir(current_scene != null and current_scene.scene_file_path == LEVEL.resource_path, "chefe da escola → mapa → fase 4")
+	conferir(current_scene != null and current_scene.scene_file_path == LEVEL_PATH, "chefe da escola → resultados → mapa → fase 4")
 	if falhas:
 		quit(1)
 		return
@@ -43,6 +56,7 @@ func testar() -> void:
 	ninja.take_damage(1)
 	conferir(ninja.health == 6, "proteção contra dano")
 	poderes.clear_effects()
+	await create_timer(ninja.damage_invulnerability_duration).timeout
 	ninja.take_damage(99)
 	conferir(primeira.encerrada and primeira.get_node("Interface/Reiniciar").visible, "derrota")
 	conferir(primeira.get_node_or_null("Results") == null, "derrota não abre o ranking")
@@ -205,7 +219,7 @@ func testar() -> void:
 		resultados.get_node("%Replay").pressed.emit()
 		await scene_changed
 		fase = current_scene
-		conferir(fase.scene_file_path == LEVEL.resource_path and not fase.encerrada
+		conferir(fase.scene_file_path == LEVEL_PATH and not fase.encerrada
 			and fase.indice == 0 and fase.ciclos_concluidos == 0 and fase.player.health == 6
 			and fase.get_node("HUD/ScoreSystem").get_score() == 0, "reinício da fase pelo placar")
 		fase._concluir()

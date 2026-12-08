@@ -25,6 +25,7 @@
 [ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="20_f7or6"]
 [ext_resource type="Script" uid="uid://b41lx5ky0xuns" path="res://Scripts/playerTutorial.gd" id="21_hs30v"]
 [ext_resource type="PackedScene" path="res://Scenes/Outros/LeftScreenExitWatchdog.tscn" id="22_exit_watchdog"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/tutorial_info_popup.tscn" id="dash_info_popup"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8f704"]
 size = Vector2(99969, 119.25)
@@ -34,11 +35,12 @@ font_size = 32
 outline_size = 5
 outline_color = Color(0, 0, 0, 1)
 
-[node name="Tutorial" type="Node2D" unique_id=126600753 node_paths=PackedStringArray("esteira", "player", "label_tutorial")]
+[node name="Tutorial" type="Node2D" unique_id=126600753 node_paths=PackedStringArray("esteira", "player", "label_tutorial", "dash_info_popup")]
 script = ExtResource("1_uply3")
 esteira = NodePath("Esteira")
 player = NodePath("Player")
 label_tutorial = NodePath("CanvasLayer/LabelTutorial")
+dash_info_popup = NodePath("CanvasLayer/DashInfoPopup")
 
 [node name="IluminacaoSolar" parent="." instance=ExtResource("lighting")]
 cor_ambiente = Color(1, 0.99, 0.96, 1)
@@ -197,6 +199,8 @@ offset_bottom = 432.0
 label_settings = SubResource("LabelSettings_hs30v")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="DashInfoPopup" parent="CanvasLayer" instance=ExtResource("dash_info_popup")]
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=953670631]
 process_mode = 3

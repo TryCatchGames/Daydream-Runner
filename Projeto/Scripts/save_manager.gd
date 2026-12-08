@@ -2,6 +2,7 @@ extends Node
 
 signal active_slot_changed(slot_id: int)
 
+const Nickname := preload("res://Scripts/leaderboard_nickname.gd")
 const TOTAL_STAGES := 5
 const SLOT_COUNT := 3
 const RANKING_LIMIT := 5
@@ -22,9 +23,6 @@ var last_completed_score := 0
 var _active_slot_data: Dictionary = {}
 var _stage_rankings: Dictionary = {}
 var _ranking_load_error: Error = OK
-var _last_submission_stage := 0
-var _last_submission_score := -1
-var _last_submission_entry_id := ""
 
 
 func _ready() -> void:
@@ -144,7 +142,6 @@ func on_stage_completed(stage_number: int, stage_score: int) -> void:
 			push_error("Não foi possível salvar o slot %d: %s" % [active_slot_id, error_string(error)])
 	last_completed_stage = safe_stage
 	last_completed_score = safe_score
-	submit_stage_score(safe_stage, safe_score)
 
 
 ## Compatibilidade com as chamadas de conclusão que já existem nas fases.
@@ -170,58 +167,6 @@ func get_ranking_load_error() -> Error:
 	return _ranking_load_error
 
 
-func get_last_submission_entry_id(stage_number: int, score: int) -> String:
-	if stage_number != _last_submission_stage or score != _last_submission_score:
-		return ""
-	return _last_submission_entry_id
-
-
-func submit_stage_score(stage_number: int, stage_score: int) -> String:
-	_last_submission_stage = stage_number
-	_last_submission_score = maxi(stage_score, 0)
-	_last_submission_entry_id = ""
-	if stage_number < 1 or stage_number > TOTAL_STAGES:
-		return ""
-	var rows := get_ranking(stage_number)
-	var insertion_index := 0
-	while insertion_index < rows.size():
-		if int(rows[insertion_index].get("score", 0)) < _last_submission_score:
-			break
-		insertion_index += 1
-	if insertion_index >= RANKING_LIMIT:
-		return ""
-	var entry_id := "%d-%d-%d" % [Time.get_ticks_usec(), randi(), active_slot_id]
-	var entry := {
-		"entry_id": entry_id,
-		"initials": "",
-		"score": _last_submission_score,
-		"slot_id": active_slot_id,
-		"date": _current_timestamp(),
-	}
-	rows.insert(insertion_index, entry)
-	if rows.size() > RANKING_LIMIT:
-		rows.resize(RANKING_LIMIT)
-	var error := _save_stage_ranking(stage_number, rows)
-	if error != OK:
-		push_error("Não foi possível salvar o ranking global: %s" % error_string(error))
-		return ""
-	_last_submission_entry_id = entry_id
-	return entry_id
-
-
-func register_ranking_initials(stage_number: int, entry_id: String, initials: String) -> Error:
-	if not _valid_initials(initials):
-		return ERR_INVALID_PARAMETER
-	var rows := get_ranking(stage_number)
-	for index in rows.size():
-		var row: Dictionary = rows[index]
-		if str(row.get("entry_id", "")) == entry_id:
-			row["initials"] = initials
-			rows[index] = row
-			return _save_stage_ranking(stage_number, rows)
-	return ERR_DOES_NOT_EXIST
-
-
 func replace_ranking(stage_number: int, rows: Array) -> Error:
 	if stage_number < 1 or stage_number > TOTAL_STAGES:
 		return ERR_INVALID_PARAMETER
@@ -229,7 +174,7 @@ func replace_ranking(stage_number: int, rows: Array) -> Error:
 	for raw: Variant in rows:
 		if not _valid_ranking_entry(raw):
 			return ERR_INVALID_DATA
-		valid_rows.append(raw.duplicate(true))
+		valid_rows.append(_normalize_ranking_entry(raw))
 	valid_rows = _sort_ranking_rows(valid_rows)
 	if valid_rows.size() > RANKING_LIMIT:
 		valid_rows.resize(RANKING_LIMIT)
@@ -309,6 +254,7 @@ func _load_global_ranking() -> void:
 	if not rankings is Dictionary:
 		_ranking_load_error = ERR_FILE_CORRUPT
 		return
+	var removed_unnamed := false
 	for stage_number in range(1, TOTAL_STAGES + 1):
 		var stage_rows: Variant = rankings.get(str(stage_number), [])
 		if not stage_rows is Array:
@@ -317,6 +263,10 @@ func _load_global_ranking() -> void:
 		var valid_rows: Array = []
 		for row: Variant in stage_rows:
 			if row is Dictionary:
+				var initials: Variant = row.get("initials")
+				if initials == null or (initials is String and initials.strip_edges() in ["", "---"]):
+					removed_unnamed = true
+					continue
 				var score: Variant = row.get("score")
 				if (
 					score is float and is_finite(score)
@@ -327,11 +277,15 @@ func _load_global_ranking() -> void:
 			if not _valid_ranking_entry(row):
 				_ranking_load_error = ERR_FILE_CORRUPT
 				continue
-			valid_rows.append(row.duplicate(true))
+			valid_rows.append(_normalize_ranking_entry(row))
 		valid_rows = _sort_ranking_rows(valid_rows)
 		if valid_rows.size() > RANKING_LIMIT:
 			valid_rows.resize(RANKING_LIMIT)
 		_stage_rankings[str(stage_number)] = valid_rows
+	if removed_unnamed:
+		var error := _save_global_ranking(_stage_rankings)
+		if error != OK:
+			push_warning("Não foi possível limpar os registros sem nickname: %s" % error_string(error))
 
 
 func _migrate_legacy_rankings() -> void:
@@ -351,7 +305,7 @@ func _migrate_legacy_rankings() -> void:
 		for row: Variant in raw:
 			if not _valid_ranking_entry(row):
 				continue
-			var migrated_row: Dictionary = row.duplicate(true)
+			var migrated_row := _normalize_ranking_entry(row)
 			migrated_row["slot_id"] = 0
 			migrated_row["date"] = ""
 			rows.append(migrated_row)
@@ -431,20 +385,16 @@ func _valid_ranking_entry(raw: Variant) -> bool:
 	var score: Variant = raw.get("score", -1)
 	return (
 		initials is String
-		and (initials.is_empty() or _valid_initials(initials))
+		and Nickname.is_valid(initials)
 		and score is int
 		and score >= 0
 	)
 
 
-func _valid_initials(initials: String) -> bool:
-	if initials.length() != 3:
-		return false
-	for index in initials.length():
-		var code := initials.unicode_at(index)
-		if not ((code >= 65 and code <= 90) or (code >= 97 and code <= 122)):
-			return false
-	return true
+func _normalize_ranking_entry(row: Dictionary) -> Dictionary:
+	var normalized := row.duplicate(true)
+	normalized["initials"] = Nickname.filter(row.initials)
+	return normalized
 
 
 func _save_stage_ranking(stage_number: int, rows: Array) -> Error:
@@ -484,9 +434,13 @@ func _write_json(user_path: String, data: Dictionary) -> Error:
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(data, "\t"))
+	var written := file.store_string(JSON.stringify(data, "\t"))
 	file.flush()
+	var write_error := file.get_error()
 	file.close()
+	if not written or write_error != OK:
+		DirAccess.remove_absolute(temporary)
+		return write_error if write_error != OK else ERR_FILE_CANT_WRITE
 	var backup := destination + ".bak"
 	var had_destination := FileAccess.file_exists(destination)
 	if had_destination:

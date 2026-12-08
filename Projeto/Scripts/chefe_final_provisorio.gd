@@ -1,7 +1,7 @@
 extends "res://Scripts/inimigo_diabo_voador.gd"
 ## A variante de campanha reutiliza o ataque e a cadência do demônio voador.
 
-signal health_changed(current: int, maximum: int)
+signal health_changed(current: float, maximum: float)
 signal defeated
 
 @export var flight_bounds := Rect2(130, 414, 1020, 124)
@@ -17,7 +17,7 @@ func _physics_process(delta: float) -> void:
 	position = position.clamp(flight_bounds.position, flight_bounds.end)
 
 
-func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
+func take_damage(amount: float = 1.0, attacker: Node2D = null) -> void:
 	var previous := health
 	super.take_damage(amount, attacker)
 	if health < previous:

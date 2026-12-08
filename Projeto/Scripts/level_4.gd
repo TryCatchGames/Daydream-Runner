@@ -27,6 +27,7 @@ const ALTURAS_INIMIGOS := [450, 350, 510, 405]
 @onready var esteira := $Esteira
 @onready var player := $Player
 @onready var aviso: Label = $Interface/Aviso
+@onready var popup_shuriken: Control = $Interface/ShurikenPopup
 @onready var percurso := $Esteira/Percurso
 @onready var casa := $Esteira/EventosVisuais/Casa
 @onready var trafego := $Trafego
@@ -50,6 +51,7 @@ var coleta := 0
 var ciclos_concluidos := 0
 var parada_automatica := false
 var esquina_atual: Node2D
+var popup_shuriken_aberto := false
 
 var duracao_corrida := 0.0
 var rng := RandomNumberGenerator.new()
@@ -60,7 +62,23 @@ func _ready() -> void:
 	$Interface/Reiniciar.pressed.connect(_reiniciar)
 	percurso.esquina_alcancada.connect(_ao_chegar_na_esquina)
 	casa.position.x = percurso.linha_de_parada + percurso.ultima_parada + rua_de_casa.corrida * esteira.CAR_SPEED
-	_iniciar_corrida()
+	esteira.set_scrolling_enabled(false)
+	player.set_physics_process(false)
+	popup_shuriken_aberto = true
+	popup_shuriken.connect("dismissed", _ao_fechar_popup_shuriken)
+	var linhas_controle: Array[Dictionary] = [
+		{"label": "LANÇAR • TECLADO / MOUSE", "keys": ["Q", "BOTÃO DIREITO"]},
+		{"label": "MIRAR • TECLADO / MOUSE", "keys": ["CURSOR"]},
+		{"label": "LANÇAR • CONTROLE", "keys": ["RT / R2"]},
+		{"label": "MIRAR • CONTROLE", "keys": ["ANALÓGICO DIREITO"]},
+	]
+	popup_shuriken.call(
+		"open_popup",
+		"SHURIKEN DESBLOQUEADA",
+		"Você tem quatro shurikens. Elas recarregam uma de cada vez; a próxima só começa depois que a anterior termina.",
+		linhas_controle,
+		false
+	)
 
 func _iniciar_corrida() -> void:
 	indice = 3 if ciclos_concluidos == percurso.ciclos else mini(ciclos_concluidos, 2)
@@ -94,7 +112,7 @@ func _ao_chegar_na_esquina(esquina: Node2D, automatica: bool) -> void:
 	_atualizar_aviso()
 
 func _physics_process(delta: float) -> void:
-	if encerrada:
+	if encerrada or popup_shuriken_aberto:
 		return
 	player.position.x = minf(player.position.x, 1190)
 	if em_batalha:
@@ -133,6 +151,13 @@ func _physics_process(delta: float) -> void:
 	if ate_coleta <= 0 and restante > 4 and not trecho.coletas.is_empty():
 		_criar_coleta()
 	_atualizar_aviso()
+
+func _ao_fechar_popup_shuriken() -> void:
+	if not popup_shuriken_aberto or encerrada:
+		return
+	popup_shuriken_aberto = false
+	player.set_physics_process(true)
+	_iniciar_corrida()
 
 func _tempo_ate_destino() -> float:
 	var ate_casa: float = casa.global_position.x - percurso.linha_de_parada

@@ -14,7 +14,7 @@ const MENU := "res://Scenes/Menus/menu_principal.tscn"
 @onready var defeat_screen: Control = $Interface/Defeat
 
 var _ended := false
-var _last_boss_health := 0
+var _last_boss_health := 0.0
 
 
 func _ready() -> void:
@@ -34,12 +34,12 @@ func _ready() -> void:
 	%Menu.pressed.connect(_return_to_menu)
 
 
-func _update_boss_health(current: int, maximum: int) -> void:
+func _update_boss_health(current: float, maximum: float) -> void:
 	boss_health.max_value = maximum
 	boss_health.value = current
 
 
-func _on_boss_hit(current: int, maximum: int) -> void:
+func _on_boss_hit(current: float, maximum: float) -> void:
 	_update_boss_health(current, maximum)
 	if current < _last_boss_health and not _ended:
 		score.award(&"boss_hit")

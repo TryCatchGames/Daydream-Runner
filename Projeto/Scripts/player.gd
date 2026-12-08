@@ -4,6 +4,8 @@ const GameInputService := preload("res://Scripts/game_input.gd")
 const FastFall := preload("res://Scripts/fast_fall.gd")
 const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
 const DashEnemyCollisions := preload("res://Scripts/dash_enemy_collisions.gd")
+const JumpAscent := preload("res://Scripts/jump_ascent.gd")
+const PlayerDamageFeedback := preload("res://Scripts/player_damage_feedback.gd")
 
 # --- VARIÁVEIS DE BALANCEAMENTO ---
 const SPEED_RIGHT = 100.0
@@ -20,9 +22,8 @@ const MAX_HEALTH := 6
 const SWORD_DAMAGE := 1
 const ATTACK_HIT_FRAME := 3
 const SHOOT_FRAME := 1
-const MAX_SHURIKENS := 3
-const SHURIKEN_RECHARGE_SECONDS := 3.0
-const DAMAGE_FLASH_DURATION := 0.12
+const MAX_SHURIKENS := 4
+const SHURIKEN_RECHARGE_SECONDS := 5.0
 const PLAYER_KNOCKBACK_STRENGTH := 200.0
 const PLAYER_KNOCKBACK_DECAY := 800.0
 const DEATH_FRAGMENT_COLUMNS := 16
@@ -48,6 +49,12 @@ const SHOOT_OFFSET_LEFT = Vector2(-32, 0)
 @export_group("Jump Buffering")
 @export var jump_buffer_enabled := true
 @export_range(0.0, 1.0, 0.01, "or_greater", "suffix:s") var jump_buffer_duration := JumpBuffer.DEFAULT_DURATION
+
+@export_group("Subida do pulo")
+@export_range(1.0, 2.0, 0.01) var jump_ascent_multiplier := JumpAscent.DEFAULT_MULTIPLIER
+
+@export_group("Dano")
+@export_range(0.0, 3.0, 0.05, "or_greater", "suffix:s") var damage_invulnerability_duration := PlayerDamageFeedback.DEFAULT_PROTECTION_DURATION
 
 @onready var _game_input: GameInputService = get_node("/root/GameInput")
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -78,7 +85,7 @@ var sword_hitbox_shape_origin: Vector2
 var health := MAX_HEALTH
 var took_damage := false
 var sword_hit_targets: Dictionary = {}
-var damage_flash_tween: Tween
+var _damage_feedback := PlayerDamageFeedback.new()
 var knockback_velocity := Vector2.ZERO
 var tem_esteira := false
 var air_jump_available := true
@@ -90,6 +97,7 @@ var dash_direction := 1.0
 var dash_cooldown_timer := 0.0
 var shuriken_spawned := false
 var shuriken_recharge_remaining := PackedFloat32Array()
+var _shuriken_recharge_queue: Array[int] = []
 var _shuriken_direction := Vector2.ZERO
 var _pending_shuriken_slot := -1
 var _exit_run_speed := 0.0
@@ -181,10 +189,9 @@ func executar_disparo(gamepad_direction := Vector2.ZERO) -> void:
 
 
 func _has_shuriken_access() -> bool:
-	if not shuriken_enabled:
-		return false
-	var save_manager := get_node_or_null("/root/SaveManager")
-	return save_manager != null and bool(save_manager.get("shuriken_unlocked"))
+	# A cena controla em quais fases a arma está disponível. O SaveManager
+	# controla progressão, mas não deve bloquear testes ou partidas iniciadas direto na Fase 4+.
+	return shuriken_enabled
 
 
 func get_shuriken_indicator_state() -> Dictionary:
@@ -213,13 +220,20 @@ func _emit_shuriken_state_changed() -> void:
 
 
 func _update_shuriken_recharges(delta: float) -> void:
-	var recharging := false
-	for index in range(shuriken_recharge_remaining.size()):
-		if shuriken_recharge_remaining[index] <= 0.0:
-			continue
-		shuriken_recharge_remaining[index] = maxf(shuriken_recharge_remaining[index] - delta, 0.0)
-		recharging = true
-	if recharging:
+	var time_left := delta
+	var recharged := false
+	while not _shuriken_recharge_queue.is_empty() and time_left > 0.0:
+		var slot := _shuriken_recharge_queue[0]
+		var remaining := shuriken_recharge_remaining[slot]
+		var elapsed := minf(remaining, time_left)
+		shuriken_recharge_remaining[slot] = maxf(remaining - elapsed, 0.0)
+		time_left -= elapsed
+		if shuriken_recharge_remaining[slot] <= 0.0:
+			_shuriken_recharge_queue.pop_front()
+			recharged = true
+		else:
+			break
+	if not _shuriken_recharge_queue.is_empty() or recharged:
 		_emit_shuriken_state_changed()
 
 func _on_frame_changed() -> void:
@@ -247,6 +261,7 @@ func atirar() -> void:
 		return
 	parent.add_child(projetil)
 	shuriken_recharge_remaining[_pending_shuriken_slot] = SHURIKEN_RECHARGE_SECONDS
+	_shuriken_recharge_queue.append(_pending_shuriken_slot)
 	_pending_shuriken_slot = -1
 	_emit_shuriken_state_changed()
 
@@ -254,7 +269,7 @@ func atirar() -> void:
 func _on_animation_finished() -> void:
 	if animated_sprite.animation == "Aparecendo":
 		animated_sprite.play("Idle")
-	elif animated_sprite.animation == "Attack1Sword":
+	elif attacking and animated_sprite.animation == "Attack1Sword":
 		if combo_request:
 			combo_request = false
 			animated_sprite.play("Attack2Sword")
@@ -263,7 +278,7 @@ func _on_animation_finished() -> void:
 			attacking = false
 			update_sword_hitbox()
 
-	elif animated_sprite.animation == "Attack2Sword":
+	elif attacking and animated_sprite.animation == "Attack2Sword":
 		if attack_held:
 			combo_request = false
 			animated_sprite.play("Attack1Sword")
@@ -310,14 +325,22 @@ func update_ponto_disparo_direction() -> void:
 			ponto_disparo.position.x = abs(ponto_disparo.position.x)
 
 func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
-	if victory_sequence_locked or dashing or _exit_run_speed > 0.0 or health <= 0 or amount <= 0 or ($PowerUps as PlayerPowerUps).is_invincible():
+	if (
+		victory_sequence_locked
+		or dashing
+		or _exit_run_speed > 0.0
+		or health <= 0
+		or amount <= 0
+		or _damage_feedback.is_protected()
+		or ($PowerUps as PlayerPowerUps).is_invincible()
+	):
 		return
 
+	_damage_feedback.start(animated_sprite, damage_invulnerability_duration)
 	if is_instance_valid(attacker):
 		_apply_knockback_from(attacker)
 
 	audio_hurt.play()
-	_flash_white()
 	took_damage = true
 	if amount >= health:
 		die()
@@ -330,6 +353,7 @@ func die() -> void:
 	if victory_sequence_locked or health <= 0 or _exit_run_speed > 0.0:
 		return
 	health = 0
+	_damage_feedback.clear(animated_sprite)
 	dashing = false
 	_dash_collisions.clear()
 	clear_jump_buffer()
@@ -346,23 +370,6 @@ func _apply_knockback_from(attacker: Node2D) -> void:
 	if is_zero_approx(direction):
 		direction = -1.0 if animated_sprite.flip_h else 1.0
 	knockback_velocity.x = direction * PLAYER_KNOCKBACK_STRENGTH
-
-func _flash_white() -> void:
-	var flash_material := animated_sprite.material as ShaderMaterial
-	if flash_material == null:
-		return
-
-	if damage_flash_tween and damage_flash_tween.is_running():
-		damage_flash_tween.kill()
-
-	flash_material.set_shader_parameter("flash_amount", 1.0)
-	damage_flash_tween = create_tween()
-	damage_flash_tween.tween_method(_set_damage_flash, 1.0, 0.0, DAMAGE_FLASH_DURATION)
-
-func _set_damage_flash(amount: float) -> void:
-	var flash_material := animated_sprite.material as ShaderMaterial
-	if flash_material != null:
-		flash_material.set_shader_parameter("flash_amount", amount)
 
 func _explode_body() -> void:
 	var frames := animated_sprite.sprite_frames
@@ -493,9 +500,13 @@ func _ready() -> void:
 	_emit_shuriken_state_changed()
 
 func start_dash() -> void:
-	if dashing or dash_cooldown_timer > 0.0:
+	if dashing or shooting or dash_cooldown_timer > 0.0:
 		return
 
+	attacking = false
+	combo_request = false
+	attack_held = false
+	sword_hit_targets.clear()
 	dash_cooldown_timer = DASH_COOLDOWN
 	dashing = true
 	_dash_collisions.start(collision)
@@ -520,6 +531,7 @@ func finish_dash() -> void:
 		_dash_collisions.finish()
 
 func _exit_tree() -> void:
+	_damage_feedback.clear(animated_sprite)
 	dashing = false
 	_dash_collisions.clear()
 
@@ -574,8 +586,6 @@ func _physics_process(delta: float) -> void:
 	# AQUI É O DASH
 	if (
 		_game_input.gameplay_just_pressed(&"dash")
-		and not attacking
-		and not shooting
 		and is_zero_approx(knockback_velocity.x)
 	):
 		start_dash()
@@ -597,18 +607,22 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# 1–2. O pulo tem prioridade e exige um novo toque para cancelar a subida.
+	var base_gravity_step := get_gravity() * delta
 	if not is_on_floor():
-		var gravity_step := get_gravity() * delta
+		var gravity_step := base_gravity_step
+		var down_pressed := fast_fall_enabled and not jumping and _game_input.gameplay_just_pressed(&"mover_baixo")
+		if not jumping and not down_pressed:
+			gravity_step.y = JumpAscent.gravity_for_tick(velocity.y, gravity_step.y, jump_ascent_multiplier)
 		if fast_fall_enabled and not jumping:
 			velocity = _fast_fall.apply(velocity, gravity_step,
 					fast_fall_gravity_multiplier, fast_fall_initial_speed, fast_fall_max_speed,
-					_game_input.gameplay_just_pressed(&"mover_baixo"))
+					down_pressed)
 		else:
 			_fast_fall.reset()
 			velocity += gravity_step
 	if jumping:
 		air_jump_available = is_on_floor()
-		velocity.y = JUMP_VELOCITY
+		velocity.y = JumpAscent.launch_velocity(JUMP_VELOCITY, base_gravity_step.y, jump_ascent_multiplier)
 
 	# 3. Ataque Melee
 	if _game_input.gameplay_just_pressed(&"attack"):
@@ -678,6 +692,7 @@ func start_exit_run(speed: float = SPEED_NO_CONVEYOR) -> void:
 		return
 	clear_jump_buffer()
 	_exit_run_speed = maxf(speed, 1.0)
+	_damage_feedback.clear(animated_sprite)
 	attacking = false
 	attack_held = false
 	combo_request = false

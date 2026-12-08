@@ -34,8 +34,8 @@ func _show_sample() -> void:
 		_display.queue_free()
 	var totals := [4250, 63980, 125, 125]
 	var victory := ScoreSystem.Victory.new(totals[_sample], 99999, _sample != 3)
-	var run := Leaderboard.Run.from_victory("perfect_run_preview", victory)
-	run._storage = PreviewStorage.new("perfect_run_preview")
+	var run := Leaderboard.Run.from_victory("level_4", victory)
+	run._storage = PreviewStorage.new("level_4")
 	run._refresh()
 	_display = Results.instantiate()
 	add_child(_display)

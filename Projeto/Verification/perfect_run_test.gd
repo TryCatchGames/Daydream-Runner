@@ -2,13 +2,10 @@ extends SceneTree
 ## Execute com --headless --fixed-fps 60 --script res://Verification/perfect_run_test.gd.
 ## Use um APPDATA isolado com uma pasta chamada perfect_run_verification.
 
-const LEADERBOARD := preload("res://Scripts/leaderboard.gd")
-const RESULTS := preload("res://Scenes/Menus/leaderboard_results.tscn")
 const PLAYERS := [
 	preload("res://Scenes/Personagens/player.tscn"),
 	preload("res://Scenes/Personagens/player_kunai.tscn"),
 ]
-const SAVE_PATH := "user://daydream_runner_progress.cfg"
 
 var _checks := 0
 var _failures := 0
@@ -100,14 +97,16 @@ func _verify_scoring() -> void:
 
 
 func _verify_leaderboard() -> void:
-	var id := "test_perfect_run_%d" % Time.get_ticks_usec()
+	var leaderboard := load("res://Scripts/leaderboard.gd") as Script
+	var results := load("res://Scenes/Menus/leaderboard_results.tscn") as PackedScene
+	var id := "level_4"
 	for total: int in [9500, 8000, 6200, 5100, 4400]:
-		var prior := LEADERBOARD.Run.new(id, total)
+		var prior = leaderboard.Run.new(id, total)
 		_check(prior.register("OLD") == OK, "recorde anterior disponível")
 	var victory := ScoreSystem.Victory.new(4250, 99999, true)
-	var run := LEADERBOARD.Run.from_victory(id, victory)
+	var run = leaderboard.Run.from_victory(id, victory)
 	_check(run.position == 2 and run.score == 8500, "classificação usa o dobro")
-	var display := RESULTS.instantiate()
+	var display := results.instantiate()
 	root.add_child(display)
 	display.present(run, 4, "A volta para casa", true)
 	var reveal: VBoxContainer = display.get_node("%ScoreReveal")
@@ -124,18 +123,19 @@ func _verify_leaderboard() -> void:
 	_check(initials.text == "ZEN", "digitação durante animação")
 	await _click(display.get_node("%Save"))
 	_check(run.saved and run.entries[1].score == 8500 and reveal.is_animating(), "mouse salva pontuação final durante contagem")
-	_check(LEADERBOARD.Run.new(id, 0).entries[1] == {"initials": "ZEN", "score": 8500}, "pontuação persistida em disco")
+	var persisted: Dictionary = root.get_node("SaveManager").get_ranking(4)[1]
+	_check(persisted.initials == "ZEN" and persisted.score == 8500, "pontuação registrada no Top 5")
 	_check(run.register("DUP") == ERR_ALREADY_EXISTS, "sem duplicata")
 	_check(await _until(func() -> bool: return not reveal.is_animating(), 110), "animação termina")
 	_check(number.text == "08500" and reveal.get_node("ScoreLine/Multiplier").visible, "valor final e multiplicador persistem")
 	display.queue_free()
 	await process_frame
-	display = RESULTS.instantiate()
+	display = results.instantiate()
 	root.add_child(display)
 	display.present(run, 4, "A volta para casa", true)
 	reveal = display.get_node("%ScoreReveal")
 	_check(not reveal.is_animating() and reveal.get_node("ScoreLine/FinalScore").text == "08500", "reabertura exibe resultado consolidado")
-	var outside := LEADERBOARD.Run.from_victory(id, ScoreSystem.Victory.new(100, 99999, true))
+	var outside = leaderboard.Run.from_victory(id, ScoreSystem.Victory.new(100, 99999, true))
 	display.present(outside, 4, "A volta para casa", true)
 	_check(outside.position == 0 and reveal.is_animating() and not display.get_node("%Entry").visible, "celebra fora do Top 5")
 	var left: Array[bool] = []
@@ -148,16 +148,17 @@ func _verify_leaderboard() -> void:
 			"reapresentar após pular mostra o total sem outra explosão")
 	display.queue_free()
 	await process_frame
-	var record := LEADERBOARD.Run.from_victory(id, ScoreSystem.Victory.new(61000, 99999, true))
-	display = RESULTS.instantiate()
+	var record = leaderboard.Run.from_victory(id, ScoreSystem.Victory.new(61000, 99999, true))
+	display = results.instantiate()
 	root.add_child(display)
 	display.present(record, 4, "A volta para casa", true)
 	reveal = display.get_node("%ScoreReveal")
 	_check(display.get_node("%Record").visible and "Teto atingido" in reveal.get_node("Ribbon/Hint").text,
 			"novo recorde e indicação do teto coexistem")
-	for button_press in 3:
+	for _button_press in 3:
+		await _tap_joypad(JOY_BUTTON_DPAD_UP)
 		await _joypad_confirm()
-	_check(record.saved and record.entries[0] == {"initials": "AAA", "score": 99999},
+	_check(record.saved and record.entries[0].initials == "AAA" and record.entries[0].score == 99999,
 			"gamepad registra as iniciais e o valor no teto")
 	_check(reveal.is_animating(), "atualização do ranking preserva a animação em curso")
 	display.queue_free()
@@ -167,6 +168,8 @@ func _verify_leaderboard() -> void:
 func _verify_victory(phase: int, damaged: bool) -> void:
 	var level := _load_phase(phase)
 	var player = level.get_node("Player")
+	var save_manager := root.get_node("SaveManager")
+	var ranking_before: Array = save_manager.get_ranking(phase)
 	if damaged:
 		player.take_damage(1)
 		player.get_node("PowerUps").restore_heart()
@@ -179,25 +182,31 @@ func _verify_victory(phase: int, damaged: bool) -> void:
 		boss.take_damage(boss.health, player)
 		base = level.points_for_victory + level.points_per_boss_hit
 	elif phase == 5:
-		var boss = level.get_node("ChefeFinal")
+		var boss: InimigoBossFinal = level.get_node("ChefeFinal")
+		player.set_physics_process(false)
 		boss.set_physics_process(false)
+		_check(await _until(func() -> bool: return boss.state != InimigoBossFinal.State.START, 180),
+			"animação inicial do chefe final termina")
 		boss.take_damage(boss.health, player)
-		base = 100 + level.points_per_boss_hit
+		_check(await _until(func() -> bool: return boss.phase == InimigoBossFinal.CombatPhase.FASE_2, 420),
+			"chefe final passa para a segunda forma")
+		boss.take_damage(boss.health, player)
+		base = 2 * level.points_per_boss_hit
 	else:
 		score.award(&"enemy_defeated", base)
 		level.call("_concluir_fase" if phase == 1 else "_concluir")
 		if phase == 4:
 			player.left_screen_after_finish.emit()
 	var expected := base if damaged else base * 2
-	var data := ConfigFile.new()
-	var loaded := data.load(SAVE_PATH)
-	_check(loaded == OK and int(data.get_value("scores", "stages", {}).get(phase, -1)) == expected, "SaveManager persiste o resultado da fase %d" % phase)
+	_check(save_manager.last_completed_stage == phase and save_manager.last_completed_score == expected,
+		"conclusão da fase %d recebe o resultado consolidado" % phase)
+	_check(save_manager.get_ranking(phase) == ranking_before, "fim da fase %d aguarda confirmação do nickname" % phase)
 	var reveal: VBoxContainer
 	if phase == 3:
 		reveal = level.victory_score
 		_check(level.end_overlay.visible and reveal.visible == not damaged and level.end_message.text.begins_with("SHURIKEN OBTIDA"), "tela própria da fase 3")
 	else:
-		var ready := await _until(func() -> bool: return level.has_node("Results"), 160)
+		var ready := await _until(func() -> bool: return level.has_node("Results"), 420)
 		_check(ready, "fluxo de resultados abriu na fase %d" % phase)
 		if ready:
 			var display := level.get_node("Results")
@@ -287,9 +296,13 @@ func _click(button: Button) -> void:
 
 
 func _joypad_confirm() -> void:
+	await _tap_joypad(JOY_BUTTON_A)
+
+
+func _tap_joypad(index: JoyButton) -> void:
 	var button := InputEventJoypadButton.new()
 	button.device = 3
-	button.button_index = JOY_BUTTON_A
+	button.button_index = index
 	button.pressed = true
 	Input.parse_input_event(button)
 	Input.flush_buffered_events()

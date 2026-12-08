@@ -37,9 +37,10 @@ function Invoke-RankingTests {
 }
 
 try {
-	Invoke-RankingTests -Suite 'persistence' -Modes 'write', 'read'
+	Invoke-RankingTests -Suite 'persistence' -Modes 'write', 'quit-unconfirmed', 'phase-five-write', 'read'
 	Invoke-RankingTests -Suite 'invalid-data' -Modes 'prepare-mixed', 'mixed', 'read-repaired'
 	Invoke-RankingTests -Suite 'legacy' -Modes 'prepare-legacy', 'read-migrated', 'read-migrated'
+	Invoke-RankingTests -Suite 'unnamed' -Modes 'prepare-unnamed', 'read-cleaned', 'read-cleaned'
 	Write-Host "Dados isolados e logs em $testRoot"
 } finally {
 	$env:APPDATA = $originalAppData

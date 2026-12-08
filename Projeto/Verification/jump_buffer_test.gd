@@ -7,7 +7,7 @@ const PLAYER_SCENES := [
 	preload("res://Scenes/Personagens/player_kunai.tscn"),
 ]
 const CAR_SCENE := preload("res://Scenes/Carros/carro_vermelho.tscn")
-const FASES := ["Tutorial", "Level_1", "Level_2", "Level_3", "Level_4", "BossFight", "FaseBatalha"]
+const FASES := ["Tutorial", "Level_1", "Level_2", "Level_3", "Level_4", "Level_5", "BossFight", "FaseBatalha"]
 
 var _jogador
 var _contexto := ""
@@ -69,8 +69,9 @@ func _verificar_controle(cena: PackedScene) -> void:
 	_conferir(_jogador.velocity.y < -400.0 and _jogador.air_jump_available, "salto imediato")
 	await _tocar("pular")
 	_conferir(_jogador.velocity.y < -400.0 and not _jogador.air_jump_available, "pulo duplo imediato")
+	var velocidade_antes_do_toque: float = _jogador.velocity.y
 	await _tocar("pular")
-	_conferir(_jogador._jump_buffer.has_pending() and _jogador.velocity.y > -420.0,
+	_conferir(_jogador._jump_buffer.has_pending() and _jogador.velocity.y > velocidade_antes_do_toque,
 			"terceiro toque aguarda e expira antes de um pouso distante")
 	_conferir(await _esperar_pouso(), "pousa após o terceiro toque")
 	await _quadros(4)
@@ -235,9 +236,15 @@ func _verificar_fase(nome: String) -> void:
 	_jogador.position.x = 570.0
 	_conferir(await _esperar_pouso(100), "alcança o piso da fase")
 	if nome in ["Tutorial", "Level_1"]:
-		Input.action_press("mover_frente")
+		var tecla := InputEventKey.new()
+		tecla.physical_keycode = KEY_D
+		tecla.pressed = true
+		Input.parse_input_event(tecla)
+		Input.flush_buffered_events()
 		await _quadros(2)
-		Input.action_release("mover_frente")
+		tecla.pressed = false
+		Input.parse_input_event(tecla)
+		Input.flush_buffered_events()
 		_conferir(_jogador.can_move, "a primeira instrução libera o movimento")
 	_jogador.position.x = 570.0
 	await _preparar_pouso(_jogador.position.y - 25.0)

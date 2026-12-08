@@ -24,7 +24,7 @@ var primeiro_disparo_feito := false
 var reposicionando := false
 var tempo_reposicionamento := 0.0
 var destino_reposicionamento := Vector2.ZERO
-var health := vida_maxima
+var health: float = vida_maxima
 var morreu := false
 var pontos_concedidos := false
 
@@ -157,12 +157,12 @@ func _on_animation_finished() -> void:
 		queue_free()
 
 
-func take_damage(amount: int = 1, _attacker: Node2D = null) -> void:
+func take_damage(amount: float = 1.0, _attacker: Node2D = null) -> void:
 	if morreu or amount <= 0:
 		return
 
-	health = maxi(health - amount, 0)
-	if health == 0:
+	health = maxf(health - amount, 0.0)
+	if is_zero_approx(health):
 		_die()
 	else:
 		animated_sprite.play("dano")

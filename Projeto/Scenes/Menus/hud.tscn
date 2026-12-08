@@ -39,7 +39,7 @@ heart_size = Vector2(80, 80)
 visible = false
 offset_left = 50.0
 offset_top = 134.0
-offset_right = 180.0
+offset_right = 220.0
 offset_bottom = 174.0
 theme_override_constants/separation = 4
 script = ExtResource("shuriken_hud")
@@ -53,6 +53,10 @@ custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 
 [node name="Charge3" parent="ShurikenCharges" instance=ExtResource("shuriken_indicator")]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+
+[node name="Charge4" parent="ShurikenCharges" instance=ExtResource("shuriken_indicator")]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 

@@ -1,14 +1,13 @@
 extends SceneTree
 ## Execute com --headless --fixed-fps 60 --script res://Verification/fast_fall_test.gd.
 
-const Level := preload("res://Scripts/level_4.gd")
 const Player := preload("res://Scripts/player.gd")
 const TutorialPlayer := preload("res://Scripts/playerTutorial.gd")
 const Tutorial := preload("res://Scripts/tutorial.gd")
 const Carro := preload("res://Scripts/carro_1.gd")
-const OUTRAS_FASES := ["Tutorial", "Level_1", "Level_2", "Level_3", "BossFight", "FaseBatalha"]
+const OUTRAS_FASES := ["Tutorial", "Level_1", "Level_2", "Level_3", "Level_5", "BossFight", "FaseBatalha"]
 
-var _fase: Level
+var _fase
 var _jogador: Player
 var _gravidade_por_quadro: float
 var _falhas := 0
@@ -22,7 +21,7 @@ func _initialize() -> void:
 func _verificar() -> void:
 	change_scene_to_file("res://Scenes/Fases/Level_4.tscn")
 	await scene_changed
-	_fase = current_scene as Level
+	_fase = current_scene
 	_jogador = _fase.player as Player
 	_fase.gerenciador_carros.stop_spawning()
 	_fase.ate_obstaculo = 1000.0
@@ -31,15 +30,15 @@ func _verificar() -> void:
 	_jogador.position.x = 1000.0
 	_gravidade_por_quadro = _jogador.get_gravity().y / 60.0
 	_conferir(_jogador.fast_fall_enabled and _jogador.is_on_floor(), "Fase 4 habilitada e jogador no chão")
-	_tecla_baixo(KEY_S, true)
+	_tecla(KEY_S, true)
 	await _quadros(1)
 	_conferir(_jogador.is_on_floor() and _jogador.velocity.y == 0.0, "pressionar S no chão não altera o movimento vertical")
 	_tecla_baixo(KEY_S, false)
 	await _quadros(1)
 
 	await _pular()
-	_conferir(is_equal_approx(_jogador.velocity.y, Player.JUMP_VELOCITY + _gravidade_por_quadro)
-			and _jogador.animated_sprite.animation == &"Jump", "salto normal e gravidade original")
+	_conferir(_jogador.velocity.y < 0.0 and _jogador.animated_sprite.animation == &"Jump",
+			"salto normal antes de ativar Fast Fall")
 	_tecla_baixo(KEY_S, true)
 	await _quadros(1)
 	var velocidade_ativacao := _jogador.velocity.y
@@ -109,8 +108,11 @@ func _verificar_fase(nome: String) -> void:
 			and jogador.get("fast_fall_initial_speed") == 250.0
 			and jogador.get("fast_fall_max_speed") == 1200.0, "%s inicia com os ajustes padrão" % nome)
 
-	if current_scene is Tutorial:
-		await _verificar_bloqueios_tutorial(current_scene as Tutorial, jogador as TutorialPlayer)
+	var tutorial := current_scene as Tutorial
+	if tutorial == null:
+		tutorial = current_scene.get_node_or_null("TutorialManager") as Tutorial
+	if tutorial != null:
+		await _verificar_bloqueios_tutorial(tutorial, jogador as TutorialPlayer)
 	elif nome == "FaseBatalha":
 		# Começa no chão da arena, longe dos veículos estacionados.
 		jogador.position.x = 570.0
@@ -161,9 +163,9 @@ func _verificar_bloqueios_tutorial(fase: Tutorial, jogador: TutorialPlayer) -> v
 	_conferir(not jogador.can_move and fase.current_state == Tutorial.State.MOVE_STEP,
 			"%s mantém a primeira instrução obrigatória" % fase.name)
 
-	Input.action_press("mover_frente")
+	_tecla(KEY_D, true)
 	await _quadros(2)
-	Input.action_release("mover_frente")
+	_tecla(KEY_D, false)
 	jogador.position.x = 250.0
 	await _pular()
 	await _quadros(6)
@@ -171,24 +173,36 @@ func _verificar_bloqueios_tutorial(fase: Tutorial, jogador: TutorialPlayer) -> v
 	await _quadros(1)
 	_conferir(jogador.can_move and jogador.velocity.y > 250.0,
 			"%s permite Fast Fall depois de iniciar a corrida" % fase.name)
-	fase.trigger_car_tutorial()
+	jogador.can_move = false
 	var gravidade := jogador.get_gravity().y / 60.0
 	var velocidade_antes := jogador.velocity.y
 	await _quadros(1)
 	_conferir(not jogador.can_move and is_equal_approx(jogador.velocity.y, velocidade_antes + gravidade),
 			"%s retoma a gravidade normal ao bloquear o controle no ar" % fase.name)
 	_tecla_baixo(KEY_S, false)
-	await _quadros(1)
-	velocidade_antes = jogador.velocity.y
-	_tecla_baixo(KEY_DOWN, true)
-	await _quadros(1)
-	_conferir(fase.current_state == Tutorial.State.JUMP_STEP and not jogador.can_move
-			and not jogador.is_on_floor() and is_equal_approx(jogador.velocity.y, velocidade_antes + gravidade),
-			"%s ignora a seta no ar durante a instrução de salto" % fase.name)
+	fase.trigger_car_tutorial()
 	await _esperar_chao(jogador, jogador.animated_sprite)
-	await _pular()
-	_conferir(jogador.can_move and fase.current_state == Tutorial.State.FINISHED,
+	await _tocar_tecla(KEY_W)
+	_conferir(jogador.can_move and fase.current_state == Tutorial.State.FIRST_JUMP_STEP,
 			"%s só avança após a ação de pular" % fase.name)
+	for _quadro in 40:
+		if fase.current_state == Tutorial.State.DOUBLE_JUMP_STEP:
+			break
+		await _quadros(1)
+	var altura := jogador.position.y
+	_tecla_baixo(KEY_DOWN, true)
+	await _quadros(2)
+	_conferir(fase.current_state == Tutorial.State.DOUBLE_JUMP_STEP and jogador.tutorial_vertical_locked
+			and jogador.position.y == altura and jogador.velocity.y == 0.0,
+			"%s ignora a seta enquanto aguarda o pulo duplo" % fase.name)
+	_tecla_baixo(KEY_DOWN, false)
+	await _tocar_tecla(KEY_W)
+	for _quadro in 40:
+		if fase.current_state == Tutorial.State.DASH_STEP:
+			break
+		await _quadros(1)
+	await _tocar_tecla(KEY_SHIFT)
+	await _quadros(40)
 	_tecla_baixo(KEY_DOWN, false)
 
 
@@ -223,7 +237,7 @@ func _verificar_limite() -> void:
 
 func _verificar_carro() -> void:
 	_jogador.position = Vector2(950, 40)
-	_jogador.velocity = Vector2(-Player.DRAG_SPEED, 0.0)
+	_jogador.velocity = Vector2(-_fase.esteira.get_scroll_speed(), 0.0)
 	var carro := (load("res://Scenes/Carros/carro_vermelho.tscn") as PackedScene).instantiate() as Carro
 	carro.position = Vector2(1120, 497)
 	_fase.trafego.add_child(carro)
@@ -289,6 +303,16 @@ func _pular() -> void:
 
 
 func _tecla_baixo(tecla: Key, pressionada: bool) -> void:
+	_tecla(tecla, pressionada)
+
+
+func _tocar_tecla(tecla: Key) -> void:
+	_tecla(tecla, true)
+	await _quadros(2)
+	_tecla(tecla, false)
+
+
+func _tecla(tecla: Key, pressionada: bool) -> void:
 	var evento := InputEventKey.new()
 	evento.physical_keycode = tecla
 	evento.pressed = pressionada

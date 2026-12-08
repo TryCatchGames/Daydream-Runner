@@ -5,7 +5,7 @@ const PhaseTransitionScript := preload("res://Scripts/transicao_fase.gd")
 const TutorialKeycap := preload("res://Scripts/tutorial_keycap.gd")
 const LEVEL_2_PATH := "res://Scenes/Fases/Level_2.tscn"
 
-enum State { MOVE_STEP, WAITING_CAR, JUMP_STEP, FIRST_JUMP_STEP, DOUBLE_JUMP_STEP, SECOND_JUMP_STEP, DASH_STEP, FINISHED }
+enum State { MOVE_STEP, WAITING_CAR, JUMP_STEP, FIRST_JUMP_STEP, DOUBLE_JUMP_STEP, SECOND_JUMP_STEP, DASH_STEP, DASH_INFO, FINISHED }
 var current_state: State = State.MOVE_STEP
 
 signal movement_tutorial_completed
@@ -16,12 +16,15 @@ const ACOES_TUTORIAL_TECLADO := [&"mover_direita", &"pular", &"dash", &"attack"]
 @export var player: CharacterBody2D
 @export var label_tutorial: Label
 @export var key_hints: HBoxContainer
+@export var dash_info_popup: Control
 @export_group("Progressão")
 @export var progressao_automatica_ao_fim := false
 @export_file("*.tscn") var proxima_fase := LEVEL_2_PATH
 
 var _transicao_iniciada := false
 var _teclas_pressionadas: Dictionary = {}
+var _dash_explanation_closed := false
+var _dash_explanation_locked := false
 
 func _ready() -> void:
 	add_to_group("tutorial_manager")
@@ -34,6 +37,8 @@ func _ready() -> void:
 		player.can_move = false
 		player.set("tutorial_right_only", true)
 		player.set("tutorial_horizontal_locked", false)
+	if dash_info_popup != null and dash_info_popup.has_signal("dismissed"):
+		dash_info_popup.connect("dismissed", _on_dash_info_dismissed)
 	if label_tutorial:
 		_set_prompt("Aperte para andar à direita.", "mover_direita")
 		label_tutorial.visible = true
@@ -86,15 +91,56 @@ func _process(_delta: float) -> void:
 				player.set("tutorial_horizontal_locked", false)
 				player.set("tutorial_right_only", false)
 				player.call("start_dash")
-			if player and bool(player.get("dashing")):
-				esteira.set_scrolling_enabled(true)
-				if label_tutorial:
-					label_tutorial.visible = false
-				if key_hints:
-					key_hints.hide()
-				current_state = State.FINISHED
-				movement_tutorial_completed.emit()
+				if bool(player.get("dashing")):
+					_dash_explanation_closed = false
+					_dash_explanation_locked = false
+					player.set("tutorial_input_locked", true)
+					current_state = State.DASH_INFO
+					if label_tutorial:
+						label_tutorial.hide()
+					if key_hints:
+						key_hints.hide()
+					if dash_info_popup != null:
+						var rows: Array[Dictionary] = [{"label": "DASH", "action": &"dash"}]
+						dash_info_popup.call(
+							"open_popup",
+							"O DASH ATRAVESSA INIMIGOS",
+							"Durante o dash, você atravessa os inimigos e fica protegido dos ataques deles.",
+							rows,
+							true
+						)
+					else:
+						_dash_explanation_closed = true
+
+		State.DASH_INFO:
+			if player and not bool(player.get("dashing")):
+				if not _dash_explanation_locked:
+					esteira.set_scrolling_enabled(false)
+					player.velocity = Vector2.ZERO
+					player.set("tutorial_vertical_locked", true)
+					_dash_explanation_locked = true
+				if _dash_explanation_closed:
+					_finish_dash_tutorial()
 	_teclas_pressionadas.clear()
+
+
+func _on_dash_info_dismissed() -> void:
+	_dash_explanation_closed = true
+	if current_state == State.DASH_INFO and _dash_explanation_locked:
+		_finish_dash_tutorial()
+
+
+func _finish_dash_tutorial() -> void:
+	if player:
+		player.set("tutorial_input_locked", false)
+		player.set("tutorial_vertical_locked", false)
+		player.set("tutorial_horizontal_locked", false)
+		player.set("tutorial_right_only", false)
+		player.can_move = true
+		player.velocity = Vector2.ZERO
+	esteira.set_scrolling_enabled(true)
+	current_state = State.FINISHED
+	movement_tutorial_completed.emit()
 
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(player):

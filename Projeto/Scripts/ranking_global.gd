@@ -35,10 +35,7 @@ func _format_rankings() -> String:
 		var formatted_rows: Array[String] = []
 		for row_index in mini(rows.size(), SaveManager.RANKING_LIMIT):
 			var row: Dictionary = rows[row_index]
-			var initials := str(row.get("initials", ""))
-			if initials.is_empty():
-				initials = "---"
-			formatted_rows.append("%d. %s  %06d" % [row_index + 1, initials, int(row.get("score", 0))])
+			formatted_rows.append("%d. %s  %06d" % [row_index + 1, row.initials, row.score])
 		sections.append("    ".join(PackedStringArray(formatted_rows)))
 		sections.append("")
 	return "\n".join(sections)

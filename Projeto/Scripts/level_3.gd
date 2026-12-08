@@ -4,6 +4,8 @@ const STAGE_FOUR := "res://Scenes/Fases/Level_4.tscn"
 const MAIN_MENU := "res://Scenes/Menus/menu_principal.tscn"
 const TRANSITION_SCRIPT: Script = preload("res://Scripts/transicao_fase.gd")
 const SHURIKEN_PICKUP_SCENE: PackedScene = preload("res://Scenes/Outros/shuriken_pickup.tscn")
+const Leaderboard := preload("res://Scripts/leaderboard.gd")
+const Results := preload("res://Scenes/Menus/leaderboard_results.tscn")
 
 @export_group("Limites da arena")
 @export_range(0.0, 200.0, 1.0) var arena_left_limit := 30.0
@@ -39,11 +41,12 @@ const SHURIKEN_PICKUP_SCENE: PackedScene = preload("res://Scenes/Outros/shuriken
 @onready var menu_button: Button = $Interface/EndOverlay/Center/Panel/Content/Menu
 
 var ended := false
-var last_boss_health := 20
+var last_boss_health := 20.0
 var _leaving_victory := false
 var _boss_death_sequence_started := false
 var _victory_collected := false
 var _pending_victory: ScoreSystem.Victory
+var _victory_results_shown := false
 
 
 func _ready() -> void:
@@ -64,7 +67,6 @@ func _ready() -> void:
 	player.connect("died", Callable(self, "_on_player_died"))
 	retry_button.pressed.connect(_retry)
 	menu_button.pressed.connect(_return_to_menu)
-	continue_button.pressed.connect(_continue_after_victory)
 	_add_battle_score_sources()
 	_intro_sequence()
 
@@ -103,7 +105,7 @@ func _intro_sequence() -> void:
 		intro_label.hide()
 
 
-func _on_boss_health_changed(current_health: int, maximum_health: int) -> void:
+func _on_boss_health_changed(current_health: float, maximum_health: float) -> void:
 	boss_health_bar.max_value = maximum_health
 	boss_health_bar.value = current_health
 	_update_boss_health_text(current_health, maximum_health)
@@ -112,8 +114,17 @@ func _on_boss_health_changed(current_health: int, maximum_health: int) -> void:
 	last_boss_health = current_health
 
 
-func _update_boss_health_text(current_health: int, maximum_health: int) -> void:
-	boss_health_text.text = "BOSS1   %02d / %02d" % [current_health, maximum_health]
+func _update_boss_health_text(current_health: float, maximum_health: float) -> void:
+	boss_health_text.text = "BOSS1   %s / %s" % [
+		_format_health(current_health),
+		_format_health(maximum_health),
+	]
+
+
+func _format_health(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return "%02d" % roundi(value)
+	return "%.1f" % value
 
 
 func _on_player_died() -> void:
@@ -141,7 +152,8 @@ func _on_boss_died() -> void:
 	_clear_spells()
 	boss_health_bar.get_parent().hide()
 	await _throw_player_to_arena_corner()
-	await boss.tree_exited
+	if is_instance_valid(boss) and boss.is_inside_tree():
+		await boss.tree_exited
 	if _leaving_victory or not is_inside_tree() or is_queued_for_deletion():
 		return
 	var pickup := SHURIKEN_PICKUP_SCENE.instantiate()
@@ -150,7 +162,7 @@ func _on_boss_died() -> void:
 		return
 	add_child(pickup)
 	pickup.global_position = Vector2(boss_death_position.x, floor_height - 30.0)
-	pickup.connect("collected", Callable(self, "_on_shuriken_collected"))
+	pickup.connect("collected", _on_shuriken_collected, CONNECT_DEFERRED)
 	player.call("unlock_after_victory_sequence")
 
 
@@ -214,9 +226,29 @@ func _show_victory(victory: ScoreSystem.Victory) -> void:
 		victory_score.show()
 	retry_button.hide()
 	end_overlay.show()
+	continue_button.pressed.connect(_show_victory_results.bind(victory))
 	if victory.perfect_run:
 		victory_score.present(victory.final_score, victory, 0.23)
 	continue_button.grab_focus()
+	await get_tree().create_timer(0.55, false).timeout
+	if _victory_results_shown or not is_inside_tree() or is_queued_for_deletion():
+		return
+	if victory_score.is_animating():
+		await victory_score.celebration_finished
+	_show_victory_results(victory)
+
+
+func _show_victory_results(victory: ScoreSystem.Victory) -> void:
+	if _victory_results_shown or not is_inside_tree() or is_queued_for_deletion():
+		return
+	_victory_results_shown = true
+	end_overlay.hide()
+	$HUD.hide()
+	var results := Results.instantiate()
+	add_child(results)
+	results.replay_requested.connect(_retry)
+	results.continue_requested.connect(_continue_after_victory)
+	results.present(Leaderboard.Run.from_victory("level_3", victory), 3, "Janela da escola", true)
 
 
 func _continue_after_victory() -> void:

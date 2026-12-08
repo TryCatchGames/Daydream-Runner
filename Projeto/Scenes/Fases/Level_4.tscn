@@ -23,7 +23,7 @@
 [ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="music"]
 [ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="percurso"]
 [ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="player"]
-[ext_resource type="PackedScene" path="res://Scenes/Outros/poste_caido.tscn" id="poste"]
+[ext_resource type="PackedScene" uid="uid://cbti0f2hn0ne4" path="res://Scenes/Outros/poste_caido.tscn" id="poste"]
 [ext_resource type="Texture2D" uid="uid://cfuym28krli40" path="res://Sprites/cenario/poste_padrao.png" id="poste_padrao"]
 [ext_resource type="Texture2D" uid="uid://ck16i1orixdiy" path="res://Sprites/cenario/Predio_1.png" id="Predio_1"]
 [ext_resource type="Texture2D" uid="uid://cgisxkj0hj00a" path="res://Sprites/cenario/Predio_2.png" id="Predio_2"]
@@ -35,6 +35,7 @@
 [ext_resource type="Texture2D" uid="uid://c8we628jrkr1k" path="res://Sprites/cenario/Predio_Restaurante.png" id="Predio_Restaurante"]
 [ext_resource type="Texture2D" uid="uid://bnsly14eswlqk" path="res://Sprites/cenario/Predio_Tributo.png" id="Predio_Tributo"]
 [ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="ranged"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/tutorial_info_popup.tscn" id="shuriken_popup"]
 [ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
 [ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho"]
 
@@ -256,6 +257,9 @@ shuriken_enabled = true
 visible = false
 layout_mode = 0
 
+[node name="ShurikenCharges" parent="HUD" index="2"]
+visible = true
+
 [node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=1537005648 node_paths=PackedStringArray("jogador", "indicador")]
 process_physics_priority = 2
 script = ExtResource("sobrevivencia")
@@ -285,6 +289,8 @@ offset_right = 800.0
 offset_bottom = 386.0
 theme_override_fonts/font = ExtResource("font")
 text = "TENTAR DE NOVO"
+
+[node name="ShurikenPopup" parent="Interface" unique_id=1354518973 instance=ExtResource("shuriken_popup")]
 
 [node name="Musica" type="AudioStreamPlayer" parent="." unique_id=1982864932]
 process_mode = 3
