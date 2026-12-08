@@ -142,6 +142,8 @@ Esclarecimento da equipe em **10/11/2026**: a única cena de fase atualmente des
 
 **Revisão da equipe em 02/12/2026 — arsenal:** a shuriken é obtida ao vencer o chefe da Fase 3 e fica disponível a partir da Fase 4. Seu uso durante a batalha da Fase 3 fica bloqueado.
 
+**Indicador de shurikens, revisão confirmada no pedido de polimento de 08/12/2026.** As cargas disponíveis ficam agrupadas à esquerda. Cada disparo esvazia o último ícone cheio. Só o primeiro ícone vazio mostra o progresso da recarga em andamento, inclusive ao mudar de posição após um disparo.
+
 **Revisão confirmada pela equipe em 08/12/2026 — Portador da Morte:** o chefe da Fase 3 fica imune a dano por 0,5 segundo após receber dois ataques. Golpes durante a janela de imunidade são ignorados.
 
 **Revisão confirmada no pedido de polimento de 08/12/2026.** [Jogar](../Projeto/Scripts/menu_principal.gd) abre diretamente o Tutorial e inicia uma campanha temporária. A progressão e os pontos da campanha ficam em memória até o retorno ao menu. Pontuações de vitórias ainda podem ser registradas explicitamente no ranking conforme as regras de resultados. [Carregar](../Projeto/Scripts/selecionar_save.gd) abre os três slots. Um slot vazio inicia o Tutorial e um slot ocupado abre sua fase atual.
