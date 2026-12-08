@@ -23,7 +23,7 @@ const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 @export_range(0.0, 1.0, 0.001) var chance_attack_inicial := 2.0 / 3.0
 @export_range(0.0, 1.0, 0.01) var chance_attack_apos_attack := 0.5
 @export_group("Alcance dos ataques normais")
-@export_range(0.0, 200.0, 1.0, "suffix:px") var alcance_adicional_hitboxes_normais := 50.0
+@export_range(0.0, 200.0, 1.0, "suffix:px") var alcance_adicional_hitboxes_normais := 0.0
 @export_group("Intervalo entre ataques")
 @export_range(0.0, 10.0, 0.05, "suffix:s") var intervalo_ataque_min := 0.35
 @export_range(0.0, 10.0, 0.05, "suffix:s") var intervalo_ataque_max := 0.65
@@ -57,11 +57,11 @@ const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 @export var tamanho_corpo_ataque_fase2 := Vector2(78.0, 82.0)
 
 @export_group("Hitboxes ofensivas")
-@export var tamanho_hitbox_attack_fase1 := Vector2(76.0, 88.0)
-@export var tamanho_hitbox_attack2_fase1 := Vector2(66.0, 88.0)
+# Alcances medidos pela borda visivel dos quadros ativos de cada animacao.
+@export var tamanho_hitbox_attack_fase1 := Vector2(84.0, 88.0)
+@export var tamanho_hitbox_attack2_fase1 := Vector2(67.0, 88.0)
 @export var tamanho_hitbox_attack_fase2 := Vector2(84.0, 88.0)
-@export var tamanho_hitbox_attack2_fase2 := Vector2(66.0, 88.0)
-@export var tamanho_hitbox_runattack := Vector2(76.0, 84.0)
+@export var tamanho_hitbox_attack2_fase2 := Vector2(67.0, 88.0)
 
 @export_group("Efeito da transicao")
 @export_range(0.0, 1.0, 0.01) var opacidade_explosao := 0.25
@@ -72,8 +72,8 @@ const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 @onready var attack_area: BossFinalHitbox = $AnimatedSprite2D/AttackArea
 @onready var attack_shape: CollisionShape2D = $AnimatedSprite2D/AttackArea/AttackShape
 @onready var run_attack_shape: CollisionShape2D = $AnimatedSprite2D/AttackArea/RunAttackShape
-@onready var contact_area: Area2D = $AnimatedSprite2D/ContactArea
-@onready var contact_shape: CollisionShape2D = $AnimatedSprite2D/ContactArea/ContactShape
+@onready var contact_area: Area2D = $ContactArea
+@onready var contact_shape: CollisionShape2D = $ContactArea/ContactShape
 @onready var explosion_sprite: AnimatedSprite2D = $ExplosionSprite
 
 var health := 30
@@ -291,14 +291,18 @@ func _begin_attack(animation_name: StringName) -> void:
 		run_direction = -1.0 if facing_left else 1.0
 		attack_sequence_state = AttackSequenceState.INITIAL
 		velocity.x = 0.0
+		_update_body_hitbox()
+		var body_box := body_collision.shape as RectangleShape2D
+		var runattack_shape_size := body_box.size if body_box != null else Vector2.ZERO
 		attack_area.begin_attack(
 			animation_name,
 			dano_runattack,
 			runattack_quadro_inicial,
 			runattack_quadro_final,
-			tamanho_hitbox_runattack
+			runattack_shape_size
 		)
 		animated_sprite.play(&"runattack_fase2")
+		_update_body_hitbox()
 		attack_area.update_frame(animated_sprite.frame)
 		return
 
@@ -514,11 +518,20 @@ func _update_body_hitbox() -> void:
 		ajuste_hitbox_corpo.x * facing_offset,
 		-size.y * 0.5 + ajuste_hitbox_corpo.y
 	)
+	var stable_anchor := _get_unshifted_frame_foot_anchor(&"idle", 0)
+	var stable_contact_transform := animated_sprite.transform
+	stable_contact_transform.origin = animated_sprite.transform * stable_anchor
+	contact_area.transform = stable_contact_transform
 	var frame_anchor := _get_frame_foot_anchor()
-	contact_area.position = frame_anchor
 	attack_area.position = frame_anchor
 	attack_area.set_facing(animated_sprite.flip_h)
 	body_collision.global_transform = contact_shape.global_transform
+	if state == State.RUN_ATTACK:
+		var body_box := body_collision.shape as RectangleShape2D
+		var runattack_box := run_attack_shape.shape as RectangleShape2D
+		if body_box != null and runattack_box != null:
+			runattack_box.size = body_box.size
+		run_attack_shape.global_transform = body_collision.global_transform
 
 
 func _get_frame_foot_anchor() -> Vector2:

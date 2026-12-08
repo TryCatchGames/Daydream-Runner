@@ -510,8 +510,10 @@ func _run() -> void:
 	boss.set_physics_process(true)
 	boss.animated_sprite.frame = boss.runattack_quadro_inicial
 	boss._on_frame_changed()
-	await physics_frame
-	await physics_frame
+	for frame in 100:
+		await physics_frame
+		if player.health < 100 or boss.state != InimigoBossFinal.State.RUN_ATTACK:
+			break
 	boss.set_physics_process(false)
 	_check(player.health == 99 and boss.state == InimigoBossFinal.State.IDLE, "investida acerta uma vez, causa 1 de dano e encerra")
 

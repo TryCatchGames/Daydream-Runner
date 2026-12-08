@@ -38,7 +38,7 @@ func begin_attack(animation_name: StringName, damage: int, first_frame: int, las
 	_current_frame = -1
 	_hit_targets.clear()
 	_shape_offset = Vector2(hitbox_size.x * 0.5, -hitbox_size.y * 0.5)
-	_set_shape_size(hitbox_size)
+	_set_shape_size(hitbox_size, animation_name == &"runattack_fase2")
 	_update_shape_positions()
 	_set_active(false)
 
@@ -69,13 +69,11 @@ func _update_shape_positions() -> void:
 	run_attack_shape.position = shape_position
 
 
-func _set_shape_size(size: Vector2) -> void:
-	var melee_rectangle := attack_shape.shape as RectangleShape2D
-	var run_rectangle := run_attack_shape.shape as RectangleShape2D
-	if melee_rectangle != null:
-		melee_rectangle.size = size
-	if run_rectangle != null:
-		run_rectangle.size = size
+func _set_shape_size(size: Vector2, is_run_attack: bool) -> void:
+	var shape_node := run_attack_shape if is_run_attack else attack_shape
+	var rectangle := shape_node.shape as RectangleShape2D
+	if rectangle != null:
+		rectangle.size = size
 
 
 func _set_active(active: bool) -> void:

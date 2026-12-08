@@ -25,7 +25,7 @@ func _run() -> void:
 	var scene_player := final_battle.get_node("Player") as CharacterBody2D
 	var scene_boss := final_battle.get_node("inimigo_bossfinal") as CharacterBody2D
 	var scene_attack := scene_boss.get_node("AnimatedSprite2D/AttackArea") as Area2D
-	var scene_contact := scene_boss.get_node("AnimatedSprite2D/ContactArea") as Area2D
+	var scene_contact := scene_boss.get_node("ContactArea") as Area2D
 	_check(
 		is_equal_approx((scene_boss.get("deslocamento_explosao") as Vector2).y, -66.0),
 		"FaseBatalha carrega o deslocamento vertical da explosao em -66"
@@ -108,6 +108,36 @@ func _run() -> void:
 					boss.animated_sprite.offset == calibrated_offset,
 					"offset de %s permanece fixo durante a animacao" % animation_name
 				)
+	var walk_origin := boss.position
+	for animation_name in [&"walk", &"walk_fase2"]:
+		boss.phase = InimigoBossFinal.CombatPhase.FASE_1 if animation_name == &"walk" else InimigoBossFinal.CombatPhase.FASE_2
+		for look_left in [false, true]:
+			boss.state = InimigoBossFinal.State.WALK
+			boss.position = walk_origin
+			boss.animated_sprite.play(animation_name)
+			boss.animated_sprite.pause()
+			boss._set_facing(look_left)
+			boss._align_sprite_animation_anchor()
+			boss._update_body_hitbox()
+			var stable_area_local := boss.to_local(boss.contact_area.global_position)
+			var stable_shape_local := boss.to_local(boss.contact_shape.global_position)
+			var stable_shape_size := (boss.contact_shape.shape as RectangleShape2D).size
+			var stayed_stable := true
+			for frame_index in boss.animated_sprite.sprite_frames.get_frame_count(animation_name):
+				boss.animated_sprite.frame = frame_index
+				boss.position.x += -2.0 if look_left else 2.0
+				boss._update_body_hitbox()
+				stayed_stable = (
+					stayed_stable
+					and boss.to_local(boss.contact_area.global_position).distance_to(stable_area_local) < 0.1
+					and boss.to_local(boss.contact_shape.global_position).distance_to(stable_shape_local) < 0.1
+					and (boss.contact_shape.shape as RectangleShape2D).size == stable_shape_size
+				)
+			_check(
+				stayed_stable,
+				"Box acompanha o movimento sem oscilar em %s virado para %s" % [animation_name, "esquerda" if look_left else "direita"]
+			)
+			boss.position = walk_origin
 	boss.animated_sprite.play(&"idle")
 	boss.animated_sprite.pause()
 	boss.animated_sprite.frame = 0
@@ -120,13 +150,14 @@ func _run() -> void:
 	var attack_contact_position := boss.contact_shape.global_position
 	var expected_attack_anchor := boss.animated_sprite.to_global(boss._get_frame_foot_anchor())
 	_check(
-		boss.contact_area.global_position.distance_to(expected_attack_anchor) < 0.1
+		boss.contact_area.global_position.distance_to(boss.to_global(boss.animated_sprite.transform * boss._get_unshifted_frame_foot_anchor(&"idle", 0))) < 0.1
+		and boss.attack_area.global_position.distance_to(expected_attack_anchor) < 0.1
 		and boss.body_collision.global_position.distance_to(boss.contact_shape.global_position) < 0.1,
-		"hitboxes de contato e recebimento de dano acompanham o pe visivel do sprite no ataque"
+		"Box fica fixa no corpo e hitbox ofensiva acompanha o frame do ataque"
 	)
 	_check(
-		idle_contact_position.distance_to(attack_contact_position) > 1.0,
-		"mudanca do quadro e do tamanho do sprite desloca a hitbox junto com o corpo visivel"
+		idle_contact_position.distance_to(attack_contact_position) < 0.1,
+		"Box mantem a mesma posicao local entre idle e ataque"
 	)
 	var contact_position_right := boss.contact_shape.global_position
 	boss._set_facing(true)
@@ -140,8 +171,8 @@ func _run() -> void:
 	boss.animated_sprite.offset = Vector2(4.0, 1.0)
 	boss._update_body_hitbox()
 	_check(
-		boss.contact_area.global_position.distance_to(boss.animated_sprite.to_global(boss._get_frame_foot_anchor())) < 0.1,
-		"posicao e offset do AnimatedSprite2D propagam para a hitbox de contato"
+		boss.contact_area.global_position.distance_to(boss.to_global(boss.animated_sprite.transform * boss._get_unshifted_frame_foot_anchor(&"idle", 0))) < 0.1,
+		"Box acompanha a posicao do no visual sem herdar a oscilacao do offset"
 	)
 	boss.animated_sprite.position = Vector2.ZERO
 	boss.animated_sprite.offset = Vector2.ZERO
@@ -155,10 +186,10 @@ func _run() -> void:
 	var body_world_right := boss.body_collision.global_position.x + boss._body_rectangle.size.x * absf(boss.body_collision.global_scale.x) * 0.5
 	_check(
 		attack_shape_rectangle.size == expected_attack1_size
-		and is_equal_approx((expected_attack1_size.x - boss.tamanho_hitbox_attack_fase1.x) * absf(boss.attack_shape.global_scale.x), 50.0)
+		and is_zero_approx((expected_attack1_size.x - boss.tamanho_hitbox_attack_fase1.x) * absf(boss.attack_shape.global_scale.x))
 		and boss.attack_shape.position.x >= expected_attack1_size.x * 0.5
 		and attack_world_right > body_world_right + 50.0,
-		"attack usa seu alcance visual estendido a frente do corpo"
+		"attack acompanha o alcance visivel da animacao a frente do corpo"
 	)
 	boss._set_facing(true)
 	_check(boss.attack_shape.position.x < 0.0, "hitbox de attack se estende a frente quando o boss olha para a esquerda")
@@ -172,11 +203,10 @@ func _run() -> void:
 	boss._begin_attack(&"attack")
 	var scaled_attack_rectangle := boss.attack_shape.shape as RectangleShape2D
 	_check(
-		is_equal_approx(
-			(scaled_attack_rectangle.size.x - boss.tamanho_hitbox_attack_fase1.x) * absf(boss.attack_shape.global_scale.x),
-			50.0
+		is_zero_approx(
+			(scaled_attack_rectangle.size.x - boss.tamanho_hitbox_attack_fase1.x) * absf(boss.attack_shape.global_scale.x)
 		),
-		"alcance adicional permanece em 50 pixels na escala da cena de batalha"
+		"hitbox normal nao acrescenta alcance alem do tamanho visual da animacao"
 	)
 	boss.scale = boss_scale_before_reach_check
 	boss._update_body_hitbox()
@@ -199,10 +229,54 @@ func _run() -> void:
 		(boss.attack_shape.shape as RectangleShape2D).size == expected_attack2_fase2_size,
 		"attack2_fase2 possui dimensoes ofensivas proprias"
 	)
+	var normal_shape_size_before_run := (boss.attack_shape.shape as RectangleShape2D).size
 	boss._begin_attack(&"runattack_fase2")
+	boss.animated_sprite.pause()
 	_check(
-		(boss.run_attack_shape.shape as RectangleShape2D).size == boss.tamanho_hitbox_runattack,
-		"runattack_fase2 usa uma area alta propria para a investida"
+		(boss.run_attack_shape.shape as RectangleShape2D).size == (boss.body_collision.shape as RectangleShape2D).size
+		and normal_shape_size_before_run == (boss.attack_shape.shape as RectangleShape2D).size,
+		"runattack_fase2 reutiliza o tamanho da colisao corporal sem alterar a hitbox normal"
+	)
+	for look_left in [false, true]:
+		boss._set_facing(look_left)
+		var runattack_matches_box := true
+		for frame_index in boss.animated_sprite.sprite_frames.get_frame_count(&"runattack_fase2"):
+			boss.animated_sprite.frame = frame_index
+			boss._update_body_hitbox()
+			var run_transform := boss.run_attack_shape.global_transform
+			var body_transform := boss.body_collision.global_transform
+			runattack_matches_box = (
+				runattack_matches_box
+				and run_transform.origin.distance_to(body_transform.origin) < 0.1
+				and run_transform.x.distance_to(body_transform.x) < 0.1
+				and run_transform.y.distance_to(body_transform.y) < 0.1
+				and (boss.run_attack_shape.shape as RectangleShape2D).size == (boss.body_collision.shape as RectangleShape2D).size
+			)
+		_check(
+			runattack_matches_box,
+			"hitbox do runattack acompanha a Box durante todos os frames olhando para %s" % ("esquerda" if look_left else "direita")
+		)
+	boss.animated_sprite.frame = boss.runattack_quadro_inicial - 1
+	boss.attack_area.update_frame(boss.animated_sprite.frame)
+	await physics_frame
+	var runattack_inactive_before_window := not boss.attack_area._is_effectively_active()
+	boss.animated_sprite.frame = boss.runattack_quadro_inicial
+	boss.attack_area.update_frame(boss.animated_sprite.frame)
+	await physics_frame
+	var runattack_active_at_window_start := boss.attack_area._is_effectively_active()
+	boss.animated_sprite.frame = boss.runattack_quadro_final
+	boss.attack_area.update_frame(boss.animated_sprite.frame)
+	await physics_frame
+	var runattack_active_at_window_end := boss.attack_area._is_effectively_active()
+	boss._finish_action()
+	await physics_frame
+	var runattack_inactive_after_finish := not boss.attack_area._is_effectively_active()
+	_check(
+		runattack_inactive_before_window
+		and runattack_active_at_window_start
+		and runattack_active_at_window_end
+		and runattack_inactive_after_finish,
+		"runattack_fase2 respeita a janela configurada e desativa a hitbox ao terminar"
 	)
 	boss.phase = InimigoBossFinal.CombatPhase.FASE_1
 	boss.state = InimigoBossFinal.State.IDLE

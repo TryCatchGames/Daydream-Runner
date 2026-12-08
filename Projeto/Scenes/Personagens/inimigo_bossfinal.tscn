@@ -1020,7 +1020,7 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="BossAttackShape"]
-size = Vector2(76, 88)
+size = Vector2(84, 88)
 
 [sub_resource type="RectangleShape2D" id="BossRunAttackShape"]
 size = Vector2(76, 84)
@@ -1049,7 +1049,7 @@ monitoring = false
 script = ExtResource("boss_hitbox_script")
 
 [node name="AttackShape" type="CollisionShape2D" parent="AnimatedSprite2D/AttackArea" unique_id=502676616]
-position = Vector2(37.999996, -43.999996)
+position = Vector2(42, -44)
 scale = Vector2(0.99999976, 0.99999976)
 shape = SubResource("BossAttackShape")
 disabled = true
@@ -1060,12 +1060,12 @@ scale = Vector2(0.99999994, 0.99999994)
 shape = SubResource("BossRunAttackShape")
 disabled = true
 
-[node name="ContactArea" type="Area2D" parent="AnimatedSprite2D" unique_id=1101617503]
+[node name="ContactArea" type="Area2D" parent="." unique_id=1101617503]
 collision_layer = 0
 collision_mask = 4
 monitoring = false
 
-[node name="ContactShape" type="CollisionShape2D" parent="AnimatedSprite2D/ContactArea" unique_id=340439034]
+[node name="ContactShape" type="CollisionShape2D" parent="ContactArea" unique_id=340439034]
 position = Vector2(0, -39)
 scale = Vector2(0.99999994, 0.99999994)
 shape = SubResource("BossContactShape")
