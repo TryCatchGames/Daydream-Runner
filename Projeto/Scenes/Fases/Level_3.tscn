@@ -382,7 +382,7 @@ anchors_preset = 5
 [node name="BattleMusic" type="AudioStreamPlayer" parent="." unique_id=1533478988 groups=["campaign_music"]]
 process_mode = 3
 stream = ExtResource("8_music")
-volume_db = -25.0
+volume_db = -21.0
 autoplay = true
 bus = &"Music"
 

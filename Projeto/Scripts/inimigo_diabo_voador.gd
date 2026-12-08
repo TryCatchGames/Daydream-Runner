@@ -7,7 +7,7 @@ signal projectile_fired(projectile: Area2D)
 @export var velocidade_voo := 120.0
 @export var distancia_segura := 250.0
 @export var intervalo_ataque := 3.0
-@export var vida_maxima := 2
+@export var vida_maxima := 1
 
 const DISTANCIA_EXTRA_APOS_DISPARO := 100.0
 const TOLERANCIA_DISTANCIA := 12.0

@@ -85,12 +85,12 @@ script = ExtResource("loop_script")
 speed_multiplier = 0.85
 warn_overlaps = false
 
-[node name="Predio_Farmacia" type="Sprite2D" parent="Esteira/Quadras" unique_id=905468141]
+[node name="Predio_Farmacia" type="Sprite2D" parent="Esteira/Quadras" unique_id=1295221003]
 position = Vector2(351.16666, 314.94696)
 scale = Vector2(1.0878788, 1.0878788)
 texture = ExtResource("fachada_farmacia")
 
-[node name="Predio_Comercial_Vidro" type="Sprite2D" parent="Esteira/Quadras" unique_id=1488216441]
+[node name="Predio_Comercial_Vidro" type="Sprite2D" parent="Esteira/Quadras" unique_id=2072183294]
 position = Vector2(886.5833, 267.16754)
 scale = Vector2(0.9742268, 0.9742268)
 texture = ExtResource("fachada_comercial_vidro")
@@ -100,12 +100,12 @@ position = Vector2(1256.1666, 320.75406)
 scale = Vector2(0.3236246, 0.3236246)
 texture = ExtResource("building_67")
 
-[node name="Predio_Livraria" type="Sprite2D" parent="Esteira/Quadras" unique_id=710265521]
+[node name="Predio_Livraria" type="Sprite2D" parent="Esteira/Quadras" unique_id=1822137627]
 position = Vector2(1568.6666, 216.63324)
 scale = Vector2(0.998143, 0.998143)
 texture = ExtResource("fachada_livraria")
 
-[node name="Predio_Instituto" type="Sprite2D" parent="Esteira/Quadras" unique_id=915644387]
+[node name="Predio_Instituto" type="Sprite2D" parent="Esteira/Quadras" unique_id=1466905512]
 position = Vector2(2083.25, 415.4961)
 scale = Vector2(1.0481771, 1.0481771)
 texture = ExtResource("fachada_instituto")
@@ -115,7 +115,7 @@ position = Vector2(2616.5833, 256.89923)
 scale = Vector2(0.41622853, 0.41622853)
 texture = ExtResource("building_4")
 
-[node name="Predio_Mercado" type="Sprite2D" parent="Esteira/Quadras" unique_id=130850871]
+[node name="Predio_Mercado" type="Sprite2D" parent="Esteira/Quadras" unique_id=168731155]
 position = Vector2(3064.5, 442.48386)
 scale = Vector2(1.0752689, 1.0752689)
 texture = ExtResource("fachada_mercado")
@@ -212,7 +212,7 @@ suppressed_text = "IDA À ESCOLA"
 [node name="Musica" type="AudioStreamPlayer" parent="." unique_id=1837633939 groups=["campaign_music"]]
 process_mode = 3
 stream = ExtResource("music")
-volume_db = -25.0
+volume_db = -21.0
 autoplay = true
 bus = &"Music"
 

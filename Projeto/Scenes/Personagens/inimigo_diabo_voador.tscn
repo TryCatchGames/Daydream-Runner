@@ -302,8 +302,8 @@ shape = SubResource("RectangleShape2D_vi3pc")
 
 [node name="Fire" type="AudioStreamPlayer" parent="." unique_id=1196289972]
 stream = ExtResource("7_ry3mc")
-volume_db = -15.0
+volume_db = -25.0
 
 [node name="Morte" type="AudioStreamPlayer" parent="." unique_id=829837923]
 stream = ExtResource("8_32vs7")
-volume_db = -15.0
+volume_db = -25.0
