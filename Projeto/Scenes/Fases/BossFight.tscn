@@ -88,4 +88,4 @@ bus = &"Music"
 parameters/looping = true
 
 [node name="InimigoChupacu" parent="." unique_id=722759612 instance=ExtResource("10_a2wnx")]
-position = Vector2(1029, 598)
+position = Vector2(893.99994, 641.99994)

@@ -1,5 +1,5 @@
 extends Node2D
-## Orquestra a corrida e os dois combates do tutorial sem duplicar os sistemas de fase.
+## Orquestra a corrida e o combate do tutorial sem duplicar os sistemas de fase.
 
 const Trecho := preload("res://Scripts/trecho_volta.gd")
 const Leaderboard := preload("res://Scripts/leaderboard.gd")
@@ -14,11 +14,12 @@ const ID_RANKING := "level_1"
 const ALTURAS_INIMIGOS := [450.0, 350.0, 510.0, 405.0]
 const PONTOS_COLETAS := [Vector2(870, 442), Vector2(325, 530), Vector2(640, 386)]
 
+signal ranking_popup_dismissed
+
 @export_group("Corrida")
 @export_range(200.0, 700.0, 10.0, "suffix:px/s") var velocidade_cenario := 360.0
 @export_range(200.0, 900.0, 10.0, "suffix:px/s") var velocidade_carros := 560.0
 @export_range(12.0, 120.0, 1.0, "suffix:s") var corrida_ate_semaforo_1 := 20.0
-@export_range(12.0, 120.0, 1.0, "suffix:s") var corrida_entre_semaforos := 20.0
 @export_range(1.0, 20.0, 0.5, "suffix:s") var intervalo_obstaculos_min := 5.0
 @export_range(1.0, 20.0, 0.5, "suffix:s") var intervalo_obstaculos_max := 7.5
 @export var obstaculos: Array[PackedScene] = []
@@ -28,7 +29,6 @@ const PONTOS_COLETAS := [Vector2(870, 442), Vector2(325, 530), Vector2(640, 386)
 
 @export_group("Semáforo")
 @export var semaforo_1: Trecho
-@export var semaforo_2: Trecho
 @export var coleta_tempo_extra: PackedScene
 @export_range(1.0, 60.0, 1.0, "suffix:s") var tempo_ate_coleta_tempo := 20.0
 
@@ -43,6 +43,7 @@ const PONTOS_COLETAS := [Vector2(870, 442), Vector2(325, 530), Vector2(640, 386)
 @onready var tutorial: Node = $TutorialManager
 @onready var label_tutorial: Label = $CanvasLayer/LabelTutorial
 @onready var popup_tutorial_batalha: Control = $Interface/TutorialBatalhaPopup
+@onready var popup_ranking: Control = $Interface/RankingPopup
 @onready var aviso: Label = $Interface/Aviso
 @onready var reiniciar: Button = $Interface/Reiniciar
 @onready var score: ScoreSystem = $HUD/ScoreSystem
@@ -84,22 +85,17 @@ func _enter_tree() -> void:
 	if adicionais == null:
 		return
 	var primeira_esquina := adicionais.get_node_or_null("EsquinaSemaforo1") as Node2D
-	var segunda_esquina := adicionais.get_node_or_null("EsquinaSemaforo2") as Node2D
-	if primeira_esquina == null or segunda_esquina == null:
+	if primeira_esquina == null:
 		return
 	var linha_de_parada := float(percurso_config.get("linha_de_parada"))
 	var distancia_primeiro_semaforo := velocidade_cenario * corrida_ate_semaforo_1
 	primeira_esquina.position.x = linha_de_parada + distancia_primeiro_semaforo
-	segunda_esquina.position.x = (
-		linha_de_parada
-		+ distancia_primeiro_semaforo
-		+ velocidade_cenario * corrida_entre_semaforos
-	)
 
 
 func _ready() -> void:
 	SaveManager.on_stage_started(1)
 	_rng.randomize()
+	popup_ranking.connect("dismissed", _on_ranking_popup_dismissed)
 	player.connect("died", _derrota)
 	reiniciar.pressed.connect(_reiniciar)
 	percurso.esquina_alcancada.connect(_ao_chegar_na_esquina)
@@ -111,8 +107,8 @@ func _ready() -> void:
 	gerenciador_carros.spawn_container_path = NodePath("../Trafego")
 	reiniciar.hide()
 	aviso.hide()
-	if percurso.paradas.size() < 2:
-		push_error("Level_1 precisa ter os dois semáforos configurados em Percurso.")
+	if percurso.paradas.is_empty():
+		push_error("Level_1 precisa ter um semáforo configurado em Percurso.")
 
 
 func _input(event: InputEvent) -> void:
@@ -159,7 +155,7 @@ func _ao_concluir_tutorial_movimento() -> void:
 
 
 func _ao_chegar_na_esquina(esquina: Node2D, _automatica: bool) -> void:
-	if _encerrada or _em_batalha or _paradas_iniciadas >= 2:
+	if _encerrada or _em_batalha or _paradas_iniciadas >= 1:
 		return
 	if not _tutorial_movimento_concluido:
 		_parada_pendente = esquina
@@ -169,12 +165,11 @@ func _ao_chegar_na_esquina(esquina: Node2D, _automatica: bool) -> void:
 
 
 func _iniciar_semaforo(_esquina: Node2D) -> void:
-	if _paradas_iniciadas >= 2:
+	if _paradas_iniciadas >= 1:
 		return
-	var indice := _paradas_iniciadas
-	_trecho_atual = semaforo_1 if indice == 0 else semaforo_2
+	_trecho_atual = semaforo_1
 	if _trecho_atual == null:
-		push_error("Configure os recursos dos dois semáforos no Inspector da Level_1.")
+		push_error("Configure o recurso do semáforo no Inspector da Level_1.")
 		return
 	_paradas_iniciadas += 1
 	_em_batalha = true
@@ -192,7 +187,7 @@ func _iniciar_semaforo(_esquina: Node2D) -> void:
 	_tempo_batalha_decorrido = 0.0
 	_ate_inimigo = 0.0
 	_ate_coleta = 3.5
-	if indice == 0 and not _tutorial_combate_exibido:
+	if not _tutorial_combate_exibido:
 		_aguardando_tutorial_combate = true
 		_ataque_tutorial_pendente = false
 		player.set("tutorial_horizontal_locked", true)
@@ -363,7 +358,7 @@ func _encerrar_batalha() -> void:
 	_em_batalha = false
 	_limpar(inimigos)
 	_limpar(coletas)
-	if _paradas_iniciadas >= 2:
+	if _paradas_iniciadas >= 1:
 		_corrida_final_ativa = true
 		esteira.CAR_SPEED = velocidade_corrida_final
 	else:
@@ -426,6 +421,15 @@ func _concluir_fase() -> void:
 	aviso.text = "FASE CONCLUÍDA   %05d" % vitoria.base_score
 	await _desacelerar_esteira()
 	await get_tree().create_timer(0.8).timeout
+	var linhas_controle: Array[Dictionary] = []
+	popup_ranking.call(
+		"open_popup",
+		"RANKING DAS FASES",
+		"Cada fase tem seu próprio Top 5. Termine esta fase sem sofrer dano em nenhum momento para receber o dobro dos pontos.",
+		linhas_controle,
+		true
+	)
+	await ranking_popup_dismissed
 	$HUD.hide()
 	var tela := RESULTADOS.instantiate()
 	add_child(tela)
@@ -433,6 +437,10 @@ func _concluir_fase() -> void:
 	tela.continue_requested.connect(_continuar)
 	var partida := Leaderboard.Run.from_victory(ID_RANKING, vitoria)
 	tela.present(partida, 1, "Tutorial", true)
+
+
+func _on_ranking_popup_dismissed() -> void:
+	ranking_popup_dismissed.emit()
 
 
 func _derrota() -> void:

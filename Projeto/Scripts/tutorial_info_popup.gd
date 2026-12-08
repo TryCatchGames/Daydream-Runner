@@ -114,7 +114,6 @@ func _add_input_row(row: Dictionary) -> void:
 	_rows.add_child(container)
 
 	var description := _make_label(str(row.get("label", "")), 10, Color("ffe08a"))
-	description.custom_minimum_size.x = 300.0
 	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	container.add_child(description)
 

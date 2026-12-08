@@ -160,13 +160,17 @@ A [tela de resultados](../Projeto/Scenes/Menus/leaderboard_results.tscn) é comp
 
 | Fase | Contexto | Conteúdo confirmado | Limites da definição |
 | --- | --- | --- | --- |
-| **1 — Tutorial** | Introdução às ações do ninja. | Ensinar deslocamento para frente e para trás, salto sobre carros, pulo duplo e dash. Introduzir o combate contra poucos inimigos em um semáforo. | Duração, número de inimigos e sequência detalhada das instruções não especificados. |
+| **1 — Tutorial** | Introdução às ações do ninja. | Ensinar deslocamento para frente e para trás, salto sobre carros, pulo duplo e dash. Introduzir o combate contra poucos inimigos em um único semáforo. | Duração, número de inimigos e sequência detalhada das instruções não especificados. |
 | **2 — Ida à escola** | Viagem de casa até a escola. | Começar com um trecho de corrida em que o desafio é saltar sobre carros e postes caídos para evitar dano. Depois, parar em um semáforo e enfrentar demônios voadores por 60 segundos, buscando o máximo de eliminações para pontuar. | “Primeiros minutos” não determina duração exata. Quantidade total de encontros e duração total da fase não especificadas. |
 | **3 — Janela da escola** | A criança observa pela janela da escola. | Batalha sem corrida contra um chefe com ataques predefinidos, na linha das referências Hollow Knight e The Messenger. Receber a katana vermelha no início, imaginada pela criança como auxílio ao ninja. Ao derrotar o chefe, obter a shuriken que ele deixa. | Aparência, ataques concretos, vida e balanceamento do chefe não especificados. |
 | **4 — Volta para casa** | O pai escolhe uma rota diferente da ida. | Fase mais difícil e mais rápida, com mais semáforos no percurso e mais inimigos por semáforo do que na ida. A shuriken já integra o arsenal. | Velocidade, quantidade e duração dos encontros, composição de inimigos e balanceamento não especificados. |
 | **5 — Janela de casa** | A criança imagina um adversário muito poderoso pela janela de casa. | Confronto com o último chefe e encerramento do jogo. | Conceito da fase, visual, ataques e comportamento do chefe continuam em discussão. Não aplicar automaticamente o padrão do chefe da fase 3. |
 
 **Revisão audiovisual solicitada pela equipe em 02/12/2026 — período do dia:** as fases 1, 2 e 3 usam iluminação de manhã; as fases 4 e 5 usam iluminação de fim da tarde. Esta revisão registra períodos que não estavam especificados no GDD consolidado para as fases 1, 2, 3 e 5.
+
+**Revisão confirmada pela equipe em 07/12/2026 — Fase 1:** o tutorial tem apenas um semáforo. Depois do encontro, a fase segue para a corrida final.
+
+**Revisão confirmada pela equipe em 07/12/2026 — encerramento da Fase 1:** antes da tela de resultados, exibir um popup explicando que cada fase tem seu próprio Top 5 e que concluir sem sofrer dano dobra a pontuação.
 
 **Fase 5 provisória, autorizada pela equipe em 05/12/2026.** A rota 4 → 5 passa a abrir [Level_5.tscn](../Projeto/Scenes/Fases/Level_5.tscn). O encontro usa o demônio voador e os seus disparos em uma arena na janela de casa, ao pôr do sol. A instância provisória usa 14 pontos de vida, 25 pontos por acerto e os 100 pontos da fonte de derrota existente. Ao vencer, o jogo registra a fase, apresenta os resultados e permite repetir o encontro ou voltar ao menu. O conceito e o balanceamento definitivos do chefe seguem em discussão. `FaseBatalha.tscn` permanece uma arena de teste.
 

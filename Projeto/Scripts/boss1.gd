@@ -39,6 +39,7 @@ const DAMAGE_FLASH_DURATION := 0.12
 @onready var attack_area: Area2D = $Area2D
 @onready var attack_shape_1: CollisionShape2D = $Area2D/CollisionShape2D
 @onready var attack_shape_2: CollisionShape2D = $Area2D/CollisionShape2D2
+@onready var audio_die: AudioStreamPlayer = $Morte
 
 var body_collision_origin: Vector2
 var animated_sprite_origin: Vector2
@@ -282,6 +283,7 @@ func _die() -> void:
 	body_collision.set_deferred("disabled", true)
 	died.emit()
 	animated_sprite.play("Death")
+	audio_die.play()
 
 
 func stop_battle() -> void:
