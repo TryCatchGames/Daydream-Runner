@@ -325,9 +325,6 @@ animations = [{
 "texture": ExtResource("50_q6vay")
 }, {
 "duration": 1.0,
-"texture": ExtResource("49_xj86w")
-}, {
-"duration": 1.0,
 "texture": ExtResource("34_3ox7j")
 }, {
 "duration": 1.0,
@@ -1068,7 +1065,7 @@ volume_morte_final_db = -15.0
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2097990346]
 position = Vector2(-5.9604645e-08, 5.9604645e-08)
 sprite_frames = SubResource("SpriteFrames_d3swl")
-animation = &"attack2_fase2"
+animation = &"attack"
 
 [node name="AttackArea" type="Area2D" parent="AnimatedSprite2D" unique_id=1629073699]
 collision_layer = 0
