@@ -473,6 +473,7 @@ layout_mode = 2
 visible = false
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
+focus_neighbor_bottom = NodePath("../Menu")
 theme_override_colors/font_color = Color(1, 0.91, 0.76, 1)
 theme_override_fonts/font = ExtResource("9_font")
 theme_override_font_sizes/font_size = 14
@@ -487,7 +488,7 @@ text = "TENTAR DE NOVO"
 
 [node name="Menu" type="Button" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=613637548]
 layout_mode = 2
-focus_neighbor_top = NodePath("../Retry")
+focus_neighbor_top = NodePath("../Continue")
 theme_override_fonts/font = ExtResource("9_font")
 theme_override_font_sizes/font_size = 14
 text = "MENU PRINCIPAL"

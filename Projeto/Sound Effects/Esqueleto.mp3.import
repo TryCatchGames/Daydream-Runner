@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bj4cprwhdxioy"
+path="res://.godot/imported/Esqueleto.mp3-4b527b184cb2edae6212eba8035406f3.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/Esqueleto.mp3"
+dest_files=["res://.godot/imported/Esqueleto.mp3-4b527b184cb2edae6212eba8035406f3.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
