@@ -38,14 +38,14 @@ const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 @export_range(0.0, 300.0, 1.0, "suffix:px") var tolerancia_vertical_ataque := 95.0
 
 @export_group("Quadros de ativacao das hitboxes")
-@export_range(0, 15, 1) var attack_fase1_quadro_inicial := 9
-@export_range(0, 15, 1) var attack_fase1_quadro_final := 13
-@export_range(0, 13, 1) var attack2_fase1_quadro_inicial := 8
-@export_range(0, 13, 1) var attack2_fase1_quadro_final := 12
-@export_range(0, 15, 1) var attack_fase2_quadro_inicial := 7
-@export_range(0, 15, 1) var attack_fase2_quadro_final := 11
-@export_range(0, 13, 1) var attack2_fase2_quadro_inicial := 8
-@export_range(0, 13, 1) var attack2_fase2_quadro_final := 12
+@export_range(0, 15, 1) var attack_fase1_quadro_inicial := 10
+@export_range(0, 15, 1) var attack_fase1_quadro_final := 12
+@export_range(0, 13, 1) var attack2_fase1_quadro_inicial := 9
+@export_range(0, 13, 1) var attack2_fase1_quadro_final := 11
+@export_range(0, 15, 1) var attack_fase2_quadro_inicial := 8
+@export_range(0, 15, 1) var attack_fase2_quadro_final := 10
+@export_range(0, 13, 1) var attack2_fase2_quadro_inicial := 9
+@export_range(0, 13, 1) var attack2_fase2_quadro_final := 11
 @export_range(0, 24, 1) var runattack_quadro_inicial := 12
 @export_range(0, 24, 1) var runattack_quadro_final := 27
 
