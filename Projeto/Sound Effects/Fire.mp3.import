@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cokgcgt0fykwm"
+path="res://.godot/imported/Fire.mp3-0eea22d322c63fc24fefdf2da3d1329f.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/Fire.mp3"
+dest_files=["res://.godot/imported/Fire.mp3-0eea22d322c63fc24fefdf2da3d1329f.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

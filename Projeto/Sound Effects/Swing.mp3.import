@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://mlhy3f38h8og"
+path="res://.godot/imported/Swing.mp3-e388e41b06bd957d47d1848c1d298c9f.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/Swing.mp3"
+dest_files=["res://.godot/imported/Swing.mp3-e388e41b06bd957d47d1848c1d298c9f.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -42,6 +42,7 @@
 [ext_resource type="Texture2D" uid="uid://dhkf38j0pc3xx" path="res://Sprites/frames/Ghoul_Enemy/frames/walk/walk_04.png" id="40_754ms"]
 [ext_resource type="Texture2D" uid="uid://cmepw1l3nclh" path="res://Sprites/frames/Ghoul_Enemy/frames/walk/walk_05.png" id="41_slcy6"]
 [ext_resource type="AudioStream" uid="uid://ch5hpe2l4umpu" path="res://Sound Effects/Throw.mp3" id="43_f4d2i"]
+[ext_resource type="AudioStream" uid="uid://u1d78jcipwfl" path="res://Sound Effects/MachadoMorte.mp3" id="44_3spg5"]
 [ext_resource type="Script" uid="uid://b5lhnvsd0hrho" path="res://Scripts/inimigo_Chupacu.gd" id="chupacu_script"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_yt7ue"]
@@ -225,4 +226,8 @@ shape = SubResource("RectangleShape2D_i0fsv")
 
 [node name="Throw" type="AudioStreamPlayer" parent="." unique_id=1585422383]
 stream = ExtResource("43_f4d2i")
+volume_db = -15.0
+
+[node name="Morte" type="AudioStreamPlayer" parent="." unique_id=886090812]
+stream = ExtResource("44_3spg5")
 volume_db = -15.0

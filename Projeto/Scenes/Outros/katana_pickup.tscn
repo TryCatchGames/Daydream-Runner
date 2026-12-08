@@ -1,21 +1,28 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://dag1emqyx6m3f"]
 
 [ext_resource type="Script" uid="uid://dkcu86c3f5471" path="res://Scripts/shuriken_pickup.gd" id="1_pickup"]
-[ext_resource type="Texture2D" uid="uid://kid2akqr0nxe" path="res://Sprites/Katana Pronta.png" id="2_katana"]
+[ext_resource type="Texture2D" uid="uid://bln4eyug7pavx" path="res://Sprites/Katana Pronta 2.png" id="2_wtwlv"]
+[ext_resource type="Texture2D" uid="uid://c8lursrltl14r" path="res://Sprites/cenario/Buraco.png" id="3_euhky"]
 
 [sub_resource type="CircleShape2D" id="KatanaPickupShape"]
 radius = 34.0
 
-[node name="KatanaPickup" type="Area2D"]
+[node name="KatanaPickup" type="Area2D" unique_id=769547001]
 collision_layer = 0
 collision_mask = 4
 script = ExtResource("1_pickup")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=902938196]
 position = Vector2(0, -56)
 shape = SubResource("KatanaPickupShape")
 
-[node name="Katana" type="Sprite2D" parent="."]
-position = Vector2(0, -56)
+[node name="Katana" type="Sprite2D" parent="." unique_id=867009215]
+position = Vector2(-2, -26)
 scale = Vector2(0.04, 0.04)
-texture = ExtResource("2_katana")
+texture = ExtResource("2_wtwlv")
+
+[node name="Ground" type="Sprite2D" parent="." unique_id=770419520]
+z_index = -2
+position = Vector2(0.99999994, -2.0000002)
+scale = Vector2(0.006395302, 0.004188596)
+texture = ExtResource("3_euhky")

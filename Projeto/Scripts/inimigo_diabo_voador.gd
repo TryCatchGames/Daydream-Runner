@@ -16,6 +16,8 @@ const LIMIAR_VIRADA := 12.0
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var ponto_disparo: Marker2D = $AnimatedSprite2D/PontoDisparo
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
+@onready var audio_fire: AudioStreamPlayer = $Fire
+@onready var audio_die: AudioStreamPlayer = $Morte
 
 var jogador: Node2D
 var tempo_ataque := 7.0
@@ -127,6 +129,7 @@ func _disparar_bola_de_fogo() -> void:
 	bola.direction = ponto_disparo.global_position.direction_to(jogador.global_position)
 	get_tree().current_scene.add_child(bola)
 	bola.global_position = ponto_disparo.global_position
+	audio_fire.play()
 	projectile_fired.emit(bola)
 	primeiro_disparo_feito = true
 	tempo_ataque = intervalo_ataque
@@ -178,6 +181,7 @@ func _die() -> void:
 	collision_mask = 0
 	body_shape.set_deferred("disabled", true)
 	animated_sprite.play("morte")
+	audio_die.play()
 	_award_score()
 
 

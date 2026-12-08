@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bl58p1sw3phos" path="res://Sprites/frames/Skeleton/Sprite Sheets/Skeleton Idle.png" id="4_v6xcy"]
 [ext_resource type="Texture2D" uid="uid://bxqlokl2oh7rv" path="res://Sprites/frames/Skeleton/Sprite Sheets/Skeleton Walk.png" id="5_bj4gt"]
 [ext_resource type="AudioStream" uid="uid://bj4cprwhdxioy" path="res://Sound Effects/Esqueleto.mp3" id="7_etus1"]
+[ext_resource type="AudioStream" uid="uid://mlhy3f38h8og" path="res://Sound Effects/Swing.mp3" id="8_v6xcy"]
 [ext_resource type="Script" uid="uid://1vu7n002wc6b" path="res://Scripts/inimigo_terrestre_melee.gd" id="skeleton_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3fiaa"]
@@ -527,3 +528,7 @@ disabled = true
 stream = ExtResource("7_etus1")
 volume_db = -15.0
 parameters/looping = true
+
+[node name="Swing" type="AudioStreamPlayer" parent="." unique_id=1272909148]
+stream = ExtResource("8_v6xcy")
+volume_db = -5.0

@@ -5,7 +5,7 @@
 [ext_resource type="Shader" uid="uid://llmwnh3fxds3" path="res://Shaders/hit_flash.gdshader" id="3_ip8b3"]
 [ext_resource type="Script" uid="uid://bdb4xdqmbm206" path="res://Scripts/kunai_player_sprite.gd" id="3_kunai_sprite"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_0d6pp"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ip8b3"]
 resource_local_to_scene = true
 shader = ExtResource("3_ip8b3")
 shader_parameter/flash_amount = 0.0
@@ -15,8 +15,12 @@ script = ExtResource("2_player_script")
 can_move = true
 
 [node name="AnimatedSprite2D" parent="." index="1" unique_id=1839376061]
-material = SubResource("ShaderMaterial_0d6pp")
+material = SubResource("ShaderMaterial_ip8b3")
 animation = &"Attack1Sword"
-frame = 5
+frame = 3
 frame_progress = 0.0
 script = ExtResource("3_kunai_sprite")
+
+[node name="CollisionShape2D" parent="SwordHitBox" parent_id_path=PackedInt32Array(736865969) index="0" unique_id=1619038287]
+position = Vector2(34, -27.5)
+scale = Vector2(0.65025413, 0.95660335)

@@ -33,6 +33,7 @@ signal projectile_fired(projectile: Area2D)
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
 @onready var fire_point: Marker2D = $AnimatedSprite2D/PontoDisparo
 @onready var audio_throw: AudioStreamPlayer = $Throw
+@onready var audio_die: AudioStreamPlayer = $Morte
 
 var health := 2.0
 var shoot_cooldown_timer := 0.0
@@ -243,6 +244,7 @@ func _die() -> void:
 	died.emit()
 	animated_sprite.speed_scale = animation_speed_scale
 	animated_sprite.play("Morte")
+	audio_die.play()
 
 
 func _award_score() -> void:

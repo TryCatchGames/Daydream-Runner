@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://de4vxodr2pcev" path="res://Sprites/frames/Flying Demon 2D Pixel Art/Sprites/with_outline/IDLE.png" id="4_b12y0"]
 [ext_resource type="Texture2D" uid="uid://dk117o63gplr" path="res://Sprites/frames/Flying Demon 2D Pixel Art/Sprites/with_outline/FLYING.png" id="5_jo1sc"]
 [ext_resource type="Script" uid="uid://b8fb4o020gbry" path="res://Scripts/inimigo_diabo_voador.gd" id="6_script"]
+[ext_resource type="AudioStream" uid="uid://cokgcgt0fykwm" path="res://Sound Effects/Fire.mp3" id="7_ry3mc"]
+[ext_resource type="AudioStream" uid="uid://cte1tyrp71w1f" path="res://Sound Effects/Explosion.mp3" id="8_32vs7"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_seltb"]
 atlas = ExtResource("1_dq055")
@@ -297,3 +299,11 @@ position = Vector2(1, 0)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1604889378]
 position = Vector2(-19.5, -14)
 shape = SubResource("RectangleShape2D_vi3pc")
+
+[node name="Fire" type="AudioStreamPlayer" parent="." unique_id=1196289972]
+stream = ExtResource("7_ry3mc")
+volume_db = -15.0
+
+[node name="Morte" type="AudioStreamPlayer" parent="." unique_id=829837923]
+stream = ExtResource("8_32vs7")
+volume_db = -15.0

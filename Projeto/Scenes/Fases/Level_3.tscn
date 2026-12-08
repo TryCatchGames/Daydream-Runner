@@ -375,7 +375,7 @@ katana_unlocked = false
 
 [node name="Boss1" parent="." unique_id=429354807 instance=ExtResource("6_boss")]
 position = Vector2(970, 562)
-max_health = 10
+hits_before_immunity = 2
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=179879160]
 position = Vector2(640, 360)

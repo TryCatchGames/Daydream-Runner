@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cte1tyrp71w1f"
+path="res://.godot/imported/Explosion.mp3-6789c2505241fc14601cae77b5c67a89.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/Explosion.mp3"
+dest_files=["res://.godot/imported/Explosion.mp3-6789c2505241fc14601cae77b5c67a89.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

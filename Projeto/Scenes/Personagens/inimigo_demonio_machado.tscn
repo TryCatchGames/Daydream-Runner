@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://c0a5spouro4ou"]
 
+[ext_resource type="AudioStream" uid="uid://u1d78jcipwfl" path="res://Sound Effects/MachadoMorte.mp3" id="33_yuhgr"]
+[ext_resource type="AudioStream" uid="uid://mlhy3f38h8og" path="res://Sound Effects/Swing.mp3" id="34_uwrr8"]
 [ext_resource type="Texture2D" uid="uid://bosjqle6r4tmx" path="res://Sprites/frames/imp_axe_demon/demon_axe_red/attack1_1.png" id="attack1_1"]
 [ext_resource type="Texture2D" uid="uid://dpmblebjcs2yk" path="res://Sprites/frames/imp_axe_demon/demon_axe_red/attack1_2.png" id="attack1_2"]
 [ext_resource type="Texture2D" uid="uid://bs5jfbccs2med" path="res://Sprites/frames/imp_axe_demon/demon_axe_red/attack1_3.png" id="attack1_3"]
@@ -214,3 +216,10 @@ shape = SubResource("RectangleShape2D_axe")
 disabled = true
 
 [node name="Morte" type="AudioStreamPlayer" parent="." unique_id=969253434]
+stream = ExtResource("33_yuhgr")
+volume_db = -15.0
+
+[node name="Swing" type="AudioStreamPlayer" parent="." unique_id=427701454]
+stream = ExtResource("34_uwrr8")
+volume_db = -5.0
+pitch_scale = 1.5

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://u1d78jcipwfl"
+path="res://.godot/imported/MachadoMorte.mp3-30a1b27d663868dc46d36b96f45ceccf.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/MachadoMorte.mp3"
+dest_files=["res://.godot/imported/MachadoMorte.mp3-30a1b27d663868dc46d36b96f45ceccf.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -351,8 +351,8 @@ shape = SubResource("CapsuleShape2D_tgwyo")
 material = SubResource("ShaderMaterial_hit_flash")
 position = Vector2(-23, -56)
 sprite_frames = SubResource("SpriteFrames_vi3pc")
-animation = &"Running"
-frame_progress = 0.8410151
+animation = &"Attack1Sword"
+frame = 3
 centered = false
 
 [node name="SwordHitBox" type="Area2D" parent="." unique_id=736865969]

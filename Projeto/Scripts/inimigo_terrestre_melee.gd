@@ -46,6 +46,7 @@ signal health_changed(current_health: float, max_health: float)
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
 @onready var attack_area: Area2D = $AttackArea
 @onready var attack_shape: CollisionShape2D = $AttackArea/AttackShape
+@onready var audio_swing: AudioStreamPlayer = $Swing
 @onready var audio_die: AudioStreamPlayer = $Morte
 
 var health := 2.0
@@ -212,6 +213,7 @@ func _start_attack() -> void:
 	)
 	_attack_animation = alternate_attack if use_alternate else &"Attack"
 	animated_sprite.play(_attack_animation)
+	audio_swing.play()
 	_update_attack_window()
 
 

@@ -251,38 +251,7 @@ func _on_shuriken_collected(_collector: Node2D) -> void:
 	ended = true
 	player.call("lock_for_victory_sequence", false)
 	SaveManager.complete_stage(3, _pending_victory.final_score)
-	_show_victory(_pending_victory)
-
-
-func _show_victory(victory: ScoreSystem.Victory) -> void:
-	end_title.text = "VITÓRIA!"
-	end_message.text = "SHURIKEN OBTIDA\nPONTUAÇÃO %05d" % victory.final_score
-	continue_button.show()
-	menu_button.show()
-	if victory.perfect_run:
-		end_message.text = "SHURIKEN OBTIDA"
-		$HUD.hide()
-		var card := end_overlay.get_node("Center/Panel") as PanelContainer
-		var style := card.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-		style.content_margin_left = 25
-		style.content_margin_right = 25
-		style.content_margin_top = 22
-		style.content_margin_bottom = 22
-		card.add_theme_stylebox_override("panel", style)
-		victory_score.show()
-	retry_button.hide()
-	end_overlay.show()
-	continue_button.pressed.connect(_show_victory_results.bind(victory))
-	if victory.perfect_run:
-		victory_score.present(victory.final_score, victory, 0.23)
-	continue_button.grab_focus()
-	await get_tree().create_timer(0.55, false).timeout
-	if _victory_results_shown or not is_inside_tree() or is_queued_for_deletion():
-		return
-	if victory_score.is_animating():
-		await victory_score.celebration_finished
-	_show_victory_results(victory)
-
+	_show_victory_results(_pending_victory)
 
 func _show_victory_results(victory: ScoreSystem.Victory) -> void:
 	if _victory_results_shown or not is_inside_tree() or is_queued_for_deletion():

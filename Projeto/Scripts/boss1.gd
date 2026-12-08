@@ -23,6 +23,10 @@ const DAMAGE_FLASH_DURATION := 0.12
 @export_range(0.0, 800.0, 10.0) var hit_knockback_speed := 320.0
 @export_range(100.0, 3000.0, 50.0) var hit_knockback_deceleration := 1000.0
 
+@export_group("Imunidade a dano")
+@export_range(0, 10, 1) var hits_before_immunity := 0
+@export_range(0.0, 5.0, 0.05) var damage_immunity_duration := 0.5
+
 @export_group("Recargas e conjuração")
 @export_range(0.1, 20.0, 0.1) var melee_cooldown := 1.4
 @export_range(0.1, 30.0, 0.1) var spell_cooldown := 9.0
@@ -60,6 +64,8 @@ var spell_cooldown_timer := 0.0
 var knockback_velocity := Vector2.ZERO
 var melee_hit_targets: Dictionary = {}
 var damage_flash_tween: Tween
+var _hits_received_since_immunity := 0
+var _damage_immunity_remaining := 0.0
 
 signal health_changed(current_health: float, max_health: float)
 signal died
@@ -90,6 +96,7 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 
+	_damage_immunity_remaining = maxf(_damage_immunity_remaining - delta, 0.0)
 	melee_cooldown_timer = maxf(melee_cooldown_timer - delta, 0.0)
 	spell_cooldown_timer = maxf(spell_cooldown_timer - delta, 0.0)
 	if not is_on_floor():
@@ -252,7 +259,7 @@ func _on_animation_finished() -> void:
 
 
 func take_damage(amount: float = 1.0, attacker: Node2D = null) -> void:
-	if is_dead or health <= 0 or amount <= 0:
+	if is_dead or health <= 0 or amount <= 0 or _damage_immunity_remaining > 0.0:
 		return
 	health = maxf(health - amount, 0.0)
 	_flash_white()
@@ -260,6 +267,11 @@ func take_damage(amount: float = 1.0, attacker: Node2D = null) -> void:
 	if is_zero_approx(health):
 		_die()
 	else:
+		if hits_before_immunity > 0 and damage_immunity_duration > 0.0:
+			_hits_received_since_immunity += 1
+			if _hits_received_since_immunity >= hits_before_immunity:
+				_hits_received_since_immunity = 0
+				_damage_immunity_remaining = damage_immunity_duration
 		_apply_knockback(attacker)
 		if not is_attacking and not is_casting and not is_hurt:
 			is_hurt = true
