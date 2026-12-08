@@ -4,6 +4,7 @@ const STAGE_FOUR := "res://Scenes/Fases/Level_4.tscn"
 const MAIN_MENU := "res://Scenes/Menus/menu_principal.tscn"
 const TRANSITION_SCRIPT: Script = preload("res://Scripts/transicao_fase.gd")
 const SHURIKEN_PICKUP_SCENE: PackedScene = preload("res://Scenes/Outros/shuriken_pickup.tscn")
+const KATANA_PICKUP_SCENE: PackedScene = preload("res://Scenes/Outros/katana_pickup.tscn")
 const Leaderboard := preload("res://Scripts/leaderboard.gd")
 const Results := preload("res://Scenes/Menus/leaderboard_results.tscn")
 
@@ -32,6 +33,7 @@ const Results := preload("res://Scenes/Menus/leaderboard_results.tscn")
 @onready var boss_health_bar: ProgressBar = $BossHUD/BossHealth
 @onready var boss_health_text: Label = $BossHUD/BossHealthText
 @onready var intro_label: Label = $Interface/Intro
+@onready var kunai_warning: PanelContainer = $Interface/KunaiWarning
 @onready var end_overlay: ColorRect = $Interface/EndOverlay
 @onready var end_title: Label = $Interface/EndOverlay/Center/Panel/Content/Title
 @onready var end_message: Label = $Interface/EndOverlay/Center/Panel/Content/Message
@@ -47,6 +49,7 @@ var _boss_death_sequence_started := false
 var _victory_collected := false
 var _pending_victory: ScoreSystem.Victory
 var _victory_results_shown := false
+var _kunai_warning_tween: Tween
 
 
 func _ready() -> void:
@@ -65,9 +68,11 @@ func _ready() -> void:
 	boss.health_changed.connect(_on_boss_health_changed)
 	boss.died.connect(_on_boss_died)
 	player.connect("died", Callable(self, "_on_player_died"))
+	player.connect("attack_without_katana", _show_kunai_warning)
 	retry_button.pressed.connect(_retry)
 	menu_button.pressed.connect(_return_to_menu)
 	_add_battle_score_sources()
+	_spawn_katana_pickup()
 	_intro_sequence()
 
 
@@ -100,9 +105,48 @@ func _add_score_source(source_id: StringName, points: int) -> void:
 
 
 func _intro_sequence() -> void:
-	await get_tree().create_timer(2.4, false).timeout
-	if not ended and not _boss_death_sequence_started and is_instance_valid(intro_label):
-		intro_label.hide()
+	intro_label.modulate.a = 0.0
+	intro_label.show()
+	var tween := create_tween()
+	tween.tween_property(intro_label, "modulate:a", 1.0, 0.35)
+	tween.tween_interval(1.8)
+	tween.tween_property(intro_label, "modulate:a", 0.0, 0.35)
+	tween.tween_callback(intro_label.hide)
+
+
+func _spawn_katana_pickup() -> void:
+	var pickup := KATANA_PICKUP_SCENE.instantiate() as Area2D
+	if pickup == null:
+		push_error("N\u00e3o foi poss\u00edvel criar a katana da Fase 3.")
+		return
+	add_child(pickup)
+	pickup.global_position = Vector2(
+		minf(boss.global_position.x + 185.0, arena_right_limit - 70.0),
+		floor_height
+	)
+	pickup.connect("collected", _on_katana_collected, CONNECT_DEFERRED)
+
+
+func _on_katana_collected(collector: Node2D) -> void:
+	if collector != player or ended or not is_instance_valid(player):
+		return
+	player.call("unlock_katana")
+	if is_instance_valid(_kunai_warning_tween):
+		_kunai_warning_tween.kill()
+	kunai_warning.hide()
+
+
+func _show_kunai_warning() -> void:
+	if ended or not is_instance_valid(kunai_warning):
+		return
+	if is_instance_valid(_kunai_warning_tween):
+		_kunai_warning_tween.kill()
+	kunai_warning.modulate.a = 1.0
+	kunai_warning.show()
+	_kunai_warning_tween = create_tween()
+	_kunai_warning_tween.tween_interval(1.8)
+	_kunai_warning_tween.tween_property(kunai_warning, "modulate:a", 0.0, 0.3)
+	_kunai_warning_tween.tween_callback(kunai_warning.hide)
 
 
 func _on_boss_health_changed(current_health: float, maximum_health: float) -> void:
@@ -131,6 +175,7 @@ func _on_player_died() -> void:
 	if ended or _boss_death_sequence_started:
 		return
 	ended = true
+	kunai_warning.hide()
 	_stop_battle()
 	score_system.finish()
 	end_title.text = "FIM DE JOGO"
@@ -149,6 +194,7 @@ func _on_boss_died() -> void:
 	var boss_death_position := boss.global_position
 	player.call("lock_for_victory_sequence")
 	intro_label.hide()
+	kunai_warning.hide()
 	_clear_spells()
 	boss_health_bar.get_parent().hide()
 	await _throw_player_to_arena_corner()

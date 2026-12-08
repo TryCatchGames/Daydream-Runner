@@ -4,11 +4,11 @@ extends AnimatedSprite2D
 ## Os nomes seguem o contrato usado por playerTutorial.gd.
 
 func _enter_tree() -> void:
-	sprite_frames = _build_frames()
+	sprite_frames = build_frames()
 	animation = &"Aparecendo"
 
 
-func _build_frames() -> SpriteFrames:
+static func build_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	_add_numbered(frames, &"Aparecendo", "Kunai-Teleport", "kunai", 1, 16, 12.0, false)
@@ -23,7 +23,7 @@ func _build_frames() -> SpriteFrames:
 	return frames
 
 
-func _add_numbered(
+static func _add_numbered(
 	frames: SpriteFrames,
 	animation_name: StringName,
 	folder: String,
