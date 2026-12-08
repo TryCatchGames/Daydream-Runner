@@ -100,7 +100,7 @@ position = Vector2(1258, 360)
 shape = SubResource("Wall")
 
 [node name="Player" parent="." unique_id=333973571 instance=ExtResource("2_player")]
-position = Vector2(260, 615)
+position = Vector2(258, 641)
 scale = Vector2(2.4, 2.4)
 collision_layer = 4
 collision_mask = 11
@@ -132,6 +132,7 @@ bus = &"Music"
 layout_mode = 2
 
 [node name="ShurikenCharges" parent="HUD/Vitals" index="1"]
+visible = true
 layout_mode = 2
 
 [node name="PhaseHeader" parent="HUD" index="2"]

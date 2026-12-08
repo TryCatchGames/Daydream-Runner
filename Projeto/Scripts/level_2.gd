@@ -81,13 +81,21 @@ func _ready() -> void:
 	gerenciador_carros.time_until_traffic_stop = _tempo_ate_destino
 	aviso.text = "IDA À ESCOLA"
 	aviso.show()
+	player.spawn.finished.connect(_iniciar_corrida, CONNECT_ONE_SHOT)
+
+
+func _iniciar_corrida() -> void:
+	if encerrada:
+		return
+	esteira.set_scrolling_enabled(true)
+	gerenciador_carros.start_spawning()
 
 
 func _physics_process(delta: float) -> void:
 	if saindo:
 		_processar_saida(delta)
 		return
-	if encerrada or not is_instance_valid(player):
+	if encerrada or not is_instance_valid(player) or player.spawn.in_progress:
 		return
 	player.position.x = minf(player.position.x, 1190.0)
 	if em_batalha:

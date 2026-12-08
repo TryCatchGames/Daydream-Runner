@@ -13,6 +13,7 @@ shader_parameter/flash_amount = 0.0
 [node name="PlayerKunai" unique_id=944384965 instance=ExtResource("1_player")]
 script = ExtResource("2_player_script")
 can_move = true
+fade_in_on_spawn = true
 
 [node name="AnimatedSprite2D" parent="." index="1" unique_id=1839376061]
 material = SubResource("ShaderMaterial_ip8b3")

@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const GameInputService := preload("res://Scripts/game_input.gd")
+const PlayerSpawn := preload("res://Scripts/player_spawn.gd")
 const FastFall := preload("res://Scripts/fast_fall.gd")
 const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
 const DashEnemyCollisions := preload("res://Scripts/dash_enemy_collisions.gd")
@@ -37,6 +38,8 @@ const ATTACK2_OFFSET_LEFT = Vector2(-32, 0)
 		if not can_move:
 			finish_dash()
 			clear_jump_buffer()
+
+@export var fade_in_on_spawn := false
 
 @export_group("Fast Fall")
 @export var fast_fall_enabled := true
@@ -100,6 +103,8 @@ var _dash_collisions := DashEnemyCollisions.new(self)
 var dash_direction := 1.0
 var dash_cooldown_timer := 0.0
 
+var spawn := PlayerSpawn.new()
+
 signal health_changed(current_health: int, max_health: int)
 signal damage_received
 signal died
@@ -123,13 +128,15 @@ func _ready() -> void:
 	update_sprite_offset()
 	update_sword_hitbox()
 	update_sword_hitbox_direction()
-	animated_sprite.play("Aparecendo")
+	spawn.play(animated_sprite, _game_input, fade_in_on_spawn)
 
 func clear_jump_buffer() -> void:
 	_jump_buffer.reset()
 
 
 func _physics_process(delta: float) -> void:
+	if spawn.in_progress:
+		return
 	_dash_collisions.restore_separated()
 	if tutorial_vertical_locked:
 		velocity = Vector2.ZERO
@@ -147,12 +154,6 @@ func _physics_process(delta: float) -> void:
 	if not dashing:
 		dash_cooldown_timer = maxf(dash_cooldown_timer - delta, 0.0)
 
-	if animated_sprite.animation == "Aparecendo":
-		clear_jump_buffer()
-		_fast_fall.reset()
-		velocity = Vector2.ZERO
-		return
-		
 	if not can_move:
 		_fast_fall.reset()
 		velocity.x = 0.0
@@ -213,7 +214,7 @@ func _physics_process(delta: float) -> void:
 		attack_held = false
 
 	# 4. Direção do eixo X
-	var direction := _game_input.horizontal_direction()
+	var direction := spawn.horizontal_direction(_game_input)
 	if tutorial_horizontal_locked:
 		direction = 0.0
 	elif tutorial_right_only:
@@ -322,9 +323,7 @@ func attack() -> void:
 		combo_request = true
 
 func _on_animation_finished() -> void:
-	if animated_sprite.animation == "Aparecendo":
-		animated_sprite.play("Idle")
-	elif attacking and animated_sprite.animation == "Attack1Sword":
+	if attacking and animated_sprite.animation == "Attack1Sword":
 		if combo_request:
 			combo_request = false
 			animated_sprite.play("Attack2Sword")

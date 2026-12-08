@@ -227,6 +227,8 @@ A intenção é que o ninja descubra poderes e fique mais forte ao longo da aven
 
 ## 6. Direção visual e sonora — confirmado
 
+**Entrada do Sr. Ninjinha, revisão confirmada no pedido de polimento de 08/12/2026.** Nas cinco fases, o jogador começa invisível e se materializa antes de receber controle. Nas corridas, o percurso e os spawns aguardam a entrada e as condições da fase. O Tutorial conserva a instrução de movimento e a Fase 4 também aguarda o fechamento do aviso de shurikens.
+
 O jogo deve ser colorido e vivo, com ação rápida e lúdica que reflita a imaginação de uma criança. A felicidade da infância é a emoção central da experiência.
 
 **Direção de arte urbana confirmada no pedido da equipe em 08/12/2026.** O Tutorial apresenta um bairro residencial com comércio de vizinhança. A ida à escola atravessa um eixo de comércio, serviços e edifícios institucionais. A volta para casa passa pelo centro histórico sob a luz do fim da tarde, com a Tributo e a Cotada como marcos do percurso. As fachadas usam vista frontal à altura da rua e tomam Pelotas como referência arquitetônica. A janela da escola conserva seu ambiente aberto e a janela de casa conserva a paisagem de montanhas. O [registro da expansão urbana](FACHADAS_URBANAS.md) reúne a curadoria, as imagens e a validação.

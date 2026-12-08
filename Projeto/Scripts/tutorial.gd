@@ -44,6 +44,8 @@ func _ready() -> void:
 		label_tutorial.visible = true
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(player) and player.spawn.in_progress:
+		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	for action: StringName in ACOES_TUTORIAL_TECLADO:

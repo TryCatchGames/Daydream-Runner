@@ -96,6 +96,8 @@ func _add_score_source(source_id: StringName, points: int) -> void:
 
 
 func _intro_sequence() -> void:
+	boss.set_physics_process(false)
+	player.spawn.finished.connect(_start_battle, CONNECT_ONE_SHOT)
 	intro_label.modulate.a = 0.0
 	intro_label.show()
 	var tween := create_tween()
@@ -103,6 +105,11 @@ func _intro_sequence() -> void:
 	tween.tween_interval(1.8)
 	tween.tween_property(intro_label, "modulate:a", 0.0, 0.35)
 	tween.tween_callback(intro_label.hide)
+
+
+func _start_battle() -> void:
+	if not ended and not _boss_death_sequence_started:
+		boss.set_physics_process(true)
 
 
 func _spawn_katana_pickup() -> void:

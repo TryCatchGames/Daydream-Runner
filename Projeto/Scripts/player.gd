@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const GameInputService := preload("res://Scripts/game_input.gd")
+const PlayerSpawn := preload("res://Scripts/player_spawn.gd")
 const FastFall := preload("res://Scripts/fast_fall.gd")
 const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
 const DashEnemyCollisions := preload("res://Scripts/dash_enemy_collisions.gd")
@@ -106,6 +107,7 @@ var _katana_sprite_frames: SpriteFrames
 var _exit_run_speed := 0.0
 var _exit_run_frame_size := Vector2.ZERO
 var victory_sequence_locked := false
+var spawn := PlayerSpawn.new()
 
 signal health_changed(current_health: int, max_health: int)
 signal damage_received
@@ -281,9 +283,7 @@ func atirar() -> void:
 
 
 func _on_animation_finished() -> void:
-	if animated_sprite.animation == "Aparecendo":
-		animated_sprite.play("Idle")
-	elif attacking and animated_sprite.animation == "Attack1Sword":
+	if attacking and animated_sprite.animation == "Attack1Sword":
 		if combo_request:
 			combo_request = false
 			animated_sprite.play("Attack2Sword")
@@ -517,7 +517,7 @@ func _ready() -> void:
 	update_sword_hitbox()
 	update_sword_hitbox_direction()
 	update_ponto_disparo_direction()
-	animated_sprite.play("Aparecendo")
+	spawn.play(animated_sprite, _game_input, not katana_unlocked)
 	_emit_shuriken_state_changed()
 
 
@@ -603,6 +603,8 @@ func unlock_after_victory_sequence() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if spawn.in_progress:
+		return
 	_dash_collisions.restore_separated()
 	_update_shuriken_recharges(delta)
 	if _exit_run_speed > 0.0:
@@ -616,11 +618,6 @@ func _physics_process(delta: float) -> void:
 	if not dashing:
 		dash_cooldown_timer = maxf(dash_cooldown_timer - delta, 0.0)
 
-	if animated_sprite.animation == "Aparecendo":
-		clear_jump_buffer()
-		velocity = Vector2.ZERO
-		return
-	
 	# AQUI É O DASH
 	if (
 		_game_input.gameplay_just_pressed(&"dash")
@@ -675,7 +672,7 @@ func _physics_process(delta: float) -> void:
 		executar_disparo(_game_input.shuriken_gamepad_direction(facing))
 
 	# 5. Direção do eixo X
-	var direction := _game_input.horizontal_direction()
+	var direction := spawn.horizontal_direction(_game_input)
 	
 	# 6. Movimento horizontal (mantém a física da esteira durante o tiro).
 	if not is_zero_approx(knockback_velocity.x):

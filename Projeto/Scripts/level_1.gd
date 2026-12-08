@@ -99,8 +99,6 @@ func _ready() -> void:
 	percurso.esquina_alcancada.connect(_ao_chegar_na_esquina)
 	tutorial.connect("movement_tutorial_completed", _ao_concluir_tutorial_movimento)
 	esteira.CAR_SPEED = velocidade_cenario
-	gerenciador_carros.auto_start = false
-	gerenciador_carros.stop_spawning()
 	gerenciador_carros.car_speed = velocidade_carros
 	gerenciador_carros.spawn_container_path = NodePath("../Trafego")
 	aviso.hide()

@@ -66,6 +66,7 @@ func _ready() -> void:
 	player.set_physics_process(false)
 	popup_shuriken_aberto = true
 	popup_shuriken.connect("dismissed", _ao_fechar_popup_shuriken)
+	player.spawn.finished.connect(_tentar_iniciar_corrida, CONNECT_ONE_SHOT)
 	var linhas_controle: Array[Dictionary] = [
 		{"label": "LANÇAR • TECLADO / MOUSE", "keys": ["Q", "BOTÃO DIREITO"]},
 		{"label": "MIRAR • TECLADO / MOUSE", "keys": ["CURSOR"]},
@@ -112,7 +113,7 @@ func _ao_chegar_na_esquina(esquina: Node2D, automatica: bool) -> void:
 	_atualizar_aviso()
 
 func _physics_process(delta: float) -> void:
-	if encerrada or popup_shuriken_aberto:
+	if encerrada or trecho == null:
 		return
 	player.position.x = minf(player.position.x, 1190)
 	if em_batalha:
@@ -156,6 +157,11 @@ func _ao_fechar_popup_shuriken() -> void:
 	if not popup_shuriken_aberto or encerrada:
 		return
 	popup_shuriken_aberto = false
+	_tentar_iniciar_corrida()
+
+func _tentar_iniciar_corrida() -> void:
+	if encerrada or popup_shuriken_aberto or player.spawn.in_progress or trecho != null:
+		return
 	player.set_physics_process(true)
 	_iniciar_corrida()
 
