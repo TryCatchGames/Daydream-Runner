@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://b4ck5asjlu7om" path="res://Scenes/Personagens/inimigo_bossfinal.tscn" id="4_f3yyd"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="5_hud"]
-[ext_resource type="AudioStream" path="res://Sound Effects/Fase-5_OST.mp3" id="6_music"]
+[ext_resource type="AudioStream" uid="uid://cqrv8jsgfrlmd" path="res://Sound Effects/Fase-5_OST.mp3" id="6_music"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="7_font"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="8_lighting"]
 [ext_resource type="Script" uid="uid://dneahmjksrutv" path="res://Scripts/camera_shake.gd" id="9_camera_shake"]
@@ -140,7 +140,6 @@ shuriken_enabled = true
 [node name="ChefeFinal" parent="." unique_id=962925367 instance=ExtResource("4_f3yyd")]
 position = Vector2(909.99994, 429.99997)
 slide_on_ceiling = false
-fase_inicial = 1
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1846201873]
 position = Vector2(640, 360)
