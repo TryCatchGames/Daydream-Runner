@@ -154,6 +154,7 @@ shape = SubResource("GroundBoundary")
 [node name="Trafego" type="Node2D" parent="." unique_id=1513575328]
 
 [node name="CarSpawnManager" parent="." unique_id=326883251 instance=ExtResource("car_spawn_manager")]
+bus_enabled = true
 initial_spawn_delay = 2.0
 spawn_container_path = NodePath("../Trafego")
 

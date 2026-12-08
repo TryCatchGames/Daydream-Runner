@@ -330,7 +330,7 @@ func _run() -> void:
 	_check(powerups.is_invincible(), "invencibilidade existente e reconhecida pelo jogador")
 	boss._on_contact_area_body_entered(player)
 	boss._on_contact_area_body_entered(player)
-	powerups.call("_defeat_on_contact", boss)
+	powerups.try_defeat_on_contact(boss)
 	_check(int(player.get("health")) == 5 and boss.health == 30, "Invencibilidade protege o jogador sem derrotar o chefe final")
 	for frame in 12:
 		await physics_frame

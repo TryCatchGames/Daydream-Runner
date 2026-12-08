@@ -61,6 +61,7 @@ func _ready() -> void:
 	player.died.connect(_derrota)
 	$Interface/Reiniciar.pressed.connect(_reiniciar)
 	percurso.esquina_alcancada.connect(_ao_chegar_na_esquina)
+	gerenciador_carros.time_until_traffic_stop = _tempo_ate_destino
 	casa.position.x = percurso.linha_de_parada + percurso.ultima_parada + rua_de_casa.corrida * esteira.CAR_SPEED
 	esteira.set_scrolling_enabled(false)
 	player.set_physics_process(false)
@@ -169,6 +170,10 @@ func _criar_obstaculo() -> void:
 		var item := cena.instantiate() as Node2D
 		if item is Area2D:
 			item.position = Vector2(1480, 598)
+			if not gerenciador_carros.can_spawn_road_hazard(item, esteira.get_scroll_speed()):
+				item.free()
+				ate_obstaculo = 0.2
+				return
 			item.body_entered.connect(_tocar_obstaculo.bind(item))
 		else:
 			item.position = Vector2(1480, 497)

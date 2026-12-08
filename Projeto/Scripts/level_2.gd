@@ -69,6 +69,8 @@ func _ready() -> void:
 	player.died.connect(_derrota)
 	reiniciar.pressed.connect(_reiniciar)
 	percurso.esquina_alcancada.connect(_ao_chegar_na_esquina)
+	gerenciador_carros.time_until_traffic_stop = func() -> float:
+		return percurso.ate_parada() / maxf(0.001, esteira.get_scroll_speed())
 	aviso.text = "IDA À ESCOLA"
 	aviso.show()
 
@@ -231,6 +233,10 @@ func _criar_obstaculo() -> void:
 		var item := cena.instantiate() as Node2D
 		if item is Area2D:
 			item.position = Vector2(1480.0, 598.0)
+			if not gerenciador_carros.can_spawn_road_hazard(item, esteira.get_scroll_speed()):
+				item.free()
+				ate_obstaculo = 0.2
+				return
 			item.body_entered.connect(_tocar_obstaculo.bind(item))
 		else:
 			item.position = Vector2(1480.0, 497.0)

@@ -7,12 +7,14 @@
 [ext_resource type="PackedScene" uid="uid://5sgqq5x8ngmb" path="res://Scenes/Carros/carroShiny.tscn" id="car_shiny"]
 [ext_resource type="PackedScene" uid="uid://dwnk6vhhfvbjl" path="res://Scenes/Carros/carro_branco.tscn" id="car_white"]
 [ext_resource type="Script" uid="uid://d14j61g00jtqe" path="res://Scripts/car_spawn_manager.gd" id="manager_script"]
+[ext_resource type="PackedScene" path="res://Scenes/Carros/onibus_ufpel.tscn" id="bus"]
 
 [node name="CarSpawnManager" type="Node2D" unique_id=1279035960]
 script = ExtResource("manager_script")
 distance_between_cars = 85.0
 available_car_scenes = Array[PackedScene]([ExtResource("car_blue"), ExtResource("car_white"), ExtResource("car_black"), ExtResource("car_red"), ExtResource("car_jeep"), ExtResource("car_shiny")])
 shiny_car_scene = ExtResource("car_shiny")
+bus_scene = ExtResource("bus")
 
 [node name="SequenceTimer" type="Timer" parent="." unique_id=1045030774]
 one_shot = true

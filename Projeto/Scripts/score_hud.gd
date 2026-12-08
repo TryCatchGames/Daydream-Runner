@@ -8,6 +8,7 @@ var previous_score: int = 0
 
 func _ready() -> void:
 	system.score_changed.connect(_update_score)
+	system.points_awarded.connect(_show_obstacle_points)
 	_update_score(system.get_score(), system.max_score)
 
 
@@ -23,3 +24,30 @@ func _update_score(total: int, maximum: int) -> void:
 		pulse = create_tween()
 		pulse.tween_property(value_label, "modulate", Color.WHITE, 0.25)
 	previous_score = total
+
+
+func _show_obstacle_points(source_id: StringName, amount: int, _total: int) -> void:
+	if source_id != &"obstacle_cleared":
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player == null:
+		return
+	var gain := Label.new()
+	gain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gain.text = "+%d" % amount
+	gain.add_theme_font_override("font", value_label.get_theme_font("font"))
+	gain.add_theme_font_size_override("font_size", 20 if amount >= 100 else 16)
+	gain.add_theme_color_override("font_color", value_label.modulate)
+	gain.add_theme_color_override("font_outline_color", Color("#242039"))
+	gain.add_theme_constant_override("outline_size", 5)
+	get_parent().add_child(gain)
+	var origin := player.get_global_transform_with_canvas().origin
+	var width := gain.get_combined_minimum_size().x
+	gain.position = Vector2(
+		clampf(origin.x - width / 2.0, 8.0, get_viewport_rect().size.x - width - 8.0),
+		maxf(44.0, origin.y - 130.0)
+	).round()
+	var animation := gain.create_tween().set_parallel()
+	animation.tween_property(gain, "position:y", gain.position.y - 32.0, 0.58).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	animation.tween_property(gain, "modulate:a", 0.0, 0.25).set_delay(0.33)
+	animation.chain().tween_callback(gain.queue_free)

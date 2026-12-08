@@ -140,8 +140,8 @@ shuriken_enabled = true
 [node name="ChefeFinal" parent="." unique_id=962925367 instance=ExtResource("4_f3yyd")]
 position = Vector2(909.99994, 429.99997)
 slide_on_ceiling = false
-vida_fase1 = 2
-vida_fase2 = 2
+vida_fase1 = 15
+vida_fase2 = 30
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1846201873]
 position = Vector2(640, 360)

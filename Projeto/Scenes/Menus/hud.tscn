@@ -17,6 +17,11 @@
 script = ExtResource("4_source")
 id = &"enemy_defeated"
 
+[sub_resource type="Resource" id="Resource_obstacle"]
+script = ExtResource("4_source")
+id = &"obstacle_cleared"
+points = 0
+
 [node name="HUD" type="CanvasLayer" unique_id=1131994067]
 
 [node name="PortadoCarro" type="TextureRect" parent="." unique_id=723870440]
@@ -62,7 +67,7 @@ layout_mode = 2
 
 [node name="ScoreSystem" type="Node" parent="." unique_id=637185571]
 script = ExtResource("3_score")
-sources = Array[ExtResource("4_source")]([SubResource("Resource_enemy")])
+sources = Array[ExtResource("4_source")]([SubResource("Resource_enemy"), SubResource("Resource_obstacle")])
 
 [node name="Score" type="TextureRect" parent="." unique_id=38333826]
 texture_filter = 1

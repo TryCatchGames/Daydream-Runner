@@ -2,6 +2,9 @@ extends AnimatableBody2D
 
 @export var DAMAGE := 1
 @export var CAR_SPEED := 700.0
+@export_group("Pontuação por esquiva")
+@export var score_enabled := true
+@export_range(0, 99999, 1, "or_greater") var score_points := 50
 
 @onready var front_damage_area: Area2D = $FrontDamageArea
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -15,6 +18,13 @@ func _ready() -> void:
 	front_damage_area.monitoring = false
 	front_damage_area.body_entered.connect(_on_front_damage_area_body_entered)
 	call_deferred("_configure_conveyor_state")
+	if score_enabled:
+		var passage := ObstaclePass.new()
+		passage.name = "ObstaclePass"
+		passage.points = score_points
+		passage.danger_area = front_damage_area
+		passage.clearance_polygon = get_node_or_null("CollisionPolygon2D") as CollisionPolygon2D
+		add_child(passage)
 
 func _configure_conveyor_state() -> void:
 	tem_esteira = get_tree().get_first_node_in_group("esteira") != null

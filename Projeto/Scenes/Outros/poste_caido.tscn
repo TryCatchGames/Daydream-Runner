@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://c8lursrltl14r" path="res://Sprites/cenario/Buraco.png" id="2_j4kbm"]
 [ext_resource type="Shader" uid="uid://cj677xxk2qvyv" path="res://Shaders/poste_alerta.gdshader" id="alerta"]
 [ext_resource type="Script" uid="uid://6rhr6yqigxk7" path="res://Scripts/poste_caido_visual.gd" id="visual"]
+[ext_resource type="Script" path="res://Scripts/obstacle_pass.gd" id="pass"]
 
 [sub_resource type="ShaderMaterial" id="material_alerta"]
 resource_local_to_scene = true
@@ -26,3 +27,8 @@ script = ExtResource("visual")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=446301324]
 position = Vector2(0, 2)
 shape = SubResource("forma")
+
+[node name="ObstaclePass" type="Node" parent="." node_paths=PackedStringArray("danger_area")]
+script = ExtResource("pass")
+points = 15
+danger_area = NodePath("..")

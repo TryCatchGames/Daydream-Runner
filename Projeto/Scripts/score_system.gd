@@ -48,7 +48,7 @@ func award(source_id: StringName, amount_override: int = -1) -> int:
 		if not bool(_enabled_overrides.get(source_id, source.enabled)):
 			return 0
 		var amount := source.points if amount_override == -1 else amount_override
-		if source_id == &"enemy_defeated":
+		if source_id == &"enemy_defeated" or source_id == &"obstacle_cleared":
 			var player := get_tree().get_first_node_in_group("player")
 			var effects := player.get_node_or_null("PowerUps") as PlayerPowerUps if player != null else null
 			if effects != null and effects.double_points_remaining > 0.0:

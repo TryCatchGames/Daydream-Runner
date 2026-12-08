@@ -23,6 +23,15 @@ const FALLBACK_HALF_WIDTH := 180.0
 @export var shiny_car_scene: PackedScene
 @export_range(0.0, 100.0, 0.1, "suffix:%") var shiny_car_chance_percent := 5.0
 
+@export_category("Ônibus")
+@export var bus_enabled := false
+@export var bus_scene: PackedScene
+@export_range(0.0, 100.0, 0.1, "suffix:%") var bus_spawn_chance_percent := 10.0
+@export_range(1, 20, 1, "or_greater") var minimum_cars_between_buses := 3
+@export_range(0.0, 2000.0, 10.0, "or_greater", "suffix:px") var bus_safety_spacing := 780.0
+## -1 mantém o valor configurado na cena do ônibus.
+@export_range(-1, 99999, 1, "or_greater") var bus_score_override := -1
+
 @export_category("Ponto de spawn")
 @export_node_path("Node2D") var spawn_container_path: NodePath
 @export var spawn_position := Vector2(1480.0, 497.0)
@@ -37,6 +46,9 @@ var _sequence_index := 0
 var _sequence_timer: Timer
 var _warned_missing_scenes := false
 var _warned_only_shiny := false
+var _cars_since_bus := -1
+var _active_bus: Node2D
+var time_until_traffic_stop: Callable
 
 
 func _ready() -> void:
@@ -126,6 +138,9 @@ func _spawn_sequence() -> int:
 			_warned_missing_scenes = true
 		return 0
 
+	if _try_spawn_bus(container):
+		return 1
+
 	var quantidade := _roll_sequence_car_count()
 	var anterior_x := spawn_position.x
 	var borda_direita_anterior := 0.0
@@ -145,15 +160,139 @@ func _spawn_sequence() -> int:
 		var x := spawn_position.x
 		if total_criado > 0:
 			x = anterior_x + borda_direita_anterior - limites.x + maxf(distance_between_cars, 0.0)
+		elif is_instance_valid(_active_bus):
+			x = _get_first_car_position_after_bus(container, limites.x)
 		carro.position = Vector2(x, spawn_position.y)
 		if "CAR_SPEED" in carro:
 			carro.set("CAR_SPEED",car_speed)
 		container.add_child(carro)
+		if _cars_since_bus >= 0:
+			_cars_since_bus += 1
 		car_spawned.emit(carro, _sequence_index, indice)
 		total_criado += 1
 		anterior_x = x
 		borda_direita_anterior = limites.y
 	return total_criado
+
+
+func _get_first_car_position_after_bus(container: Node2D, front: float) -> float:
+	var bus_back := _active_bus.position.x + _get_horizontal_collision_bounds(_active_bus).y
+	var first_position := maxf(spawn_position.x, bus_back + bus_safety_spacing - front)
+	for child in container.get_children():
+		var car := child as Node2D
+		if car == null or car == _active_bus or car.is_queued_for_deletion() or not car.is_in_group("car_platform"):
+			continue
+		var back := car.position.x + _get_horizontal_collision_bounds(car).y
+		first_position = maxf(first_position, back + distance_between_cars - front)
+	return first_position
+
+
+func _try_spawn_bus(container: Node2D) -> bool:
+	if not bus_enabled or bus_scene == null or car_speed <= 0.0:
+		return false
+	if _cars_since_bus >= 0 and _cars_since_bus < maxi(1, minimum_cars_between_buses):
+		return false
+	if is_instance_valid(_active_bus) or bus_spawn_chance_percent <= 0.0:
+		return false
+	if bus_spawn_chance_percent < 100.0 and rng.randf() * 100.0 >= bus_spawn_chance_percent:
+		return false
+
+	var candidate := bus_scene.instantiate()
+	var bus := candidate as Node2D
+	if bus == null or not "CAR_SPEED" in bus:
+		candidate.free()
+		return false
+	var edges := _get_horizontal_collision_bounds(bus)
+	# A frente começa fora da tela e a distância extra dá tempo ao aviso lateral.
+	var world_right := _view_edges().y
+	var local_right := container.to_local(Vector2(world_right, container.global_position.y)).x
+	bus.position = Vector2(maxf(spawn_position.x, local_right + 360.0 - edges.x), spawn_position.y)
+	var world_edges := _translate_edges(edges, container.to_global(bus.position).x)
+	var left := _view_edges().x
+	if (
+		time_until_traffic_stop.is_valid()
+		and (world_edges.y - left) / car_speed > float(time_until_traffic_stop.call())
+	):
+		bus.free()
+		return false
+
+	var conveyor := get_tree().get_first_node_in_group("esteira")
+	var road_speed := float(conveyor.call("get_scroll_speed")) if conveyor != null else 0.0
+	if not _has_room_for_bus(container, world_edges, road_speed):
+		bus.free()
+		return false
+
+	bus.set("CAR_SPEED", car_speed)
+	if bus_score_override >= 0 and "score_points" in bus:
+		bus.set("score_points", bus_score_override)
+	container.add_child(bus)
+	_active_bus = bus
+	_cars_since_bus = 0
+	car_spawned.emit(bus, _sequence_index, 0)
+	return true
+
+
+func _has_room_for_bus(container: Node2D, bus_edges: Vector2, road_speed: float) -> bool:
+	for child in container.get_children():
+		var obstacle := child as Node2D
+		if obstacle == null or obstacle.is_queued_for_deletion():
+			continue
+		var other_edges: Vector2
+		var other_speed: float
+		if obstacle is Area2D:
+			var passage := obstacle.get_node_or_null("ObstaclePass") as ObstaclePass
+			if passage == null:
+				continue
+			var bounds := passage.get_world_bounds()
+			other_edges = Vector2(bounds.position.x, bounds.end.x)
+			other_speed = road_speed
+		elif "CAR_SPEED" in obstacle:
+			other_edges = _translate_edges(_get_horizontal_collision_bounds(obstacle), obstacle.global_position.x)
+			other_speed = float(obstacle.get("CAR_SPEED"))
+		else:
+			continue
+		if not _has_bus_gap(bus_edges, other_edges, other_speed):
+			return false
+	return true
+
+
+## Pode adiar um buraco sem consumir seu slot quando o ônibus sairia perto dele.
+func can_spawn_road_hazard(obstacle: Area2D, road_speed: float) -> bool:
+	if not is_instance_valid(_active_bus):
+		return true
+	var collision := obstacle.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if collision == null or collision.shape == null:
+		return true
+	var container := _resolve_spawn_container()
+	var bounds := container.global_transform * obstacle.transform * collision.transform * collision.shape.get_rect()
+	var bus_edges := _translate_edges(_get_horizontal_collision_bounds(_active_bus), _active_bus.global_position.x)
+	return _has_bus_gap(bus_edges, Vector2(bounds.position.x, bounds.end.x), road_speed)
+
+
+func _has_bus_gap(bus_edges: Vector2, other_edges: Vector2, other_speed: float) -> bool:
+	if other_speed <= 0.0:
+		return false
+	var view := _view_edges()
+	if other_edges.y < view.x or bus_edges.y < view.x:
+		return true
+	var gap_time := bus_safety_spacing / car_speed
+	var bus_goes_first := true
+	var other_goes_first := true
+	# As diferenças de tempo são lineares em X. Checar as duas extremidades
+	# garante a mesma ordem e a folga em todo o corredor jogável.
+	for x in [view.x, view.y]:
+		bus_goes_first = bus_goes_first and (other_edges.x - x) / other_speed - (bus_edges.y - x) / car_speed >= gap_time
+		other_goes_first = other_goes_first and (bus_edges.x - x) / car_speed - (other_edges.y - x) / other_speed >= gap_time
+	return bus_goes_first or other_goes_first
+
+
+func _view_edges() -> Vector2:
+	var canvas_to_world := get_canvas_transform().affine_inverse()
+	return Vector2((canvas_to_world * Vector2.ZERO).x, (canvas_to_world * Vector2(get_viewport_rect().size.x, 0.0)).x)
+
+
+func _translate_edges(edges: Vector2, x: float) -> Vector2:
+	return edges + Vector2(x, x)
 
 
 func _resolve_spawn_container() -> Node2D:

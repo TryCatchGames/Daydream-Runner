@@ -25,7 +25,13 @@ score.set_source_enabled(&"enemy_defeated", true)
 
 Essas alterações em execução não modificam os recursos compartilhados nem subtraem pontos anteriores.
 
-O [Double Points](POWER_UPS.md) multiplica somente `enemy_defeated` por 2, antes de aplicar o teto. O multiplicador também vale para valores informados em `award(id, valor)`, sem alterar `ScoreSource.Points`. A derrota por contato durante a invencibilidade passa pelo mesmo caminho de pontuação; fontes desativadas continuam sem conceder pontos.
+O [Double Points](POWER_UPS.md) multiplica `enemy_defeated` e `obstacle_cleared` por 2 antes de aplicar o teto. O multiplicador também vale para valores informados em `award(id, valor)` e usa o tempo restante do efeito no instante do ganho. A derrota por contato durante a invencibilidade passa pelo mesmo caminho de pontuação. Fontes desativadas continuam sem conceder pontos.
+
+### Esquivas na corrida
+
+Adicione um filho `Node` com o script `ObstaclePass` ao obstáculo. Associe a `Danger Area` à sua `Area2D` com formas de dano e defina `Points` e `Score Enabled`. Preencha `Clearance Polygon` quando a plataforma inteira precisar ser ultrapassada, como em um veículo. Carros e ônibus já criam esse componente com os valores indicados na raiz de suas cenas. O buraco usa o componente no Inspector de [poste_caido.tscn](../Projeto/Scenes/Outros/poste_caido.tscn).
+
+Cada instância nova começa com uma ocorrência própria. Em um loop que reutilize a mesma instância, chame `begin_occurrence()` após reposicionar o obstáculo para o início de uma nova passagem. As repetições visuais da estrada dispensam essa chamada. A origem `obstacle_cleared` controla todas as recompensas de corrida no mesmo painel de Score. [Relatório de integração](onibus/relatorio.md).
 
 ## Consultar e exportar
 

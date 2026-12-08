@@ -255,6 +255,10 @@ func _try_damage_player(body: Node2D) -> void:
 	if _hit_targets.has(body_id):
 		return
 	_hit_targets[body_id] = true
+	# A arma pode tocar o jogador antes de os corpos se encostarem.
+	var powers := body.get_node_or_null("PowerUps") as PlayerPowerUps
+	if powers != null and powers.try_defeat_on_contact(self):
+		return
 	body.call("take_damage", damage, self)
 
 

@@ -246,6 +246,7 @@ shape = SubResource("chao")
 [node name="Trafego" type="Node2D" parent="." unique_id=505050339]
 
 [node name="CarSpawnManager" parent="." unique_id=866139829 instance=ExtResource("car_spawn_manager")]
+bus_enabled = true
 minimum_sequence_interval = 1.5
 maximum_sequence_interval = 3.0
 initial_spawn_delay = 1.4

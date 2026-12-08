@@ -5,7 +5,7 @@ Arraste uma destas cenas para a fase, como filha da raiz e irmã da esteira:
 | Cena | Efeito | Parâmetros |
 | --- | --- | --- |
 | [ExtraTime.tscn](../Projeto/Scenes/PowerUps/ExtraTime.tscn) | Acrescenta 10 segundos ao semáforo ativo. | Extra Time Seconds: 10. Só pode ser coletado durante o combate. |
-| [DoublePoints.tscn](../Projeto/Scenes/PowerUps/DoublePoints.tscn) | Dobra a fonte `enemy_defeated` no `ScoreSystem` existente. | `Duration`: 10 segundos. |
+| [DoublePoints.tscn](../Projeto/Scenes/PowerUps/DoublePoints.tscn) | Dobra as fontes `enemy_defeated` e `obstacle_cleared` no `ScoreSystem` existente. | `Duration`: 10 segundos. |
 | [ExtraHeart.tscn](../Projeto/Scenes/PowerUps/ExtraHeart.tscn) | Cura 2 pontos, até a capacidade atual. Se já estiver cheia, concede um coração extra. | No jogador, selecione `PowerUps`: `Max Extra Hearts` começa em 3. |
 | [Invincibility.tscn](../Projeto/Scenes/PowerUps/Invincibility.tscn) | Bloqueia dano e derrota inimigos comuns por contato, usando a morte e a pontuação existentes. Exibe uma aura vermelha. | `Duration`: 10 segundos. |
 
