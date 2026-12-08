@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/carro_1.gd" id="vehicle"]
+[ext_resource type="Script" path="res://Scripts/bus_approach_hint.gd" id="hint"]
+[ext_resource type="Texture2D" path="res://Sprites/frames/OnibusUFPel/OnibusUFPel_1.png" id="frame_1"]
+[ext_resource type="Texture2D" path="res://Sprites/frames/OnibusUFPel/OnibusUFPel_2.png" id="frame_2"]
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("frame_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("frame_2")
+}],
+"loop": 1,
+"name": &"Andando",
+"speed": 12.0
+}]
+
+[node name="OnibusUFPel" type="AnimatableBody2D"]
+script = ExtResource("vehicle")
+score_points = 100
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 42)
+scale = Vector2(2, 2)
+sprite_frames = SubResource("frames")
+animation = &"Andando"
+
+[node name="FrontDamageArea" type="Area2D" parent="."]
+collision_layer = 0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="FrontDamageArea"]
+polygon = PackedVector2Array(-232, 100, -231, 57, -218, 28, -207, 1, -190, -15, -164, -22, -150, -11, -166, 18, -183, 92, -197, 102)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-227, 100, -226, 61, -211, 28, -199, 1, -181, -19, -159, -30, -113, -32, 184, -30, 212, -22, 225, -9, 227, 102, 213, 108, -215, 108)
+
+[node name="ApproachHint" type="CanvasLayer" parent="."]
+script = ExtResource("hint")
+texture = ExtResource("frame_1")
+
+[node name="Marker" type="Node2D" parent="ApproachHint"]
+visible = false
+texture_filter = 1
