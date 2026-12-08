@@ -198,7 +198,9 @@ shape = SubResource("RectangleShape2D_body")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=553805950]
 position = Vector2(4, -32)
 sprite_frames = SubResource("SpriteFrames_demonio")
-animation = &"Idle"
+animation = &"Dead"
+frame = 3
+frame_progress = 1.0
 
 [node name="AttackArea" type="Area2D" parent="." unique_id=1273351361]
 position = Vector2(0, -20)
@@ -210,3 +212,5 @@ monitorable = false
 position = Vector2(23, 0)
 shape = SubResource("RectangleShape2D_axe")
 disabled = true
+
+[node name="Morte" type="AudioStreamPlayer" parent="." unique_id=969253434]
