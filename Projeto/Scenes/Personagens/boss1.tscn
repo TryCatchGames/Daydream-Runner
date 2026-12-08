@@ -42,6 +42,8 @@
 [ext_resource type="Texture2D" uid="uid://dq14bd3iiq3k2" path="res://Sprites/frames/Bringer-Of-Death/Individual Sprite/Idle/Bringer-of-Death_Idle_7.png" id="39_7g4ua"]
 [ext_resource type="Texture2D" uid="uid://dfvkqo2dye61h" path="res://Sprites/frames/Bringer-Of-Death/Individual Sprite/Idle/Bringer-of-Death_Idle_8.png" id="40_dx6x6"]
 [ext_resource type="AudioStream" uid="uid://bqtl3lk0ixnvb" path="res://Sound Effects/BossDie.mp3" id="50_bk14o"]
+[ext_resource type="AudioStream" uid="uid://bgfsexnl0t37k" path="res://Sound Effects/Boss1_slash.mp3" id="51_naq0c"]
+[ext_resource type="AudioStream" uid="uid://b74a2jiu3cs6s" path="res://Sound Effects/Boss1_spell.mp3" id="52_tuy0i"]
 [ext_resource type="Texture2D" uid="uid://mpnatitdbgps" path="res://Sprites/frames/Bringer-Of-Death/Individual Sprite/Walk/Bringer-of-Death_Walk_1.png" id="57_vq507"]
 [ext_resource type="Texture2D" uid="uid://b7f86cge61b7" path="res://Sprites/frames/Bringer-Of-Death/Individual Sprite/Walk/Bringer-of-Death_Walk_2.png" id="58_u84x4"]
 [ext_resource type="Texture2D" uid="uid://bq64s68fw4ah4" path="res://Sprites/frames/Bringer-Of-Death/Individual Sprite/Walk/Bringer-of-Death_Walk_3.png" id="59_rpocf"]
@@ -268,4 +270,12 @@ disabled = true
 
 [node name="Morte" type="AudioStreamPlayer" parent="." unique_id=585448596]
 stream = ExtResource("50_bk14o")
+volume_db = -15.0
+
+[node name="Slash" type="AudioStreamPlayer" parent="." unique_id=1389146802]
+stream = ExtResource("51_naq0c")
+volume_db = -15.0
+
+[node name="Spell" type="AudioStreamPlayer" parent="." unique_id=491714064]
+stream = ExtResource("52_tuy0i")
 volume_db = -15.0

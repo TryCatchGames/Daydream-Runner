@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b74a2jiu3cs6s"
+path="res://.godot/imported/Boss1_spell.mp3-825147d6fec82176909e4b7d3f744f74.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/Boss1_spell.mp3"
+dest_files=["res://.godot/imported/Boss1_spell.mp3-825147d6fec82176909e4b7d3f744f74.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

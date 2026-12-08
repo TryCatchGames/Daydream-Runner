@@ -40,6 +40,8 @@ const DAMAGE_FLASH_DURATION := 0.12
 @onready var attack_shape_1: CollisionShape2D = $Area2D/CollisionShape2D
 @onready var attack_shape_2: CollisionShape2D = $Area2D/CollisionShape2D2
 @onready var audio_die: AudioStreamPlayer = $Morte
+@onready var audio_slash: AudioStreamPlayer = $Slash
+@onready var audio_spell: AudioStreamPlayer = $Spell
 
 var body_collision_origin: Vector2
 var animated_sprite_origin: Vector2
@@ -164,6 +166,7 @@ func _start_melee_attack() -> void:
 	velocity.x = 0.0
 	_disable_melee_hitboxes()
 	animated_sprite.play("Attack")
+	audio_slash.play()
 	if melee_hit_start_frame == 0:
 		_enable_melee_hitboxes()
 
@@ -204,6 +207,7 @@ func _start_spell_cast() -> void:
 	velocity.x = 0.0
 	_disable_melee_hitboxes()
 	animated_sprite.play("Cast")
+	audio_spell.play()
 
 
 func _cast_spell_on_player() -> void:
