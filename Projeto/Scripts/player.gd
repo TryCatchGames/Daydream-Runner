@@ -430,6 +430,13 @@ func _explode_body() -> void:
 func _on_sword_hitbox_body_entered(body: Node2D) -> void:
 	_damage_enemy(body)
 
+func _on_sword_hitbox_area_entered(area: Area2D) -> void:
+	if not area.is_in_group("enemy_damage_receiver"):
+		return
+	var enemy := area.get_parent() as Node2D
+	if enemy != null:
+		_damage_enemy(enemy)
+
 func _on_combat_animation_changed() -> void:
 	var anim := animated_sprite.animation
 	if anim != &"Dash":
@@ -474,6 +481,7 @@ func _ready() -> void:
 	animated_sprite.frame_changed.connect(_on_frame_changed)
 	animated_sprite.animation_finished.connect(_on_animation_finished)
 	sword_hitbox.body_entered.connect(_on_sword_hitbox_body_entered)
+	sword_hitbox.area_entered.connect(_on_sword_hitbox_area_entered)
 	sword_hitbox_shape_origin = sword_hitbox_shape.position
 
 	update_collision()

@@ -345,7 +345,7 @@ func _run() -> void:
 	)
 	_check(boss.animated_sprite.animation == &"idle_fase2", "segunda fase começa com animação fase2")
 	_check(boss.position == position_during_transition, "efeito visual não move o boss")
-	_check(not boss.body_collision.disabled and (boss.body_collision.shape as RectangleShape2D).size == boss.tamanho_corpo_idle_fase2, "hitbox corporal muda ao tamanho da fase 2")
+	_check(not boss.body_collision.disabled and (boss.body_collision.shape as RectangleShape2D).size == boss.tamanho_box_corporal, "Box corporal mantem suas dimensoes compactas na fase 2")
 	_check(boss.animated_sprite.sprite_frames.get_frame_count(&"walk_fase2") == 10, "walk_fase2 usa os quadros Ember existentes")
 	_check(is_equal_approx(boss.chance_attack_inicial, 2.0 / 3.0), "fase 2 preserva a probabilidade inicial de attack")
 	boss._set_state_animation(InimigoBossFinal.State.WALK, &"walk")

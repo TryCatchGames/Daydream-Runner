@@ -1026,10 +1026,13 @@ size = Vector2(84, 88)
 size = Vector2(76, 84)
 
 [sub_resource type="RectangleShape2D" id="BossContactShape"]
-size = Vector2(74, 78)
+size = Vector2(46, 64)
+
+[sub_resource type="RectangleShape2D" id="BossDamageReceiverShape"]
+size = Vector2(46, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_d3swl"]
-size = Vector2(74, 78)
+size = Vector2(46, 64)
 
 [node name="inimigo_bossfinal" type="CharacterBody2D" unique_id=962925367]
 scale = Vector2(3.5, 3.5)
@@ -1040,7 +1043,7 @@ opacidade_explosao = 0.5
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2097990346]
 position = Vector2(-5.9604645e-08, 5.9604645e-08)
 sprite_frames = SubResource("SpriteFrames_d3swl")
-animation = &"explosão"
+animation = &"idle"
 
 [node name="AttackArea" type="Area2D" parent="AnimatedSprite2D" unique_id=1629073699]
 collision_layer = 0
@@ -1066,12 +1069,22 @@ collision_mask = 4
 monitoring = false
 
 [node name="ContactShape" type="CollisionShape2D" parent="ContactArea" unique_id=340439034]
-position = Vector2(0, -39)
-scale = Vector2(0.99999994, 0.99999994)
+position = Vector2(0, -32)
+scale = Vector2(0.9999999, 0.9999999)
 shape = SubResource("BossContactShape")
 
+[node name="DamageReceiverArea" type="Area2D" parent="." unique_id=1395071063]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="DamageReceiverShape" type="CollisionShape2D" parent="DamageReceiverArea" unique_id=1395071064]
+shape = SubResource("BossDamageReceiverShape")
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1798641322]
-position = Vector2(-2, 14)
+position = Vector2(-3.26, 20)
+scale = Vector2(0.99999994, 0.99999994)
 shape = SubResource("RectangleShape2D_d3swl")
 
 [node name="ExplosionSprite" type="AnimatedSprite2D" parent="." unique_id=1234978775]

@@ -56,6 +56,9 @@ const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 @export var tamanho_corpo_idle_fase2 := Vector2(78.0, 82.0)
 @export var tamanho_corpo_ataque_fase2 := Vector2(78.0, 82.0)
 
+@export_group("Colisão física (Box)")
+@export var tamanho_box_corporal := Vector2(46.0, 64.0)
+
 @export_group("Hitboxes ofensivas")
 # Alcances medidos pela borda visivel dos quadros ativos de cada animacao.
 @export var tamanho_hitbox_attack_fase1 := Vector2(84.0, 88.0)
@@ -74,6 +77,8 @@ const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 @onready var run_attack_shape: CollisionShape2D = $AnimatedSprite2D/AttackArea/RunAttackShape
 @onready var contact_area: Area2D = $ContactArea
 @onready var contact_shape: CollisionShape2D = $ContactArea/ContactShape
+@onready var damage_receiver_area: Area2D = $DamageReceiverArea
+@onready var damage_receiver_shape: CollisionShape2D = $DamageReceiverArea/DamageReceiverShape
 @onready var explosion_sprite: AnimatedSprite2D = $ExplosionSprite
 
 var health := 30
@@ -89,6 +94,8 @@ var run_direction := 1.0
 var transition_explosion_played := false
 var battle_stopped := false
 var _body_rectangle: RectangleShape2D
+var _contact_rectangle: RectangleShape2D
+var _damage_receiver_rectangle: RectangleShape2D
 var _frame_foot_anchor_cache: Dictionary = {}
 var damage_flash_material: ShaderMaterial
 var damage_flash_tween: Tween
@@ -113,7 +120,14 @@ func _ready() -> void:
 	if source_shape != null:
 		_body_rectangle = source_shape.duplicate() as RectangleShape2D
 		body_collision.shape = _body_rectangle
-		contact_shape.shape = _body_rectangle.duplicate()
+	var source_contact_shape := contact_shape.shape as RectangleShape2D
+	if source_contact_shape != null:
+		_contact_rectangle = source_contact_shape.duplicate() as RectangleShape2D
+		contact_shape.shape = _contact_rectangle
+	var source_damage_receiver_shape := damage_receiver_shape.shape as RectangleShape2D
+	if source_damage_receiver_shape != null:
+		_damage_receiver_rectangle = source_damage_receiver_shape.duplicate() as RectangleShape2D
+		damage_receiver_shape.shape = _damage_receiver_rectangle
 
 	# Estas animações são ações completas. Os estados de repouso e caminhada repetem.
 	for animation_name in [
@@ -131,6 +145,7 @@ func _ready() -> void:
 	animated_sprite.animation_finished.connect(_on_animation_finished)
 	attack_area.player_hit.connect(_on_attack_area_player_hit)
 	contact_area.body_entered.connect(_on_contact_area_body_entered)
+	damage_receiver_area.add_to_group("enemy_damage_receiver")
 	explosion_sprite.animation_finished.connect(_on_explosion_finished)
 	explosion_sprite.modulate = Color(1.0, 1.0, 1.0, opacidade_explosao)
 	explosion_sprite.position = deslocamento_explosao
@@ -292,8 +307,7 @@ func _begin_attack(animation_name: StringName) -> void:
 		attack_sequence_state = AttackSequenceState.INITIAL
 		velocity.x = 0.0
 		_update_body_hitbox()
-		var body_box := body_collision.shape as RectangleShape2D
-		var runattack_shape_size := body_box.size if body_box != null else Vector2.ZERO
+		var runattack_shape_size := _get_interaction_body_size()
 		attack_area.begin_attack(
 			animation_name,
 			dano_runattack,
@@ -506,32 +520,54 @@ func _update_body_hitbox() -> void:
 	if animated_sprite.animation in [&"morte", &"morte_fase2"]:
 		return
 
-	var size := tamanho_corpo_idle_fase1
-	if phase == CombatPhase.FASE_2:
-		size = tamanho_corpo_idle_fase2
-	if state in [State.ATTACK, State.ATTACK2, State.RUN_ATTACK]:
-		size = tamanho_corpo_ataque_fase1 if phase == CombatPhase.FASE_1 else tamanho_corpo_ataque_fase2
-	_body_rectangle.size = size
-	(contact_shape.shape as RectangleShape2D).size = size
+	var interaction_size := _get_interaction_body_size()
+	_body_rectangle.size = tamanho_box_corporal
+	_contact_rectangle.size = tamanho_box_corporal
 	var facing_offset := -1.0 if animated_sprite.flip_h else 1.0
 	contact_shape.position = Vector2(
 		ajuste_hitbox_corpo.x * facing_offset,
-		-size.y * 0.5 + ajuste_hitbox_corpo.y
+		-tamanho_box_corporal.y * 0.5 + ajuste_hitbox_corpo.y
 	)
 	var stable_anchor := _get_unshifted_frame_foot_anchor(&"idle", 0)
 	var stable_contact_transform := animated_sprite.transform
 	stable_contact_transform.origin = animated_sprite.transform * stable_anchor
 	contact_area.transform = stable_contact_transform
+	# A espada do jogador antes detectava o CharacterBody usando a mesma forma
+	# da Box. Mantém essa área de dano separada e espelhada na hitbox corporal
+	# original, sem aumentar a colisão física reduzida.
+	_damage_receiver_rectangle.size = tamanho_box_corporal
+	damage_receiver_area.global_transform = contact_shape.global_transform
 	var frame_anchor := _get_frame_foot_anchor()
 	attack_area.position = frame_anchor
 	attack_area.set_facing(animated_sprite.flip_h)
-	body_collision.global_transform = contact_shape.global_transform
+	var body_transform := animated_sprite.transform
+	body_transform.origin = animated_sprite.transform * (
+		stable_anchor + Vector2(0.0, -tamanho_box_corporal.y * 0.5)
+	)
+	body_collision.transform = body_transform
 	if state == State.RUN_ATTACK:
-		var body_box := body_collision.shape as RectangleShape2D
 		var runattack_box := run_attack_shape.shape as RectangleShape2D
-		if body_box != null and runattack_box != null:
-			runattack_box.size = body_box.size
-		run_attack_shape.global_transform = body_collision.global_transform
+		if runattack_box != null:
+			runattack_box.size = interaction_size
+		var run_attack_transform := animated_sprite.global_transform
+		run_attack_transform.origin = animated_sprite.to_global(
+			stable_anchor
+			+ Vector2(
+				ajuste_hitbox_corpo.x * facing_offset,
+				-interaction_size.y * 0.5 + ajuste_hitbox_corpo.y
+			)
+		)
+		run_attack_shape.global_transform = run_attack_transform
+
+
+func _get_interaction_body_size() -> Vector2:
+	if phase == CombatPhase.FASE_2:
+		if state in [State.ATTACK, State.ATTACK2, State.RUN_ATTACK]:
+			return tamanho_corpo_ataque_fase2
+		return tamanho_corpo_idle_fase2
+	if state in [State.ATTACK, State.ATTACK2, State.RUN_ATTACK]:
+		return tamanho_corpo_ataque_fase1
+	return tamanho_corpo_idle_fase1
 
 
 func _get_frame_foot_anchor() -> Vector2:
@@ -614,15 +650,16 @@ func _set_collision_enabled(enabled: bool) -> void:
 	collision_layer = 8 if enabled else 0
 	collision_mask = 1
 	contact_area.set_deferred("monitoring", enabled)
+	damage_receiver_area.set_deferred("monitorable", enabled)
 
 
 func _get_vertical_gap_to_player(player: Node2D) -> float:
 	var player_shape := player.get_node_or_null("CollisionShape2D") as CollisionShape2D
-	if player_shape == null or player_shape.shape == null or _body_rectangle == null:
-		return absf(player.global_position.y - body_collision.global_position.y)
+	if player_shape == null or player_shape.shape == null:
+		return absf(player.global_position.y - contact_shape.global_position.y)
 	var player_half_height := player_shape.shape.get_rect().size.y * absf(player_shape.global_scale.y) * 0.5
-	var boss_half_height := _body_rectangle.size.y * absf(body_collision.global_scale.y) * 0.5
-	var center_distance := absf(player_shape.global_position.y - body_collision.global_position.y)
+	var boss_half_height := _get_interaction_body_size().y * absf(contact_shape.global_scale.y) * 0.5
+	var center_distance := absf(player_shape.global_position.y - contact_shape.global_position.y)
 	return maxf(center_distance - player_half_height - boss_half_height, 0.0)
 
 

@@ -122,6 +122,8 @@ func _run() -> void:
 			var stable_area_local := boss.to_local(boss.contact_area.global_position)
 			var stable_shape_local := boss.to_local(boss.contact_shape.global_position)
 			var stable_shape_size := (boss.contact_shape.shape as RectangleShape2D).size
+			var stable_box_local := boss.to_local(boss.body_collision.global_position)
+			var stable_box_size := (boss.body_collision.shape as RectangleShape2D).size
 			var stayed_stable := true
 			for frame_index in boss.animated_sprite.sprite_frames.get_frame_count(animation_name):
 				boss.animated_sprite.frame = frame_index
@@ -132,6 +134,8 @@ func _run() -> void:
 					and boss.to_local(boss.contact_area.global_position).distance_to(stable_area_local) < 0.1
 					and boss.to_local(boss.contact_shape.global_position).distance_to(stable_shape_local) < 0.1
 					and (boss.contact_shape.shape as RectangleShape2D).size == stable_shape_size
+					and boss.to_local(boss.body_collision.global_position).distance_to(stable_box_local) < 0.1
+					and (boss.body_collision.shape as RectangleShape2D).size == stable_box_size
 				)
 			_check(
 				stayed_stable,
@@ -143,21 +147,35 @@ func _run() -> void:
 	boss.animated_sprite.frame = 0
 	boss._set_facing(false)
 	var idle_contact_position := boss.contact_shape.global_position
+	var idle_box_position := boss.body_collision.global_position
 	boss._begin_attack(&"attack")
 	boss.animated_sprite.pause()
 	boss.animated_sprite.frame = 5
 	boss._on_frame_changed()
 	var attack_contact_position := boss.contact_shape.global_position
 	var expected_attack_anchor := boss.animated_sprite.to_global(boss._get_frame_foot_anchor())
+	var expected_box_anchor := boss.to_global(
+		boss.animated_sprite.transform
+		* (boss._get_unshifted_frame_foot_anchor(&"idle", 0) + Vector2(0.0, -boss.tamanho_box_corporal.y * 0.5))
+	)
 	_check(
 		boss.contact_area.global_position.distance_to(boss.to_global(boss.animated_sprite.transform * boss._get_unshifted_frame_foot_anchor(&"idle", 0))) < 0.1
 		and boss.attack_area.global_position.distance_to(expected_attack_anchor) < 0.1
-		and boss.body_collision.global_position.distance_to(boss.contact_shape.global_position) < 0.1,
-		"Box fica fixa no corpo e hitbox ofensiva acompanha o frame do ataque"
+		and boss.body_collision.global_position.distance_to(expected_box_anchor) < 0.1
+		and (boss.body_collision.shape as RectangleShape2D).size == boss.tamanho_box_corporal,
+		"Box fisica usa o tamanho do idle e fica estavel enquanto a hitbox ofensiva acompanha o ataque"
 	)
 	_check(
-		idle_contact_position.distance_to(attack_contact_position) < 0.1,
-		"Box mantem a mesma posicao local entre idle e ataque"
+		idle_contact_position.distance_to(attack_contact_position) < 0.1
+		and idle_box_position.distance_to(boss.body_collision.global_position) < 0.1,
+		"Box fisica e ContactShape mantem posicoes estaveis entre idle e ataque"
+	)
+	_check(
+		(boss.contact_shape.shape as RectangleShape2D).size == boss.tamanho_box_corporal
+		and (boss.damage_receiver_shape.shape as RectangleShape2D).size == boss.tamanho_box_corporal
+		and boss.contact_shape.global_position.distance_to(boss.body_collision.global_position) < 0.1
+		and boss.damage_receiver_shape.global_position.distance_to(boss.body_collision.global_position) < 0.1,
+		"areas corporais de contato e recepcao de dano nao mantem uma colisao maior que a Box"
 	)
 	var contact_position_right := boss.contact_shape.global_position
 	boss._set_facing(true)
@@ -233,28 +251,32 @@ func _run() -> void:
 	boss._begin_attack(&"runattack_fase2")
 	boss.animated_sprite.pause()
 	_check(
-		(boss.run_attack_shape.shape as RectangleShape2D).size == (boss.body_collision.shape as RectangleShape2D).size
+		(boss.run_attack_shape.shape as RectangleShape2D).size == boss._get_interaction_body_size()
 		and normal_shape_size_before_run == (boss.attack_shape.shape as RectangleShape2D).size,
-		"runattack_fase2 reutiliza o tamanho da colisao corporal sem alterar a hitbox normal"
+		"runattack_fase2 preserva sua area anterior apesar da reducao das areas corporais"
 	)
 	for look_left in [false, true]:
 		boss._set_facing(look_left)
+		var run_reference_size := boss._get_interaction_body_size()
+		var run_reference_transform := boss.animated_sprite.global_transform
+		run_reference_transform.origin = boss.animated_sprite.to_global(
+			boss._get_unshifted_frame_foot_anchor(&"idle", 0) + Vector2(0.0, -run_reference_size.y * 0.5)
+		)
 		var runattack_matches_box := true
 		for frame_index in boss.animated_sprite.sprite_frames.get_frame_count(&"runattack_fase2"):
 			boss.animated_sprite.frame = frame_index
 			boss._update_body_hitbox()
 			var run_transform := boss.run_attack_shape.global_transform
-			var body_transform := boss.body_collision.global_transform
 			runattack_matches_box = (
 				runattack_matches_box
-				and run_transform.origin.distance_to(body_transform.origin) < 0.1
-				and run_transform.x.distance_to(body_transform.x) < 0.1
-				and run_transform.y.distance_to(body_transform.y) < 0.1
-				and (boss.run_attack_shape.shape as RectangleShape2D).size == (boss.body_collision.shape as RectangleShape2D).size
+				and run_transform.origin.distance_to(run_reference_transform.origin) < 0.1
+				and run_transform.x.distance_to(run_reference_transform.x) < 0.1
+				and run_transform.y.distance_to(run_reference_transform.y) < 0.1
+				and (boss.run_attack_shape.shape as RectangleShape2D).size == run_reference_size
 			)
 		_check(
 			runattack_matches_box,
-			"hitbox do runattack acompanha a Box durante todos os frames olhando para %s" % ("esquerda" if look_left else "direita")
+			"runattack mantem sua area durante todos os frames olhando para %s" % ("esquerda" if look_left else "direita")
 		)
 	boss.animated_sprite.frame = boss.runattack_quadro_inicial - 1
 	boss.attack_area.update_frame(boss.animated_sprite.frame)
@@ -289,7 +311,7 @@ func _run() -> void:
 	boss._set_facing(false)
 	var attack_rectangle := boss.attack_shape.shape as RectangleShape2D
 	var attack_bottom := boss.attack_shape.global_position.y + attack_rectangle.size.y * absf(boss.attack_shape.global_scale.y) * 0.5
-	var body_bottom := boss.body_collision.global_position.y + boss.tamanho_corpo_idle_fase1.y * absf(boss.body_collision.global_scale.y) * 0.5
+	var body_bottom := boss.body_collision.global_position.y + (boss.body_collision.shape as RectangleShape2D).size.y * absf(boss.body_collision.global_scale.y) * 0.5
 	_check(attack_bottom >= body_bottom - 0.1, "hitbox ofensiva cobre os pes sem expandir alem do corpo")
 	_check(boss._get_vertical_gap_to_player(player) <= boss.tolerancia_vertical_ataque, "detecao considera o jogador no chao pelo volume corporal")
 	player.position.y = 450.0
