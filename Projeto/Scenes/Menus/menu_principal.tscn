@@ -65,6 +65,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("theme")
 script = ExtResource("script")
+terminou = true
 
 [node name="Background" parent="." unique_id=48470444 instance=ExtResource("bg")]
 layout_mode = 1
