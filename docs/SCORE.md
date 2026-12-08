@@ -33,6 +33,16 @@ Adicione um filho `Node` com o script `ObstaclePass` ao obstáculo. Associe a `D
 
 Cada instância nova começa com uma ocorrência própria. Em um loop que reutilize a mesma instância, chame `begin_occurrence()` após reposicionar o obstáculo para o início de uma nova passagem. As repetições visuais da estrada dispensam essa chamada. A origem `obstacle_cleared` controla todas as recompensas de corrida no mesmo painel de Score. [Relatório de integração](onibus/relatorio.md).
 
+### Combo de esquivas
+
+Em **HUD → ScoreSystem → Combo Configuration**, ajuste **Enabled**, os três limites e seus multiplicadores. Os padrões são 5 / 1,5×, 10 / 2× e 20 / 3×. Uma configuração inválida usa os padrões na tentativa e registra um aviso. Os limites e multiplicadores precisam ser crescentes. Desativar o combo mantém as recompensas de esquiva, inclusive Double Points.
+
+A origem `obstacle_cleared` avança a sequência antes de calcular o ganho. O valor base é multiplicado pelo combo e por Double Points e só então arredondado e sujeito ao teto. Por exemplo, um buraco vale 23 no nível de 1,5× e 45 com Double Points simultâneo. A sequência avança enquanto houver esquivas com recompensa, inclusive acima do último nível de multiplicador. Ao atingir o teto do placar, o jogo encerra a concessão de pontos e o avanço da sequência. O ganho efetivo alimenta o texto flutuante existente.
+
+[DodgeCombo](../Projeto/Scenes/Menus/dodge_combo_hud.tscn) acompanha o sinal `combo_changed`. A cena expõe cores e tempos de animação e pode ser posicionada no HUD pelos controles de layout. O indicador aparece para sequências ativas e permanece identificado como esquivas durante os semáforos. O sinal `damage_received` dos dois jogadores é emitido quando o dano é aceito e zera a sequência. A vitória captura o maior valor para a tela de resultados. O ranking persiste os mesmos campos de classificação.
+
+Execute `Godot --headless --fixed-fps 60 --path Projeto --script res://Verification/dodge_combo_test.gd` para rodar o [teste de combo](../Projeto/Verification/dodge_combo_test.gd). Para capturas em uma execução renderizada, retire `--headless` e acrescente `-- --capture`.
+
 ## Consultar e exportar
 
 ```gdscript
@@ -44,7 +54,7 @@ score.points_awarded.connect(_on_points_awarded) # source_id, amount, total
 score.reset()
 ```
 
-O dicionário é uma cópia independente. Leia/exporte antes de trocar a cena, pois o estado é local à fase. Não há gravação automática em disco. `reset()` zera apenas o total, preservando as fontes e suas opções em execução. Recriar a cena restaura a configuração do Inspector.
+O dicionário é uma cópia independente. Leia/exporte antes de trocar a cena, pois o estado é local à fase. Não há gravação automática em disco. `reset()` zera o total, a sequência e o maior combo, preservando as fontes e suas opções em execução. Recriar a cena restaura a configuração do Inspector.
 
 O painel usa a fonte existente `PressStart2P-Regular.ttf`, atualiza por sinal e pisca brevemente ao ganhar pontos. O número de dígitos acompanha limites maiores (mínimo de cinco posições), reduzindo a fonte para caber.
 
@@ -54,7 +64,7 @@ A vitória sem perda efetiva de vida dobra o total da partida, incluindo os pont
 
 No caminho de vitória, chame `score.finish_victory(player.took_damage)`. O resultado conserva `base_score`, `final_score`, `perfect_run` e `capped`, e reaparece em chamadas repetidas na mesma partida. Passe `final_score` ao `SaveManager` e use `Leaderboard.Run.from_victory()` nas fases com ranking. Em derrota, `score.finish()` congela o total normal.
 
-Abra [perfect_run_preview.tscn](../Projeto/Verification/perfect_run_preview.tscn) com **F6** na Godot. Use **Rever animação** ou **Próximo exemplo** para ver a vitória comum, o teto, o Perfect Run fora do Top 5 e a vitória com dano. A prévia usa dados simulados em memória. Em [perfect_run_score.tscn](../Projeto/Scenes/Menus/perfect_run_score.tscn), o nó **ScoreReveal** expõe duração, escala do selo, cores, quantidade e dispersão das partículas, gravidade e intensidade do pulso. O nó **Reward** controla o volume do efeito sonoro.
+Em [perfect_run_score.tscn](../Projeto/Scenes/Menus/perfect_run_score.tscn), o nó **ScoreReveal** expõe duração, escala do selo, cores, quantidade e dispersão das partículas, gravidade e intensidade do pulso. O nó **Reward** controla o volume do efeito sonoro.
 
 ## Arte
 

@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://Scenes/Menus/pause_menu.tscn" id="pause_menu"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/shuriken_indicator.tscn" id="shuriken_indicator"]
 [ext_resource type="Script" path="res://Scripts/shuriken_charges_hud.gd" id="shuriken_hud"]
+[ext_resource type="Script" path="res://Scripts/dodge_combo_rules.gd" id="combo_rules"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/dodge_combo_hud.tscn" id="combo_hud"]
 
 [sub_resource type="Resource" id="Resource_enemy"]
 script = ExtResource("4_source")
@@ -21,6 +23,9 @@ id = &"enemy_defeated"
 script = ExtResource("4_source")
 id = &"obstacle_cleared"
 points = 0
+
+[sub_resource type="Resource" id="Resource_combo_rules"]
+script = ExtResource("combo_rules")
 
 [node name="HUD" type="CanvasLayer" unique_id=1131994067]
 
@@ -68,6 +73,7 @@ layout_mode = 2
 [node name="ScoreSystem" type="Node" parent="." unique_id=637185571]
 script = ExtResource("3_score")
 sources = Array[ExtResource("4_source")]([SubResource("Resource_enemy"), SubResource("Resource_obstacle")])
+combo_configuration = SubResource("Resource_combo_rules")
 
 [node name="Score" type="TextureRect" parent="." unique_id=38333826]
 texture_filter = 1
@@ -109,5 +115,16 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 16
 script = ExtResource("power_status")
+
+[node name="DodgeCombo" parent="." node_paths=PackedStringArray("score") instance=ExtResource("combo_hud")]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -322.0
+offset_top = 150.0
+offset_right = -96.0
+offset_bottom = 233.0
+grow_horizontal = 0
+score = NodePath("../ScoreSystem")
 
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu")]

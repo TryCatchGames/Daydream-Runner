@@ -101,6 +101,7 @@ var dash_direction := 1.0
 var dash_cooldown_timer := 0.0
 
 signal health_changed(current_health: int, max_health: int)
+signal damage_received
 signal died
 
 func _ready() -> void:
@@ -425,6 +426,7 @@ func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
 
 	audio_hurt.play()
 	took_damage = true
+	damage_received.emit()
 	if amount >= health:
 		die()
 	else:

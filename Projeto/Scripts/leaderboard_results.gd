@@ -55,6 +55,11 @@ func present(run: Leaderboard.Run, phase_number: int, phase_name: String, can_co
 	_continue.visible = can_continue
 	%Phase.text = "FASE %02d  /  %s" % [phase_number, phase_name.to_upper()]
 	%ScoreReveal.present(run.score, run.victory)
+	%BestCombo.visible = run.victory != null and run.victory.best_combo > 0
+	if %BestCombo.visible:
+		var best := run.victory.best_combo
+		%BestComboValue.text = "%d %s" % [best, "ESQUIVA" if best == 1 else "ESQUIVAS"]
+		%BestComboValue.add_theme_color_override("font_color", gold if run.victory.reached_max_combo_tier else current_color)
 	_entry.clear()
 	_refresh()
 	if _entry.is_visible_in_tree():

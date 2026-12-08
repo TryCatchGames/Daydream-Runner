@@ -124,6 +124,8 @@ Decisão da equipe em **10/11/2026**:
 
 **Revisão confirmada em 08/12/2026 — pontuação de corrida.** Ultrapassar completamente um obstáculo sem tocar na sua área de dano concede pontos uma vez por ocorrência, com valores iniciais de **15 para buraco, 50 para carro e 100 para ônibus**. Um contato protegido ainda invalida a esquiva. Os pontos usam o placar da fase, entram nos resultados e no ranking e aparecem em um indicador animado perto do jogador. Os valores são ajustáveis para playtest. [Sistema de score](SCORE.md).
 
+**Combo de esquivas, revisão confirmada em 08/12/2026 a pedido da equipe.** Cada esquiva válida soma uma unidade à sequência. A própria esquiva que alcança **5, 10 ou 20** já recebe **1,5×, 2× ou 3×**, respectivamente. A contagem continua acima de 20. O multiplicador vale apenas para obstáculos, é acumulado com Double Points e o ganho é arredondado ao final. A sequência permanece durante pausas, semáforos e esperas, sem expiração. Dano efetivo e morte encerram a sequência, com os pontos e o recorde da tentativa preservados. O HUD acompanha a progressão e os resultados mostram o maior combo positivo da fase. A estatística pertence à tentativa e o ranking continua ordenado pela pontuação. Limites, multiplicadores e opção de desligar a mecânica ficam no Inspector. [Sistema de score](SCORE.md).
+
 ### Cenas da implementação inicial — confirmado
 
 **Revisão de 11/11/2026 — HUD e API de score (pedido da equipe):** mostrar o score no canto superior direito do HUD, com sprite de inspiração 16 bits, início em zero e teto padrão de **99999**, modificável. Permitir adicionar e desativar fontes de pontos de forma centralizada e disponibilizar o total para outros sistemas. A apresentação inicial usa `00000`.

@@ -108,6 +108,7 @@ var _exit_run_frame_size := Vector2.ZERO
 var victory_sequence_locked := false
 
 signal health_changed(current_health: int, max_health: int)
+signal damage_received
 signal shuriken_state_changed(unlocked: bool, charge_progress: PackedFloat32Array)
 signal attack_without_katana
 signal died
@@ -351,6 +352,7 @@ func take_damage(amount: int = 1, attacker: Node2D = null) -> void:
 
 	audio_hurt.play()
 	took_damage = true
+	damage_received.emit()
 	if amount >= health:
 		die()
 	else:

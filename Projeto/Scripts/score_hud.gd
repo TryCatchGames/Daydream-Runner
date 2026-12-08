@@ -37,7 +37,7 @@ func _show_obstacle_points(source_id: StringName, amount: int, _total: int) -> v
 	gain.text = "+%d" % amount
 	gain.add_theme_font_override("font", value_label.get_theme_font("font"))
 	gain.add_theme_font_size_override("font_size", 20 if amount >= 100 else 16)
-	gain.add_theme_color_override("font_color", value_label.modulate)
+	gain.add_theme_color_override("font_color", Color("#ffd36e") if amount >= 300 else value_label.modulate)
 	gain.add_theme_color_override("font_outline_color", Color("#242039"))
 	gain.add_theme_constant_override("outline_size", 5)
 	get_parent().add_child(gain)
@@ -50,4 +50,8 @@ func _show_obstacle_points(source_id: StringName, amount: int, _total: int) -> v
 	var animation := gain.create_tween().set_parallel()
 	animation.tween_property(gain, "position:y", gain.position.y - 32.0, 0.58).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	animation.tween_property(gain, "modulate:a", 0.0, 0.25).set_delay(0.33)
+	if amount >= 600:
+		gain.pivot_offset = Vector2(width / 2.0, gain.size.y / 2.0)
+		gain.scale = Vector2.ONE * 1.16
+		animation.tween_property(gain, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	animation.chain().tween_callback(gain.queue_free)
