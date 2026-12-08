@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const CONFIG_PATH := "user://daydream_runner_crt.cfg"
+
 @export_group("CRT")
 @export var crt_enabled := true:
 	set(value):
@@ -42,8 +44,22 @@ func _ready() -> void:
 	layer = 128
 	_screen_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_screen_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var config := ConfigFile.new()
+	if config.load(CONFIG_PATH) == OK:
+		var saved: Variant = config.get_value("crt", "enabled", crt_enabled)
+		if saved is bool:
+			crt_enabled = saved
 	_screen_overlay.visible = crt_enabled
 	_sync_shader_parameters()
+
+
+func toggle_crt() -> void:
+	crt_enabled = not crt_enabled
+	var config := ConfigFile.new()
+	config.set_value("crt", "enabled", crt_enabled)
+	var error := config.save(CONFIG_PATH)
+	if error != OK:
+		push_warning("Não foi possível salvar a preferência de CRT: %s" % error_string(error))
 
 
 func _sync_shader_parameters() -> void:

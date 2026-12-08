@@ -1,5 +1,7 @@
 extends Node2D
 
+signal saida_concluida
+
 const Trecho := preload("res://Scripts/trecho_volta.gd")
 
 const Leaderboard := preload("res://Scripts/leaderboard.gd")
@@ -13,6 +15,10 @@ const RANKING_ID := "level_2"
 const ALTURAS_INIMIGOS := [450.0, 350.0, 510.0, 405.0]
 const POSICOES_COLETA := [Vector2(900, 442), Vector2(540, 520), Vector2(700, 390)]
 const MARGEM_SPAWN_FORA_DA_TELA := 180.0
+const MARGEM_SPAWN_RETA_FINAL := 4.0
+const VELOCIDADE_SAIDA := 400.0
+const ACELERACAO_SAIDA := 1600.0
+const AVISO_CHEGADA := "CHEGANDO À ESCOLA"
 
 @export_group("Semáforo")
 @export_range(1.0, 180.0, 1.0) var duracao_semaforo := 60.0
@@ -25,6 +31,7 @@ const MARGEM_SPAWN_FORA_DA_TELA := 180.0
 @export var coleta_tempo_extra: PackedScene
 @export_range(1.0, 60.0, 1.0) var tempo_ate_coleta_de_tempo := 20.0
 @export_group("Corrida")
+@export_range(1.0, 60.0, 0.5, "suffix:s") var duracao_reta_final := 15.0
 @export var obstaculos: Array[PackedScene] = []
 @export var power_ups_de_corrida: Array[PackedScene] = []
 @export_range(0.5, 20.0, 0.5) var intervalo_obstaculos_min := 2.6
@@ -59,7 +66,11 @@ var repor_inimigos := false
 var composicao_reposicao: Array[PackedScene] = []
 var pickup_tempo_criado := false
 var em_batalha := false
+var em_reta_final := false
+var destino_final := 0.0
 var encerrada := false
+var saindo := false
+var tamanho_sprite_saida := Vector2.ZERO
 var rng := RandomNumberGenerator.new()
 
 
@@ -69,13 +80,15 @@ func _ready() -> void:
 	player.died.connect(_derrota)
 	reiniciar.pressed.connect(_reiniciar)
 	percurso.esquina_alcancada.connect(_ao_chegar_na_esquina)
-	gerenciador_carros.time_until_traffic_stop = func() -> float:
-		return percurso.ate_parada() / maxf(0.001, esteira.get_scroll_speed())
+	gerenciador_carros.time_until_traffic_stop = _tempo_ate_destino
 	aviso.text = "IDA À ESCOLA"
 	aviso.show()
 
 
 func _physics_process(delta: float) -> void:
+	if saindo:
+		_processar_saida(delta)
+		return
 	if encerrada or not is_instance_valid(player):
 		return
 	player.position.x = minf(player.position.x, 1190.0)
@@ -88,9 +101,20 @@ func _physics_process(delta: float) -> void:
 		_atualizar_aviso()
 
 
+func _tempo_ate_destino() -> float:
+	var distancia: float = percurso.ate_parada()
+	if em_reta_final:
+		distancia = maxf(0.0, destino_final - percurso.distancia)
+	return distancia / maxf(0.001, esteira.get_scroll_speed())
+
+
 func _processar_corrida(delta: float) -> void:
+	if em_reta_final and percurso.distancia >= destino_final:
+		_concluir()
+		return
+	var pode_gerar := not em_reta_final or _tempo_ate_destino() > MARGEM_SPAWN_RETA_FINAL
 	ate_obstaculo -= delta
-	if ate_obstaculo <= 0.0 and not obstaculos.is_empty():
+	if pode_gerar and ate_obstaculo <= 0.0 and not obstaculos.is_empty():
 		_criar_obstaculo()
 	for item: Node2D in trafego.get_children():
 		if item is Area2D:
@@ -98,7 +122,7 @@ func _processar_corrida(delta: float) -> void:
 	_limpar_trafego_fora_da_tela()
 
 	ate_coleta -= delta
-	if ate_coleta <= 0.0 and not power_ups_de_corrida.is_empty() and coletas.get_child_count() == 0:
+	if pode_gerar and ate_coleta <= 0.0 and not power_ups_de_corrida.is_empty() and coletas.get_child_count() == 0:
 		_criar_coleta_de_corrida()
 
 
@@ -125,7 +149,7 @@ func _processar_semaforo(delta: float) -> void:
 
 
 func _ao_chegar_na_esquina(_esquina: Node2D, _automatica: bool) -> void:
-	if encerrada or em_batalha:
+	if encerrada or em_batalha or em_reta_final:
 		return
 	em_batalha = true
 	indice_semaforo += 1
@@ -211,8 +235,9 @@ func _finalizar_sessao_semaforo() -> void:
 	composicao_reposicao.clear()
 	pickup_tempo_criado = false
 	if indice_semaforo >= percurso.paradas.size():
-		_concluir()
-		return
+		em_reta_final = true
+		destino_final = percurso.distancia + duracao_reta_final * esteira.CAR_SPEED
+		gerenciador_carros.require_cars_to_clear_before_stop = true
 	em_batalha = false
 	esteira.set_scrolling_enabled(true)
 	player.set("tem_esteira", true)
@@ -315,7 +340,9 @@ func _atualizar_aviso() -> void:
 			segundos / 60,
 			segundos % 60,
 		]
-	elif not encerrada:
+	elif em_reta_final:
+		aviso.text = AVISO_CHEGADA
+	else:
 		aviso.text = "IDA À ESCOLA"
 
 
@@ -327,16 +354,15 @@ func _concluir() -> void:
 	gerenciador_carros.stop_spawning()
 	var vitoria := score.finish_victory(player.took_damage)
 	get_node("/root/SaveManager").complete_stage(FASE, vitoria.final_score)
-	esteira.set_scrolling_enabled(false)
-	player.set("tem_esteira", false)
-	player.set("can_move", false)
-	player.collision_layer = 0
+	_iniciar_saida()
 	player.get_node("PowerUps").clear_effects()
 	_limpar(trafego)
 	_limpar(inimigos)
 	_limpar(coletas)
-	aviso.text = "FASE CONCLUÍDA"
-	await get_tree().create_timer(1.0, false).timeout
+	_desacelerar_esteira()
+	aviso.text = AVISO_CHEGADA
+	await saida_concluida
+	aviso.hide()
 	$HUD.hide()
 	var resultados := RESULTADOS.instantiate()
 	add_child(resultados)
@@ -344,6 +370,54 @@ func _concluir() -> void:
 	resultados.continue_requested.connect(_continuar)
 	var partida := Leaderboard.Run.from_victory(RANKING_ID, vitoria)
 	resultados.present(partida, FASE, "Ida à escola", true)
+
+
+# A Fase 2 usa o controlador da kunai. A cena conduz a saída sobre o piso.
+func _iniciar_saida() -> void:
+	saindo = true
+	player.set_physics_process(false)
+	player.can_move = false
+	player.tem_esteira = false
+	player.finish_dash()
+	player.attacking = false
+	player.disable_sword_hitbox()
+	player.collision_layer = 0
+	var sprite: AnimatedSprite2D = player.animated_sprite
+	sprite.flip_h = false
+	for quadro in sprite.sprite_frames.get_frame_count(&"Running"):
+		var textura := sprite.sprite_frames.get_frame_texture(&"Running", quadro)
+		if textura != null:
+			tamanho_sprite_saida = tamanho_sprite_saida.max(textura.get_size())
+
+
+func _processar_saida(delta: float) -> void:
+	if not player.is_on_floor():
+		player.velocity += player.get_gravity() * delta
+	var alvo := VELOCIDADE_SAIDA if player.is_on_floor() else 0.0
+	player.velocity.x = move_toward(player.velocity.x, alvo, ACELERACAO_SAIDA * delta)
+	player.move_and_slide()
+
+	var sprite: AnimatedSprite2D = player.animated_sprite
+	if not player.is_on_floor():
+		sprite.play(&"Jump" if player.velocity.y < 0.0 else &"Fall")
+		return
+	sprite.play(&"Running")
+	var origem := sprite.offset
+	if sprite.centered:
+		origem -= tamanho_sprite_saida * 0.5
+	var limites := sprite.get_global_transform_with_canvas() * Rect2(origem, tamanho_sprite_saida)
+	if limites.position.x >= get_viewport_rect().end.x:
+		saindo = false
+		saida_concluida.emit()
+
+
+func _desacelerar_esteira() -> void:
+	var velocidade: float = esteira.CAR_SPEED
+	var parada := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	parada.tween_property(esteira, "CAR_SPEED", 0.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await parada.finished
+	esteira.set_scrolling_enabled(false)
+	esteira.CAR_SPEED = velocidade
 
 
 func _derrota() -> void:

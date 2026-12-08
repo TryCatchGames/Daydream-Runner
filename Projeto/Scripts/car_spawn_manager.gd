@@ -49,6 +49,7 @@ var _warned_only_shiny := false
 var _cars_since_bus := -1
 var _active_bus: Node2D
 var time_until_traffic_stop: Callable
+var require_cars_to_clear_before_stop := false
 
 
 func _ready() -> void:
@@ -145,6 +146,9 @@ func _spawn_sequence() -> int:
 	var anterior_x := spawn_position.x
 	var borda_direita_anterior := 0.0
 	var total_criado := 0
+	var limite_direito := INF
+	if require_cars_to_clear_before_stop and time_until_traffic_stop.is_valid():
+		limite_direito = _view_edges().x + car_speed * float(time_until_traffic_stop.call())
 	for indice in quantidade:
 		var cena := _choose_car_scene()
 		if cena == null:
@@ -163,6 +167,9 @@ func _spawn_sequence() -> int:
 		elif is_instance_valid(_active_bus):
 			x = _get_first_car_position_after_bus(container, limites.x)
 		carro.position = Vector2(x, spawn_position.y)
+		if container.to_global(carro.position).x + limites.y > limite_direito:
+			carro.free()
+			break
 		if "CAR_SPEED" in carro:
 			carro.set("CAR_SPEED",car_speed)
 		container.add_child(carro)

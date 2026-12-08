@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://cxkum3y562b5p" path="res://Sprites/HUD/Ranking/brilho.png" id="shine"]
 [ext_resource type="Texture2D" uid="uid://dchh8bx865ota" path="res://Sprites/HUD/Arcade/medalhao.png" id="sky_badge"]
 [ext_resource type="Texture2D" uid="uid://c7l227kjxqrrx" path="res://Sprites/HUD/menu_speaker.png" id="speaker"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/menu_crt_on.png" id="crt"]
 [ext_resource type="Texture2D" uid="uid://7ny4stgfbeui" path="res://Sprites/HUD/Arcade/estrela.png" id="star"]
 [ext_resource type="Theme" uid="uid://ym3vri4yqtvd" path="res://Scenes/Menus/Arcade/menu_theme.tres" id="theme"]
 
@@ -230,13 +231,36 @@ offset_top = 163.0
 offset_right = -97.0
 offset_bottom = 223.0
 focus_neighbor_top = NodePath("../Extras")
-focus_neighbor_right = NodePath("../MusicMute")
-focus_neighbor_bottom = NodePath("../MusicMute")
+focus_neighbor_right = NodePath("../CRTToggle")
+focus_neighbor_bottom = NodePath("../CRTToggle")
 theme_override_font_sizes/font_size = 16
 text = "SAIR"
 icon = ExtResource("exit")
 alignment = 0
 accent_color = Color(0.87059, 0.57255, 0.63137, 1)
+
+[node name="CRTToggle" parent="." instance=ExtResource("button")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 395.0
+offset_top = 268.0
+offset_right = 480.0
+offset_bottom = 329.0
+tooltip_text = "Desativar efeito CRT"
+focus_neighbor_left = NodePath("../Sair")
+focus_neighbor_top = NodePath("../Sair")
+focus_neighbor_right = NodePath("../MusicMute")
+accessibility_name = "Desativar efeito CRT"
+theme_type_variation = &"ArcadeCompact"
+icon = ExtResource("crt")
+icon_alignment = 1
+expand_icon = true
+wobble_amplitude = 0.0
+show_ornament = false
 
 [node name="MusicMute" parent="." unique_id=1921162994 instance=ExtResource("button")]
 layout_mode = 1
@@ -250,7 +274,7 @@ offset_top = 268.0
 offset_right = 577.0
 offset_bottom = 329.0
 tooltip_text = "Silenciar músicas do jogo"
-focus_neighbor_left = NodePath("../Sair")
+focus_neighbor_left = NodePath("../CRTToggle")
 focus_neighbor_top = NodePath("../Sair")
 accessibility_name = "Silenciar músicas do jogo"
 theme_type_variation = &"ArcadeCompact"

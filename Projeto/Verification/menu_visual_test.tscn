@@ -1,7 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="Script" path="res://Verification/menu_visual_test.gd" id="1_test"]
-
-[node name="MenuVisualTest" type="Node"]
-process_mode = 3
-script = ExtResource("1_test")
