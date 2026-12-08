@@ -6,6 +6,7 @@ const JumpBuffer := preload("res://Scripts/jump_buffer.gd")
 const DashEnemyCollisions := preload("res://Scripts/dash_enemy_collisions.gd")
 const JumpAscent := preload("res://Scripts/jump_ascent.gd")
 const PlayerDamageFeedback := preload("res://Scripts/player_damage_feedback.gd")
+const KunaiSpriteFrames := preload("res://Scripts/kunai_player_sprite.gd")
 
 # --- VARIÁVEIS DE BALANCEAMENTO ---
 const SPEED_RIGHT = 100.0
@@ -39,6 +40,7 @@ const SHOOT_OFFSET_LEFT = Vector2(-32, 0)
 
 @export_group("Arsenal")
 @export var shuriken_enabled := false
+@export var katana_unlocked := true
 
 @export_group("Fast Fall")
 @export var fast_fall_enabled := true
@@ -100,12 +102,14 @@ var shuriken_recharge_remaining := PackedFloat32Array()
 var _shuriken_recharge_queue: Array[int] = []
 var _shuriken_direction := Vector2.ZERO
 var _pending_shuriken_slot := -1
+var _katana_sprite_frames: SpriteFrames
 var _exit_run_speed := 0.0
 var _exit_run_frame_size := Vector2.ZERO
 var victory_sequence_locked := false
 
 signal health_changed(current_health: int, max_health: int)
 signal shuriken_state_changed(unlocked: bool, charge_progress: PackedFloat32Array)
+signal attack_without_katana
 signal died
 signal left_screen_after_finish
 
@@ -142,6 +146,8 @@ func update_sprite_offset() -> void:
 func attack() -> void:
 	if victory_sequence_locked or shooting or dashing:
 		return
+	if not katana_unlocked:
+		attack_without_katana.emit()
 
 	attack_held = true
 
@@ -294,6 +300,9 @@ func _on_animation_finished() -> void:
 		_pending_shuriken_slot = -1
 
 func enable_sword_hitbox() -> void:
+	if not katana_unlocked:
+		disable_sword_hitbox()
+		return
 	sword_hitbox.monitoring = true
 	sword_hitbox_shape.set_deferred("disabled", false)
 	
@@ -304,7 +313,7 @@ func disable_sword_hitbox() -> void:
 func update_sword_hitbox() -> void:
 	var anim := animated_sprite.animation
 	var attack_animation := anim == "Attack1Sword" or anim == "Attack2Sword" or anim == "Attack3Sword"
-	if attacking and attack_animation and animated_sprite.frame == ATTACK_HIT_FRAME:
+	if katana_unlocked and attacking and attack_animation and animated_sprite.frame == ATTACK_HIT_FRAME:
 		enable_sword_hitbox()
 	else:
 		disable_sword_hitbox()
@@ -456,7 +465,7 @@ func _on_combat_animation_changed() -> void:
 
 func _damage_enemy(body: Node2D) -> void:
 	var anim := animated_sprite.animation
-	if not sword_hitbox.monitoring or not attacking:
+	if not katana_unlocked or not sword_hitbox.monitoring or not attacking:
 		return
 	if anim != "Attack1Sword" and anim != "Attack2Sword":
 		return
@@ -475,6 +484,9 @@ func _damage_enemy(body: Node2D) -> void:
 	body.call("take_damage", SWORD_DAMAGE, self)
 
 func _ready() -> void:
+	_katana_sprite_frames = animated_sprite.sprite_frames
+	if not katana_unlocked:
+		animated_sprite.sprite_frames = KunaiSpriteFrames.build_frames()
 	shuriken_recharge_remaining.resize(MAX_SHURIKENS)
 	platform_on_leave = PLATFORM_ON_LEAVE_DO_NOTHING
 	add_to_group("player")
@@ -498,6 +510,23 @@ func _ready() -> void:
 	update_ponto_disparo_direction()
 	animated_sprite.play("Aparecendo")
 	_emit_shuriken_state_changed()
+
+
+func unlock_katana() -> void:
+	if katana_unlocked:
+		return
+	katana_unlocked = true
+	attacking = false
+	combo_request = false
+	attack_held = false
+	sword_hit_targets.clear()
+	disable_sword_hitbox()
+	if _katana_sprite_frames != null:
+		animated_sprite.sprite_frames = _katana_sprite_frames
+	var next_animation := "Idle"
+	if not is_on_floor():
+		next_animation = "Jump" if velocity.y < 0.0 else "Fall"
+	animated_sprite.play(next_animation)
 
 func start_dash() -> void:
 	if dashing or shooting or dash_cooldown_timer > 0.0:

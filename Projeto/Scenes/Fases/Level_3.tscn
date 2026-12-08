@@ -53,6 +53,18 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="KunaiWarningPanel"]
+bg_color = Color(0.12, 0.035, 0.055, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.91, 0.28, 0.34, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
 [node name="Level_3" type="Node2D" unique_id=1082111738]
 script = ExtResource("1_level")
 
@@ -359,6 +371,7 @@ position = Vector2(165, 606)
 scale = Vector2(2.4, 2.4)
 collision_layer = 4
 collision_mask = 11
+katana_unlocked = false
 
 [node name="Boss1" parent="." unique_id=429354807 instance=ExtResource("6_boss")]
 position = Vector2(970, 562)
@@ -415,9 +428,28 @@ theme_override_colors/font_color = Color(1, 0.91, 0.67, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.1, 1)
 theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 18
-text = "FASE 3  •  JANELA DA ESCOLA"
+theme_override_font_sizes/font_size = 24
+text = "PORTADOR DA MORTE"
 horizontal_alignment = 1
+
+[node name="KunaiWarning" type="PanelContainer" parent="Interface"]
+visible = false
+offset_left = 170.0
+offset_top = 22.0
+offset_right = 1110.0
+offset_bottom = 78.0
+theme_override_styles/panel = SubResource("KunaiWarningPanel")
+
+[node name="Message" type="Label" parent="Interface/KunaiWarning"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.025, 0.035, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 12
+text = "Kunais não são o suficiente para ferir o Portador da Morte"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="EndOverlay" type="ColorRect" parent="Interface" unique_id=1997131458]
 visible = false
