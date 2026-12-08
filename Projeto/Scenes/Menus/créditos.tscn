@@ -1,94 +1,276 @@
 [gd_scene format=3 uid="uid://byfgcesfjyfkv"]
 
-[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="1_0g612"]
-[ext_resource type="Script" uid="uid://xu1py52km26h" path="res://Scripts/creditos_texto.gd" id="2_credits_text"]
-[ext_resource type="Script" uid="uid://ddo84no40jytt" path="res://Scripts/título.gd" id="2_rytbf"]
-[ext_resource type="Script" uid="uid://ct1cmwdcu3a8q" path="res://Scripts/botao_voltar.gd" id="3_back_button"]
-[ext_resource type="StyleBox" path="res://Scenes/Menus/menu_focus.tres" id="menu_focus"]
+[ext_resource type="Theme" path="res://Scenes/Menus/Arcade/menu_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/menu_background.tscn" id="bg"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_button.tscn" id="button"]
+[ext_resource type="Script" path="res://Scripts/menu_creditos.gd" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/menu_header.tscn" id="header"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/seta.png" id="back_icon"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/moldura.png" id="frame"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/selo.png" id="seal"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/equipe.png" id="crew"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/brilho.png" id="shine"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_d3swl"]
-font = ExtResource("1_0g612")
-font_size = 42
-
-[sub_resource type="LabelSettings" id="LabelSettings_vi3pc"]
-font = ExtResource("1_0g612")
-font_size = 24
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xo2xn"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_huwwq"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h8nk6"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_q73wp"]
-
-[node name="Créditos" type="Control" unique_id=890718327]
+[node name="Créditos" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+texture_filter = 1
+theme = ExtResource("theme")
+script = ExtResource("script")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=137714485]
+[node name="Background" instance=ExtResource("bg") parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
 
-[node name="Título" type="Label" parent="." unique_id=464569849]
+[node name="Header" instance=ExtResource("header") parent="."]
 layout_mode = 1
-anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -272.0
-offset_top = -180.0
+offset_left = -424.0
+offset_top = -309.0
+offset_right = 424.0
+offset_bottom = -197.0
+
+[node name="Title" parent="Header" index="1"]
+text = "CRÉDITOS"
+
+[node name="Team" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -454.0
+offset_top = -168.0
+offset_right = 454.0
+offset_bottom = 195.0
+mouse_behavior_recursive = 1
+
+[node name="Frame" type="NinePatchRect" parent="Team"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 908.0
+offset_bottom = 363.0
+mouse_filter = 2
+texture = ExtResource("frame")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+
+[node name="LeftMat" type="ColorRect" parent="Team"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 291.0
+offset_bottom = 334.0
+mouse_filter = 2
+color = Color(0.16863, 0.13333, 0.24314, 1)
+
+[node name="TeamSeal" type="TextureRect" parent="Team"]
+layout_mode = 0
+offset_left = 74.0
+offset_top = 38.0
+offset_right = 218.0
+offset_bottom = 182.0
+mouse_filter = 2
+texture = ExtResource("seal")
+expand_mode = 1
+
+[node name="TeamIcon" type="TextureRect" parent="Team"]
+layout_mode = 0
+offset_left = 98.0
+offset_top = 62.0
+offset_right = 194.0
+offset_bottom = 158.0
+mouse_filter = 2
+texture = ExtResource("crew")
+expand_mode = 1
+
+[node name="Studio" type="Label" parent="Team"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 198.0
 offset_right = 272.0
-offset_bottom = -148.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "Desenvolvido por:"
-label_settings = SubResource("LabelSettings_d3swl")
-script = ExtResource("2_rytbf")
-
-[node name="TextoCréditos" type="Label" parent="." unique_id=298984166]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -468.0
-offset_top = -39.0
-offset_right = 468.0
-offset_bottom = 39.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "Gustavo Domenech de Souza
-Gerson Farias Clara
-Carlos Henrique Furtado"
-label_settings = SubResource("LabelSettings_vi3pc")
+offset_bottom = 247.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.00000, 0.78824, 0.55686, 1)
+theme_override_font_sizes/font_size = 18
+text = "TRY CATCH\nGAMES"
 horizontal_alignment = 1
 vertical_alignment = 1
-script = ExtResource("2_credits_text")
 
-[node name="Voltar" type="Button" parent="." unique_id=1013388676]
+[node name="Rule" type="ColorRect" parent="Team"]
 layout_mode = 0
-offset_left = 50.0
-offset_top = 620.0
-offset_right = 194.0
-offset_bottom = 644.0
-theme_override_fonts/font = ExtResource("1_0g612")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxEmpty_xo2xn")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_huwwq")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_h8nk6")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_q73wp")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Voltar"
-script = ExtResource("3_back_button")
+offset_left = 69.0
+offset_top = 259.0
+offset_right = 227.0
+offset_bottom = 261.0
+mouse_filter = 2
+color = Color(0.60392, 0.35294, 0.47059, 1)
+
+[node name="Game" type="Label" parent="Team"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 275.0
+offset_right = 268.0
+offset_bottom = 319.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.78431, 0.68235, 0.78431, 1)
+theme_override_font_sizes/font_size = 13
+text = "DayDream Runner"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Developer" type="Label" parent="Team"]
+layout_mode = 0
+offset_left = 323.0
+offset_top = 31.0
+offset_right = 858.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.60784, 0.88627, 0.83137, 1)
+theme_override_font_sizes/font_size = 14
+text = "Desenvolvido por"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Band0" type="ColorRect" parent="Team"]
+layout_mode = 0
+offset_left = 309.0
+offset_top = 86.0
+offset_right = 873.0
+offset_bottom = 150.0
+mouse_filter = 2
+color = Color(0.19216, 0.15294, 0.25098, 1)
+
+[node name="Mark0" type="TextureRect" parent="Team"]
+layout_mode = 0
+offset_left = 324.0
+offset_top = 106.0
+offset_right = 341.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("shine")
+expand_mode = 1
+
+[node name="Name0" type="Label" parent="Team"]
+layout_mode = 0
+offset_left = 356.0
+offset_top = 86.0
+offset_right = 862.0
+offset_bottom = 150.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.00000, 0.94510, 0.87451, 1)
+theme_override_font_sizes/font_size = 17
+text = "Gustavo Domenech de Souza"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Band1" type="ColorRect" parent="Team"]
+layout_mode = 0
+offset_left = 309.0
+offset_top = 162.0
+offset_right = 873.0
+offset_bottom = 226.0
+mouse_filter = 2
+color = Color(0.15686, 0.12549, 0.21961, 1)
+
+[node name="Mark1" type="TextureRect" parent="Team"]
+layout_mode = 0
+offset_left = 324.0
+offset_top = 182.0
+offset_right = 341.0
+offset_bottom = 199.0
+mouse_filter = 2
+texture = ExtResource("shine")
+expand_mode = 1
+
+[node name="Name1" type="Label" parent="Team"]
+layout_mode = 0
+offset_left = 356.0
+offset_top = 162.0
+offset_right = 862.0
+offset_bottom = 226.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.00000, 0.94510, 0.87451, 1)
+theme_override_font_sizes/font_size = 17
+text = "Gerson Farias Clara"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Band2" type="ColorRect" parent="Team"]
+layout_mode = 0
+offset_left = 309.0
+offset_top = 238.0
+offset_right = 873.0
+offset_bottom = 302.0
+mouse_filter = 2
+color = Color(0.19216, 0.15294, 0.25098, 1)
+
+[node name="Mark2" type="TextureRect" parent="Team"]
+layout_mode = 0
+offset_left = 324.0
+offset_top = 258.0
+offset_right = 341.0
+offset_bottom = 275.0
+mouse_filter = 2
+texture = ExtResource("shine")
+expand_mode = 1
+
+[node name="Name2" type="Label" parent="Team"]
+layout_mode = 0
+offset_left = 356.0
+offset_top = 238.0
+offset_right = 862.0
+offset_bottom = 302.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.00000, 0.94510, 0.87451, 1)
+theme_override_font_sizes/font_size = 17
+text = "Carlos Henrique Furtado"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Voltar" instance=ExtResource("button") parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -92.0
+offset_top = 277.0
+offset_right = 92.0
+offset_bottom = 331.0
+text = "VOLTAR"
+icon = ExtResource("back_icon")
+
+[node name="Escape" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 104.0
+offset_top = 289.0
+offset_right = 156.0
+offset_bottom = 318.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.92941, 0.79608, 0.86667, 1)
+text = "ESC"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[editable path="Header"]

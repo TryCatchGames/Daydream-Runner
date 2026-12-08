@@ -261,8 +261,14 @@ func _verify_global_menu() -> void:
 	await tree.scene_changed
 	tree.current_scene.get_node("CenterContainer/Opcoes/Ranking").pressed.emit()
 	await tree.scene_changed
-	var entries := tree.current_scene.get_node("CenterContainer/Panel/Content/Entries") as RichTextLabel
-	_check("1. W1I  001200" in entries.text and "3. 007  000998" in entries.text,
+	var first_stage := tree.current_scene.get_node("%Fase1")
+	var fourth_stage := tree.current_scene.get_node("%Fase4")
+	var first_place := fourth_stage.get_node("%Rows/Place1")
+	var third_place := first_stage.get_node("%Rows/Place3")
+	_check(first_place.get_node("%Nickname").text == "W1I"
+		and first_place.get_node("%Score").text == "001200"
+		and third_place.get_node("%Nickname").text == "007"
+		and third_place.get_node("%Score").text == "000998",
 		"Extras → Ranking Global exibe os nicknames e preserva zeros à esquerda")
 	tree.unload_current_scene()
 	tree.current_scene = self

@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Scenes/Menus/Arcade/menu_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_button.tscn" id="button"]
+[ext_resource type="Script" path="res://Scripts/arcade_dialog.gd" id="script"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/lixeira.png" id="trash"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/seta.png" id="back_icon"]
+
+[node name="ArcadeDialog" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture_filter = 1
+z_index = 10
+mouse_filter = 0
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03529, 0.03529, 0.10980, 0.72)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DialogBody" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(670, 0)
+
+[node name="Contents" type="VBoxContainer" parent="Center/DialogBody"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Center/DialogBody/Contents"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1.00000, 0.81176, 0.61569, 1)
+text = "AVISO"
+
+[node name="Message" type="Label" parent="Center/DialogBody/Contents"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 103)
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/line_spacing = 10
+theme_override_font_sizes/font_size = 14
+
+[node name="Actions" type="HBoxContainer" parent="Center/DialogBody/Contents"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="OK" instance=ExtResource("button") parent="Center/DialogBody/Contents/Actions"]
+layout_mode = 2
+text = "OK"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(218, 55)
+icon = ExtResource("back_icon")
+focus_neighbor_right = NodePath("../Confirm")
+accent_color = Color(0.60784, 0.91373, 0.81176, 1)
+
+[node name="Confirm" instance=ExtResource("button") parent="Center/DialogBody/Contents/Actions"]
+layout_mode = 2
+text = "APAGAR"
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(200, 55)
+icon = ExtResource("trash")
+focus_neighbor_left = NodePath("../OK")
+accent_color = Color(1.00000, 0.56471, 0.49804, 1)
+theme_override_colors/font_color = Color(1.00000, 0.75294, 0.72549, 1)

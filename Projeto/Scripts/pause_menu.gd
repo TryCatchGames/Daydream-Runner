@@ -15,6 +15,7 @@ func _input(event: InputEvent) -> void:
 	var toggle := event.is_action_pressed(&"pausar") or (event is InputEventKey and cancel)
 	if not toggle and not (visible and cancel):
 		return
+	_game_input.observe_menu_input(event)
 	if visible:
 		get_viewport().set_input_as_handled()
 		_resume()

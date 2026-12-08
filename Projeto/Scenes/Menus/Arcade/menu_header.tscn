@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Scenes/Menus/Arcade/menu_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/letreiro.png" id="heading"]
+
+[node name="ArcadeHeader" type="Control"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 848.0
+offset_bottom = 112.0
+mouse_behavior_recursive = 1
+theme = ExtResource("theme")
+
+[node name="Marquee" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 16.0
+offset_right = 848.0
+offset_bottom = 104.0
+mouse_filter = 2
+texture = ExtResource("heading")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 23.0
+offset_right = 848.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.00000, 0.94118, 0.83922, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_shadow_color = Color(0.69804, 0.32157, 0.43922, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 4
+text = "EXTRAS"
+horizontal_alignment = 1
+vertical_alignment = 1

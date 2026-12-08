@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_button.tscn" id="1_base"]
+[ext_resource type="Script" path="res://Scripts/menu_stage_card.gd" id="script"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/fase_1.png" id="snapshot"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/tutorial.tres" id="tutorial"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/selo.png" id="badge"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/cursor.png" id="go"]
+
+[node name="StageCard" instance=ExtResource("1_base")]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 222.0
+offset_bottom = 304.0
+custom_minimum_size = Vector2(222, 304)
+script = ExtResource("script")
+animated_detail = NodePath("Art/Emblem")
+preview = ExtResource("snapshot")
+emblem = ExtResource("tutorial")
+wobble_amplitude = 2.0
+show_ornament = false
+
+[node name="Art" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 222.0
+offset_bottom = 304.0
+mouse_behavior_recursive = 1
+
+[node name="Number" type="Label" parent="Art"]
+layout_mode = 0
+offset_left = 13.0
+offset_top = 10.0
+offset_right = 209.0
+offset_bottom = 37.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.00000, 0.94118, 0.87451, 1)
+theme_override_font_sizes/font_size = 11
+text = "FASE 01"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ImageBorder" type="ColorRect" parent="Art"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 39.0
+offset_right = 211.0
+offset_bottom = 167.0
+mouse_filter = 2
+color = Color(0.62353, 0.41176, 0.54510, 1)
+
+[node name="Preview" type="TextureRect" parent="Art"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 40.0
+offset_right = 210.0
+offset_bottom = 166.0
+mouse_filter = 2
+texture = ExtResource("snapshot")
+expand_mode = 1
+
+[node name="Stamp" type="TextureRect" parent="Art"]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 146.0
+offset_right = 145.0
+offset_bottom = 214.0
+mouse_filter = 2
+texture = ExtResource("badge")
+expand_mode = 1
+
+[node name="Emblem" type="TextureRect" parent="Art"]
+layout_mode = 0
+offset_left = 87.0
+offset_top = 156.0
+offset_right = 135.0
+offset_bottom = 204.0
+mouse_filter = 2
+texture = ExtResource("tutorial")
+expand_mode = 1
+
+[node name="Caption" type="Label" parent="Art"]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 208.0
+offset_right = 215.0
+offset_bottom = 249.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.00000, 0.94118, 0.87451, 1)
+theme_override_font_sizes/font_size = 14
+text = "TUTORIAL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="Art"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 256.0
+offset_right = 196.0
+offset_bottom = 257.0
+mouse_filter = 2
+color = Color(0.40784, 0.27451, 0.39608, 1)
+
+[node name="Play" type="Label" parent="Art"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 262.0
+offset_right = 182.0
+offset_bottom = 282.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.83922, 0.74118, 0.82745, 1)
+theme_override_font_sizes/font_size = 10
+text = "JOGAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Arrow" type="TextureRect" parent="Art"]
+layout_mode = 0
+offset_left = 153.0
+offset_top = 261.0
+offset_right = 171.0
+offset_bottom = 279.0
+mouse_filter = 2
+texture = ExtResource("go")
+expand_mode = 1

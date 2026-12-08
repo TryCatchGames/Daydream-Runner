@@ -1,0 +1,292 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Scenes/Menus/Arcade/menu_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_button.tscn" id="button"]
+[ext_resource type="Script" path="res://Scripts/save_menu_card.gd" id="script"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/selo.png" id="badge"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/adicionar.png" id="empty"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/jogar.png" id="go"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/lixeira.png" id="trash"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/contorno.png" id="edge"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/gravura.png" id="engraving"]
+[sub_resource type="StyleBoxFlat" id="Pip"]
+bg_color = Color(0.10980, 0.09804, 0.18431, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.38431, 0.28235, 0.43137, 1)
+
+[sub_resource type="StyleBoxFlat" id="Current"]
+bg_color = Color(0.12941, 0.25490, 0.25490, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.50588, 0.77255, 0.71373, 1)
+
+[sub_resource type="StyleBoxFlat" id="Unlocked"]
+bg_color = Color(0.23, 0.15, 0.25, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.64, 0.42, 0.55, 1)
+
+[sub_resource type="StyleBoxFlat" id="Completed"]
+bg_color = Color(0.25, 0.17, 0.22, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.66, 0.42, 0.31, 1)
+
+[sub_resource type="Theme" id="ProgressTheme"]
+StagePip/base_type = &"Label"
+StagePip/styles/normal = SubResource("Pip")
+CurrentStage/base_type = &"Label"
+CurrentStage/styles/normal = SubResource("Current")
+UnlockedStage/base_type = &"Label"
+UnlockedStage/styles/normal = SubResource("Unlocked")
+CompletedStage/base_type = &"Label"
+CompletedStage/styles/normal = SubResource("Completed")
+
+[node name="SaveCard" type="Panel"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 324.0
+offset_bottom = 404.0
+custom_minimum_size = Vector2(324, 404)
+theme = ExtResource("theme")
+texture_filter = 1
+script = ExtResource("script")
+
+[node name="GoldEdge" type="NinePatchRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+visible = false
+self_modulate = Color(1.00000, 0.78039, 0.45882, 1)
+texture = ExtResource("edge")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+
+[node name="Seal" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 116.0
+offset_top = 19.0
+offset_right = 204.0
+offset_bottom = 107.0
+mouse_filter = 2
+texture = ExtResource("badge")
+expand_mode = 1
+
+[node name="Emblem" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 136.0
+offset_top = 39.0
+offset_right = 184.0
+offset_bottom = 87.0
+mouse_filter = 2
+texture = ExtResource("empty")
+expand_mode = 1
+
+[node name="SlotLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 112.0
+offset_right = 303.0
+offset_bottom = 136.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.00000, 0.94118, 0.87451, 1)
+theme_override_font_sizes/font_size = 19
+text = "SAVE 01"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="."]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 143.0
+offset_right = 303.0
+offset_bottom = 167.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.66667, 0.60392, 0.74902, 1)
+theme_override_font_sizes/font_size = 13
+text = "SLOT VAZIO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 175.0
+offset_right = 301.0
+offset_bottom = 177.0
+mouse_filter = 2
+color = Color(0.42745, 0.29020, 0.42745, 1)
+
+[node name="Progress" type="Control" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 185.0
+offset_right = 304.0
+offset_bottom = 304.0
+visible = false
+mouse_behavior_recursive = 1
+
+[node name="Current" type="Label" parent="Progress"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = -2.0
+offset_right = 288.0
+offset_bottom = 21.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.00000, 0.94118, 0.87451, 1)
+theme_override_font_sizes/font_size = 13
+text = "FASE ATUAL  02"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="Progress"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 26.0
+offset_right = 288.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.78039, 0.67843, 0.78039, 1)
+theme_override_font_sizes/font_size = 9
+text = "FASES LIBERADAS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Markers" type="HBoxContainer" parent="Progress"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 43.0
+offset_right = 288.0
+offset_bottom = 73.0
+alignment = 1
+theme_override_constants/separation = 8
+theme = SubResource("ProgressTheme")
+
+[node name="Phase1" type="Label" parent="Progress/Markers"]
+layout_mode = 2
+custom_minimum_size = Vector2(34, 30)
+theme_type_variation = &"StagePip"
+theme_override_font_sizes/font_size = 11
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Phase2" type="Label" parent="Progress/Markers"]
+layout_mode = 2
+custom_minimum_size = Vector2(34, 30)
+theme_type_variation = &"StagePip"
+theme_override_font_sizes/font_size = 11
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Phase3" type="Label" parent="Progress/Markers"]
+layout_mode = 2
+custom_minimum_size = Vector2(34, 30)
+theme_type_variation = &"StagePip"
+theme_override_font_sizes/font_size = 11
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Phase4" type="Label" parent="Progress/Markers"]
+layout_mode = 2
+custom_minimum_size = Vector2(34, 30)
+theme_type_variation = &"StagePip"
+theme_override_font_sizes/font_size = 11
+text = "4"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Phase5" type="Label" parent="Progress/Markers"]
+layout_mode = 2
+custom_minimum_size = Vector2(34, 30)
+theme_type_variation = &"StagePip"
+theme_override_font_sizes/font_size = 11
+text = "5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LastPlayed" type="Label" parent="Progress"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 80.0
+offset_right = 288.0
+offset_bottom = 92.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.78039, 0.67843, 0.78039, 1)
+theme_override_font_sizes/font_size = 9
+text = "ÚLTIMO SALVAMENTO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Timestamp" type="Label" parent="Progress"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 95.0
+offset_right = 288.0
+offset_bottom = 116.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.90196, 0.84314, 0.89412, 1)
+theme_override_font_sizes/font_size = 11
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EmptyHint" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 39.0
+offset_top = 193.0
+offset_right = 281.0
+offset_bottom = 278.0
+mouse_filter = 2
+self_modulate = Color(0.7, 0.56, 0.72, 0.62)
+texture = ExtResource("engraving")
+expand_mode = 1
+
+[node name="Select" instance=ExtResource("button") parent="."]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 305.0
+offset_right = 292.0
+offset_bottom = 356.0
+text = "NOVO JOGO"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+icon = ExtResource("go")
+theme_override_font_sizes/font_size = 14
+accent_color = Color(0.55294, 0.89412, 0.78824, 1)
+
+[node name="Erase" instance=ExtResource("button") parent="."]
+layout_mode = 0
+offset_left = 66.0
+offset_top = 355.0
+offset_right = 254.0
+offset_bottom = 391.0
+text = "APAGAR SAVE"
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 36)
+icon = ExtResource("trash")
+theme_override_constants/icon_max_width = 18
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(1.00000, 0.75294, 0.72549, 1)
+accent_color = Color(0.94118, 0.56863, 0.58039, 1)
+focus_neighbor_top = NodePath("../Select")

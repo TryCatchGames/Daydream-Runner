@@ -1,172 +1,261 @@
 [gd_scene format=3 uid="uid://cp7e7hadmivud"]
 
-[ext_resource type="Script" uid="uid://cl6vspfsxlumq" path="res://Scripts/menu_principal.gd" id="1_menu"]
-[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="2_font"]
-[ext_resource type="Texture2D" uid="uid://btjgwwh3halnk" path="res://Sprites/HUD/Menu Background.png" id="3_background"]
-[ext_resource type="Texture2D" uid="uid://c7l227kjxqrrx" path="res://Sprites/HUD/menu_speaker.png" id="4_music"]
-[ext_resource type="StyleBox" path="res://Scenes/Menus/menu_focus.tres" id="menu_focus"]
+[ext_resource type="Texture2D" uid="uid://b0px64ehrcget" path="res://Sprites/frames/Katana-Idle/01katana.png" id="5_l11qg"]
+[ext_resource type="Texture2D" uid="uid://dbxn3fx4anx0r" path="res://Sprites/frames/Katana-Idle/02katana.png" id="6_fgbd2"]
+[ext_resource type="Texture2D" uid="uid://bool83a52vme0" path="res://Sprites/frames/Katana-Idle/03katana.png" id="7_b8t2b"]
+[ext_resource type="Texture2D" uid="uid://bahckwfs3rr4k" path="res://Sprites/frames/Katana-Idle/04katana.png" id="8_ju1b4"]
+[ext_resource type="Texture2D" uid="uid://cby4oa8o3bc2k" path="res://Sprites/frames/Katana-Idle/05katana.png" id="9_2x3t3"]
+[ext_resource type="Texture2D" uid="uid://drk8jli3jgcl2" path="res://Sprites/frames/Katana-Idle/06katana.png" id="10_ngamg"]
+[ext_resource type="Texture2D" uid="uid://cjxalyaxgg2yu" path="res://Sprites/frames/Katana-Idle/07katana.png" id="11_g4cto"]
+[ext_resource type="Texture2D" uid="uid://bonx6xy348hla" path="res://Sprites/frames/Katana-Idle/08katana.png" id="12_ds06b"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/menu_background.tscn" id="bg"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_button.tscn" id="button"]
+[ext_resource type="Texture2D" uid="uid://c1br53kbca7fy" path="res://Sprites/HUD/Arcade/porta.png" id="exit"]
+[ext_resource type="Texture2D" uid="uid://ewaqg3sq12r" path="res://Sprites/HUD/Arcade/placa_logo.png" id="logo"]
+[ext_resource type="Texture2D" uid="uid://df0lxvwbo7blk" path="res://Sprites/HUD/Arcade/jogar.png" id="play"]
+[ext_resource type="Texture2D" uid="uid://bhgrpvwxidie3" path="res://Sprites/HUD/Arcade/save.png" id="save"]
+[ext_resource type="Script" uid="uid://cl6vspfsxlumq" path="res://Scripts/menu_principal.gd" id="script"]
+[ext_resource type="Texture2D" uid="uid://cxkum3y562b5p" path="res://Sprites/HUD/Ranking/brilho.png" id="shine"]
+[ext_resource type="Texture2D" uid="uid://dchh8bx865ota" path="res://Sprites/HUD/Arcade/medalhao.png" id="sky_badge"]
+[ext_resource type="Texture2D" uid="uid://c7l227kjxqrrx" path="res://Sprites/HUD/menu_speaker.png" id="speaker"]
+[ext_resource type="Texture2D" uid="uid://7ny4stgfbeui" path="res://Sprites/HUD/Arcade/estrela.png" id="star"]
+[ext_resource type="Theme" uid="uid://ym3vri4yqtvd" path="res://Scenes/Menus/Arcade/menu_theme.tres" id="theme"]
 
-[sub_resource type="LabelSettings" id="TitleSettings"]
-font = ExtResource("2_font")
-font_size = 64
+[sub_resource type="SpriteFrames" id="NinjinhaIdle"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_l11qg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_fgbd2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_b8t2b")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_ju1b4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_2x3t3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_ngamg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_g4cto")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_ds06b")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 7.0
+}]
 
-[sub_resource type="StyleBoxEmpty" id="ButtonStyle"]
-
-[node name="MenuPrincipal" type="Control" unique_id=57680211]
+[node name="MenuPrincipal" type="Control" unique_id=1090621048]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_menu")
-terminou = true
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1795874766]
+[node name="Background" parent="." unique_id=48470444 instance=ExtResource("bg")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_background")
-stretch_mode = 5
 
-[node name="Label" type="Label" parent="." unique_id=180417961]
-layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 30.0
-offset_top = -205.0
-offset_right = 990.0
-offset_bottom = -138.5
-grow_vertical = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 64
-text = "DayDream Runner"
-label_settings = SubResource("TitleSettings")
-
-[node name="Jogar" type="Button" parent="." unique_id=1233786460]
+[node name="Portrait" type="Control" parent="." unique_id=1430705439]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -590.0
-offset_top = -75.0
-offset_right = -462.0
-offset_bottom = -43.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = 93.0
+offset_top = -195.0
+offset_right = 509.0
+offset_bottom = 219.0
+mouse_behavior_recursive = 1
+
+[node name="Sunset" type="TextureRect" parent="Portrait" unique_id=331315160]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 4.0
+offset_right = 404.0
+offset_bottom = 396.0
+mouse_filter = 2
+texture = ExtResource("sky_badge")
+expand_mode = 1
+
+[node name="Ninjinha" type="AnimatedSprite2D" parent="Portrait" unique_id=1173764520]
+texture_filter = 1
+position = Vector2(242, 166)
+scale = Vector2(7, 7)
+sprite_frames = SubResource("NinjinhaIdle")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.68426573
+
+[node name="Glint" type="TextureRect" parent="Portrait" unique_id=2057446805]
+self_modulate = Color(1, 0.85, 0.68, 0)
+layout_mode = 0
+offset_left = 312.0
+offset_top = 101.0
+offset_right = 330.0
+offset_bottom = 119.0
+mouse_filter = 2
+texture = ExtResource("shine")
+expand_mode = 1
+
+[node name="Logo" type="Control" parent="." unique_id=697230336]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -545.0
+offset_top = -293.0
+offset_right = 103.0
+offset_bottom = -63.0
+mouse_behavior_recursive = 1
+
+[node name="Plaque" type="TextureRect" parent="Logo" unique_id=1050158212]
+layout_mode = 0
+offset_right = 648.0
+offset_bottom = 230.0
+mouse_filter = 2
+texture = ExtResource("logo")
+expand_mode = 1
+
+[node name="DayDream" type="Label" parent="Logo" unique_id=941244099]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 29.0
+offset_right = 616.0
+offset_bottom = 96.0
+theme_override_colors/font_color = Color(1, 0.94118, 0.84706, 1)
+theme_override_colors/font_shadow_color = Color(0.72941, 0.36078, 0.43137, 1)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 5
+theme_override_font_sizes/font_size = 52
+text = "DayDream"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Runner" type="Label" parent="Logo" unique_id=492110176]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 96.0
+offset_right = 616.0
+offset_bottom = 159.0
+theme_override_colors/font_color = Color(1, 0.79608, 0.52549, 1)
+theme_override_colors/font_shadow_color = Color(0.65882, 0.28235, 0.40784, 1)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 5
+theme_override_font_sizes/font_size = 58
+text = "Runner"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Jogar" parent="." unique_id=292176821 instance=ExtResource("button")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -497.0
+offset_top = -47.0
+offset_right = -97.0
+offset_bottom = 13.0
 focus_neighbor_bottom = NodePath("../CarregarJogo")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Jogar"
+theme_override_font_sizes/font_size = 20
+text = "JOGAR"
+icon = ExtResource("play")
+alignment = 0
+accent_color = Color(1, 0.77647, 0.51765, 1)
 
-[node name="CarregarJogo" type="Button" parent="." unique_id=1469396522]
+[node name="CarregarJogo" parent="." unique_id=720593158 instance=ExtResource("button")]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -590.0
-offset_top = -25.0
-offset_right = -398.0
-offset_bottom = 7.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = -497.0
+offset_top = 23.0
+offset_right = -97.0
+offset_bottom = 83.0
 focus_neighbor_top = NodePath("../Jogar")
 focus_neighbor_bottom = NodePath("../Extras")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Carregar"
+theme_override_font_sizes/font_size = 16
+text = "CARREGAR"
+icon = ExtResource("save")
+alignment = 0
+accent_color = Color(0.73333, 0.64314, 0.8902, 1)
 
-[node name="Extras" type="Button" parent="." unique_id=401957354]
+[node name="Extras" parent="." unique_id=1055645571 instance=ExtResource("button")]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -590.0
-offset_top = 25.0
-offset_right = -430.0
-offset_bottom = 57.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = -497.0
+offset_top = 93.0
+offset_right = -97.0
+offset_bottom = 153.0
 focus_neighbor_top = NodePath("../CarregarJogo")
 focus_neighbor_bottom = NodePath("../Sair")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Extras"
+theme_override_font_sizes/font_size = 16
+text = "EXTRAS"
+icon = ExtResource("star")
+alignment = 0
+accent_color = Color(0.92941, 0.59216, 0.66275, 1)
 
-[node name="Sair" type="Button" parent="." unique_id=1578299598]
+[node name="Sair" parent="." unique_id=1698316664 instance=ExtResource("button")]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -590.0
-offset_top = 75.0
-offset_right = -486.0
-offset_bottom = 107.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = -497.0
+offset_top = 163.0
+offset_right = -97.0
+offset_bottom = 223.0
 focus_neighbor_top = NodePath("../Extras")
-focus_neighbor_bottom = NodePath("../MusicMute")
 focus_neighbor_right = NodePath("../MusicMute")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Sair"
+focus_neighbor_bottom = NodePath("../MusicMute")
+theme_override_font_sizes/font_size = 16
+text = "SAIR"
+icon = ExtResource("exit")
+alignment = 0
+accent_color = Color(0.87059, 0.57255, 0.63137, 1)
 
-[node name="MusicMute" type="Button" parent="." unique_id=1754587742]
-texture_filter = 1
+[node name="MusicMute" parent="." unique_id=1921162994 instance=ExtResource("button")]
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -88.0
-offset_top = -125.0
-offset_right = -44.0
-offset_bottom = -81.0
-grow_horizontal = 0
-grow_vertical = 0
-scale = Vector2(2, 2)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 492.0
+offset_top = 268.0
+offset_right = 577.0
+offset_bottom = 329.0
 tooltip_text = "Silenciar músicas do jogo"
-mouse_default_cursor_shape = 2
-focus_neighbor_top = NodePath("../Sair")
 focus_neighbor_left = NodePath("../Sair")
-theme_override_colors/icon_pressed_color = Color(1, 1, 1, 0.65)
-theme_override_colors/icon_hover_color = Color(1, 1, 1, 0.82)
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-icon = ExtResource("4_music")
+focus_neighbor_top = NodePath("../Sair")
+accessibility_name = "Silenciar músicas do jogo"
+theme_type_variation = &"ArcadeCompact"
+icon = ExtResource("speaker")
 icon_alignment = 1
+expand_icon = true
+wobble_amplitude = 0.0
+show_ornament = false

@@ -1,200 +1,135 @@
 [gd_scene format=3 uid="uid://6g3rj5y1dlnp"]
 
-[ext_resource type="Script" uid="uid://cyid5xwcbdymx" path="res://Scripts/menu_navegacao.gd" id="1_navigation"]
-[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="2_font"]
-[ext_resource type="Texture2D" uid="uid://btjgwwh3halnk" path="res://Sprites/HUD/Menu Background.png" id="3_background"]
-[ext_resource type="Script" uid="uid://ddo84no40jytt" path="res://Scripts/título.gd" id="4_title_animation"]
-[ext_resource type="StyleBox" path="res://Scenes/Menus/menu_focus.tres" id="menu_focus"]
+[ext_resource type="Theme" path="res://Scenes/Menus/Arcade/menu_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/menu_background.tscn" id="bg"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_button.tscn" id="button"]
+[ext_resource type="Script" path="res://Scripts/menu_navegacao.gd" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/menu_header.tscn" id="header"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/seta.png" id="back_icon"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/gallery_card.tscn" id="gallery"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_dialog.tscn" id="dialog"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/equipe.png" id="crew"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/trofeu.tres" id="trophy"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/mapa.png" id="map"]
 
-[sub_resource type="LabelSettings" id="TitleSettings"]
-font = ExtResource("2_font")
-font_size = 42
-
-[sub_resource type="StyleBoxEmpty" id="ButtonStyle"]
-
-[sub_resource type="StyleBoxFlat" id="PopupStyle"]
-content_margin_left = 28.0
-content_margin_top = 24.0
-content_margin_right = 28.0
-content_margin_bottom = 24.0
-bg_color = Color(0.03, 0.03, 0.04, 0.97)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 1)
-
-[node name="Extras" type="Control" unique_id=1782575148]
+[node name="Extras" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_navigation")
+mouse_filter = 2
+texture_filter = 1
+theme = ExtResource("theme")
+script = ExtResource("script")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=2043186422]
+[node name="Background" instance=ExtResource("bg") parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("3_background")
-stretch_mode = 5
 
-[node name="Titulo" type="Label" parent="." unique_id=1041147384]
+[node name="Header" instance=ExtResource("header") parent="."]
 layout_mode = 1
-anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -230.0
-offset_right = 300.0
-offset_bottom = -180.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "Extras"
-label_settings = SubResource("TitleSettings")
-horizontal_alignment = 1
-script = ExtResource("4_title_animation")
+offset_left = -424.0
+offset_top = -309.0
+offset_right = 424.0
+offset_bottom = -197.0
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1184701123]
+[node name="Title" parent="Header" index="1"]
+text = "EXTRAS"
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="Opcoes" type="VBoxContainer" parent="CenterContainer" unique_id=1998194986]
-layout_mode = 2
-theme_override_constants/separation = 22
-alignment = 1
-
-[node name="Creditos" type="Button" parent="CenterContainer/Opcoes" unique_id=1212601602]
-custom_minimum_size = Vector2(500, 54)
-layout_mode = 2
-focus_neighbor_bottom = NodePath("../Ranking")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Créditos"
-
-[node name="Ranking" type="Button" parent="CenterContainer/Opcoes" unique_id=1744789952]
-custom_minimum_size = Vector2(650, 54)
-layout_mode = 2
-focus_neighbor_top = NodePath("../Creditos")
-focus_neighbor_bottom = NodePath("../SelecionarFase")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Ranking Global"
-
-[node name="SelecionarFase" type="Button" parent="CenterContainer/Opcoes" unique_id=1049623375]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(650, 54)
-layout_mode = 2
-focus_neighbor_top = NodePath("../Ranking")
-focus_neighbor_bottom = NodePath("../../../Voltar")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Selecionar Fase"
-
-[node name="Voltar" type="Button" parent="." unique_id=1492227737]
-layout_mode = 0
-offset_left = 50.0
-offset_top = 620.0
-offset_right = 194.0
-offset_bottom = 652.0
-focus_neighbor_top = NodePath("../CenterContainer/Opcoes/SelecionarFase")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Voltar"
-
-[node name="PopupOverlay" type="Control" parent="." unique_id=638705371]
-visible = false
-z_index = 5
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Escurecer" type="ColorRect" parent="PopupOverlay" unique_id=1335614960]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0.72)
-
-[node name="CenterContainer" type="CenterContainer" parent="PopupOverlay" unique_id=129880949]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_top = 38.0
+offset_bottom = 38.0
 mouse_filter = 2
 
-[node name="Painel" type="PanelContainer" parent="PopupOverlay/CenterContainer" unique_id=1149418350]
-custom_minimum_size = Vector2(900, 220)
+[node name="Opcoes" type="HBoxContainer" parent="CenterContainer"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("PopupStyle")
-
-[node name="Conteudo" type="VBoxContainer" parent="PopupOverlay/CenterContainer/Painel" unique_id=1688876469]
-layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 22
 
-[node name="Mensagem" type="Label" parent="PopupOverlay/CenterContainer/Painel/Conteudo" unique_id=1559859405]
-custom_minimum_size = Vector2(820, 90)
+[node name="Creditos" instance=ExtResource("gallery") parent="CenterContainer/Opcoes"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 18
-text = "A seleção de fases é liberada após a conclusão da aventura"
+caption = "CRÉDITOS"
+description = "Conheça a equipe"
+accent_color = Color(0.92941, 0.60392, 0.69020, 1)
+emblem = ExtResource("crew")
+focus_neighbor_bottom = NodePath("../Ranking")
+focus_neighbor_right = NodePath("../Ranking")
+
+[node name="Ranking" instance=ExtResource("gallery") parent="CenterContainer/Opcoes"]
+layout_mode = 2
+caption = "RANKING GLOBAL"
+description = "Recordes das cinco fases"
+accent_color = Color(1.00000, 0.79608, 0.52549, 1)
+emblem = ExtResource("trophy")
+focus_neighbor_top = NodePath("../Creditos")
+focus_neighbor_left = NodePath("../Creditos")
+focus_neighbor_bottom = NodePath("../SelecionarFase")
+focus_neighbor_right = NodePath("../SelecionarFase")
+
+[node name="SelecionarFase" instance=ExtResource("gallery") parent="CenterContainer/Opcoes"]
+layout_mode = 2
+caption = "SELECIONAR FASE"
+description = "Revisite os cenários"
+accent_color = Color(0.54902, 0.86275, 0.73725, 1)
+emblem = ExtResource("map")
+focus_neighbor_top = NodePath("../Ranking")
+focus_neighbor_left = NodePath("../Ranking")
+focus_neighbor_bottom = NodePath("../../../Voltar")
+
+[node name="Voltar" instance=ExtResource("button") parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -92.0
+offset_top = 277.0
+offset_right = 92.0
+offset_bottom = 331.0
+text = "VOLTAR"
+icon = ExtResource("back_icon")
+focus_neighbor_top = NodePath("../CenterContainer/Opcoes/SelecionarFase")
+
+[node name="Escape" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 104.0
+offset_top = 289.0
+offset_right = 156.0
+offset_bottom = 318.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.92941, 0.79608, 0.86667, 1)
+text = "ESC"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
 
-[node name="AlinhamentoBotao" type="HBoxContainer" parent="PopupOverlay/CenterContainer/Painel/Conteudo" unique_id=1799286485]
-layout_mode = 2
+[node name="PopupOverlay" instance=ExtResource("dialog") parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Espacador" type="Control" parent="PopupOverlay/CenterContainer/Painel/Conteudo/AlinhamentoBotao" unique_id=729948497]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="OK" type="Button" parent="PopupOverlay/CenterContainer/Painel/Conteudo/AlinhamentoBotao" unique_id=650247117]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(130, 46)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "OK"
+[editable path="Header"]

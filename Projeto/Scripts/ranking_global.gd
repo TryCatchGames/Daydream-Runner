@@ -1,20 +1,33 @@
 extends Control
 
-const STAGE_NAMES: Array[String] = [
-	"Tutorial",
-	"Ida à escola",
-	"Janela da escola",
-	"Volta para casa",
-	"Janela de casa",
-]
-@onready var _entries: RichTextLabel = $CenterContainer/Panel/Content/Entries
-@onready var _back: Button = $Voltar
+const EXTRAS := "res://Scenes/Menus/extras.tscn"
+
+@export_group("Entrada")
+@export_range(0.0, 0.6, 0.01) var entry_duration := 0.26
+@export_range(0.0, 0.15, 0.01) var card_stagger := 0.05
+@export_range(0, 20) var entry_offset := 10
+
+@onready var _header: Control = %Marquee
+@onready var _back: Button = %Voltar
+@onready var _sparkle: Control = %Sparkle
+@onready var _cards: Array[GlobalRankingCard] = [%Fase1, %Fase2, %Fase3, %Fase4, %Fase5]
 
 
 func _ready() -> void:
-	_entries.text = _format_rankings()
+	var stage_rankings := {}
+	for card in _cards:
+		stage_rankings[card.stage_number] = SaveManager.get_ranking(card.stage_number)
+	set_rankings(stage_rankings)
+
 	_back.pressed.connect(_return_to_extras)
 	_back.grab_focus()
+	_animate_entrance()
+	_animate_sparkle()
+
+
+func set_rankings(stage_rankings: Dictionary) -> void:
+	for card in _cards:
+		card.set_entries(stage_rankings.get(card.stage_number, []))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -23,23 +36,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		_return_to_extras()
 
 
-func _format_rankings() -> String:
-	var sections: Array[String] = []
-	for stage_index in STAGE_NAMES.size():
-		var rows := SaveManager.get_ranking(stage_index + 1)
-		sections.append("FASE %d  -  %s" % [stage_index + 1, STAGE_NAMES[stage_index].to_upper()])
-		if rows.is_empty():
-			sections.append("Ainda sem recordes")
-			sections.append("")
-			continue
-		var formatted_rows: Array[String] = []
-		for row_index in mini(rows.size(), SaveManager.RANKING_LIMIT):
-			var row: Dictionary = rows[row_index]
-			formatted_rows.append("%d. %s  %06d" % [row_index + 1, row.initials, row.score])
-		sections.append("    ".join(PackedStringArray(formatted_rows)))
-		sections.append("")
-	return "\n".join(sections)
+func _animate_entrance() -> void:
+	if is_zero_approx(entry_duration):
+		return
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_reveal(tween, _header, 0.0, -entry_offset)
+	for index in _cards.size():
+		_reveal(tween, _cards[index].surface, index * card_stagger, entry_offset)
+
+
+func _reveal(tween: Tween, control: Control, delay: float, offset: int) -> void:
+	var rest_y := control.position.y
+	control.position.y += offset
+	control.modulate.a = 0.0
+	tween.tween_property(control, "position:y", rest_y, entry_duration).set_delay(delay)
+	tween.tween_property(control, "modulate:a", 1.0, entry_duration).set_delay(delay)
+
+
+func _animate_sparkle() -> void:
+	var tween := create_tween().set_loops()
+	tween.tween_interval(2.4)
+	tween.tween_property(_sparkle, "self_modulate:a", 1.0, 0.11)
+	tween.tween_property(_sparkle, "self_modulate:a", 0.0, 0.28)
 
 
 func _return_to_extras() -> void:
-	get_tree().change_scene_to_file("res://Scenes/Menus/extras.tscn")
+	get_tree().change_scene_to_file(EXTRAS)

@@ -1,6 +1,9 @@
 extends Node
 
 signal input_device_changed
+signal menu_input_changed(mode: MenuInput)
+
+enum MenuInput { MOUSE, KEYBOARD, JOYPAD }
 
 const STICK_DEADZONE := 0.25
 const FAST_FALL_DEADZONE := 0.65
@@ -10,9 +13,12 @@ var _active_joypad := NO_JOYPAD
 var _shuriken_joypad := NO_JOYPAD
 var _confirming_joypad := NO_JOYPAD
 var _block_presses_through_frame := -1
+var menu_input := MenuInput.MOUSE
+var _pointer_travel := Vector2.ZERO
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	InputMap.action_set_deadzone(&"mover_frente", STICK_DEADZONE)
 	InputMap.action_set_deadzone(&"mover_tras", STICK_DEADZONE)
 	InputMap.action_set_deadzone(&"mover_baixo", FAST_FALL_DEADZONE)
@@ -93,6 +99,45 @@ func _on_window_input(event: InputEvent) -> void:
 			_set_active_joypad(NO_JOYPAD)
 	elif event is InputEventMouseMotion and event.screen_relative.length_squared() >= 4.0:
 		_set_active_joypad(NO_JOYPAD)
+
+
+func _input(event: InputEvent) -> void:
+	observe_menu_input(event)
+
+
+func observe_menu_input(event: InputEvent) -> void:
+	var mode := menu_input
+	if event is InputEventMouseMotion:
+		var movement: Vector2 = event.screen_relative if not event.screen_relative.is_zero_approx() else event.relative
+		_pointer_travel += movement
+		if _pointer_travel.length_squared() >= 4.0:
+			mode = MenuInput.MOUSE
+			_pointer_travel = Vector2.ZERO
+	elif event is InputEventMouseButton and event.pressed:
+		mode = MenuInput.MOUSE
+	elif event is InputEventKey and event.pressed:
+		if _is_menu_action(event):
+			mode = MenuInput.KEYBOARD
+	elif event is InputEventJoypadButton and event.pressed:
+		if _is_menu_action(event):
+			mode = MenuInput.JOYPAD
+	elif event is InputEventJoypadMotion and absf(event.axis_value) >= 0.55:
+		if _is_menu_action(event):
+			mode = MenuInput.JOYPAD
+	if mode != menu_input:
+		menu_input = mode
+		_pointer_travel = Vector2.ZERO
+		menu_input_changed.emit(mode)
+
+
+func _is_menu_action(event: InputEvent) -> bool:
+	return (
+		event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"ui_down")
+		or event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right")
+		or event.is_action_pressed(&"ui_focus_next") or event.is_action_pressed(&"ui_focus_prev")
+		or event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel")
+		or event.is_action_pressed(&"pausar")
+	)
 
 
 func _is_deliberate_motion(event: InputEventJoypadMotion) -> bool:

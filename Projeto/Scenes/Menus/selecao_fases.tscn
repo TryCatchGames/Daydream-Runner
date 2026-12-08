@@ -1,147 +1,159 @@
 [gd_scene format=3 uid="uid://dfl7dfn15hnf7"]
 
-[ext_resource type="Script" uid="uid://cyid5xwcbdymx" path="res://Scripts/menu_navegacao.gd" id="1_navigation"]
-[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="2_font"]
-[ext_resource type="Texture2D" uid="uid://btjgwwh3halnk" path="res://Sprites/HUD/Menu Background.png" id="3_background"]
-[ext_resource type="Script" uid="uid://ddo84no40jytt" path="res://Scripts/título.gd" id="4_title_animation"]
-[ext_resource type="StyleBox" path="res://Scenes/Menus/menu_focus.tres" id="menu_focus"]
+[ext_resource type="Theme" path="res://Scenes/Menus/Arcade/menu_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/menu_background.tscn" id="bg"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_button.tscn" id="button"]
+[ext_resource type="Script" path="res://Scripts/menu_navegacao.gd" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/menu_header.tscn" id="header"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/seta.png" id="back_icon"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/stage_card.tscn" id="stage"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/tutorial.tres" id="icon0"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/fase_1.png" id="preview0"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/ida_escola.tres" id="icon1"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/fase_2.png" id="preview1"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/janela_escola.tres" id="icon2"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/fase_3.png" id="preview2"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/volta_casa.tres" id="icon3"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/fase_4.png" id="preview3"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/janela_casa.tres" id="icon4"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/fase_5.png" id="preview4"]
 
-[sub_resource type="LabelSettings" id="TitleSettings"]
-font = ExtResource("2_font")
-font_size = 42
-
-[sub_resource type="StyleBoxEmpty" id="ButtonStyle"]
-
-[node name="SelecaoFases" type="Control" unique_id=639250321]
+[node name="SelecaoFases" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_navigation")
+mouse_filter = 2
+texture_filter = 1
+theme = ExtResource("theme")
+script = ExtResource("script")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1965920525]
+[node name="Background" instance=ExtResource("bg") parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("3_background")
-stretch_mode = 5
 
-[node name="Titulo" type="Label" parent="." unique_id=632400928]
+[node name="Header" instance=ExtResource("header") parent="."]
 layout_mode = 1
-anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -350.0
-offset_top = -285.0
-offset_right = 350.0
-offset_bottom = -235.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "Selecionar Fase"
-label_settings = SubResource("TitleSettings")
-horizontal_alignment = 1
-script = ExtResource("4_title_animation")
+offset_left = -424.0
+offset_top = -309.0
+offset_right = 424.0
+offset_bottom = -197.0
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1729252111]
+[node name="Title" parent="Header" index="1"]
+text = "SELECIONAR FASE"
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+offset_top = 19.0
+offset_bottom = 19.0
+mouse_filter = 2
 
-[node name="Niveis" type="VBoxContainer" parent="CenterContainer" unique_id=1696101549]
+[node name="Niveis" type="HBoxContainer" parent="CenterContainer"]
 layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
+mouse_filter = 2
+theme_override_constants/separation = 14
 
-[node name="Nivel1" type="Button" parent="CenterContainer/Niveis" unique_id=1595138018]
-custom_minimum_size = Vector2(400, 44)
+[node name="Nivel1" instance=ExtResource("stage") parent="CenterContainer/Niveis"]
 layout_mode = 2
+stage_number = 1
+stage_caption = "TUTORIAL"
+preview = ExtResource("preview0")
+emblem = ExtResource("icon0")
+accent_color = Color(0.96078, 0.56863, 0.66275, 1)
 focus_neighbor_bottom = NodePath("../Nivel2")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Nível 1"
+focus_neighbor_right = NodePath("../Nivel2")
 
-[node name="Nivel2" type="Button" parent="CenterContainer/Niveis" unique_id=494535717]
-custom_minimum_size = Vector2(400, 44)
+[node name="Nivel2" instance=ExtResource("stage") parent="CenterContainer/Niveis"]
 layout_mode = 2
+stage_number = 2
+stage_caption = "IDA À\nESCOLA"
+preview = ExtResource("preview1")
+emblem = ExtResource("icon1")
+accent_color = Color(0.56078, 0.87843, 0.74902, 1)
+focus_neighbor_left = NodePath("../Nivel1")
 focus_neighbor_top = NodePath("../Nivel1")
 focus_neighbor_bottom = NodePath("../Nivel3")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Nível 2"
+focus_neighbor_right = NodePath("../Nivel3")
 
-[node name="Nivel3" type="Button" parent="CenterContainer/Niveis" unique_id=947620897]
-custom_minimum_size = Vector2(400, 44)
+[node name="Nivel3" instance=ExtResource("stage") parent="CenterContainer/Niveis"]
 layout_mode = 2
+stage_number = 3
+stage_caption = "JANELA DA\nESCOLA"
+preview = ExtResource("preview2")
+emblem = ExtResource("icon2")
+accent_color = Color(0.64706, 0.80784, 0.91373, 1)
+focus_neighbor_left = NodePath("../Nivel2")
 focus_neighbor_top = NodePath("../Nivel2")
 focus_neighbor_bottom = NodePath("../Nivel4")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Nível 3"
+focus_neighbor_right = NodePath("../Nivel4")
 
-[node name="Nivel4" type="Button" parent="CenterContainer/Niveis" unique_id=9285025]
-custom_minimum_size = Vector2(400, 44)
+[node name="Nivel4" instance=ExtResource("stage") parent="CenterContainer/Niveis"]
 layout_mode = 2
+stage_number = 4
+stage_caption = "VOLTA PARA\nCASA"
+preview = ExtResource("preview3")
+emblem = ExtResource("icon3")
+accent_color = Color(1.00000, 0.77647, 0.55294, 1)
+focus_neighbor_left = NodePath("../Nivel3")
 focus_neighbor_top = NodePath("../Nivel3")
 focus_neighbor_bottom = NodePath("../../../Voltar")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Nível 4"
 
-[node name="Nivel5" type="Button" parent="CenterContainer/Niveis" unique_id=1533695941]
-custom_minimum_size = Vector2(400, 44)
+[node name="Nivel5" instance=ExtResource("stage") parent="CenterContainer/Niveis"]
 layout_mode = 2
 focus_mode = 0
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Nível 5"
+stage_number = 5
+stage_caption = "JANELA DE\nCASA"
+preview = ExtResource("preview4")
+emblem = ExtResource("icon4")
+accent_color = Color(0.90196, 0.63529, 0.83529, 1)
+focus_neighbor_left = NodePath("../Nivel4")
+focus_neighbor_top = NodePath("../Nivel4")
+focus_neighbor_bottom = NodePath("../../../Voltar")
 
-[node name="Voltar" type="Button" parent="." unique_id=442800876]
-layout_mode = 0
-offset_left = 50.0
-offset_top = 620.0
-offset_right = 194.0
-offset_bottom = 652.0
+[node name="Voltar" instance=ExtResource("button") parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -92.0
+offset_top = 277.0
+offset_right = 92.0
+offset_bottom = 331.0
+text = "VOLTAR"
+icon = ExtResource("back_icon")
 focus_neighbor_top = NodePath("../CenterContainer/Niveis/Nivel4")
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("menu_focus")
-text = "Voltar"
+
+[node name="Escape" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 104.0
+offset_top = 289.0
+offset_right = 156.0
+offset_bottom = 318.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.92941, 0.79608, 0.86667, 1)
+text = "ESC"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[editable path="Header"]

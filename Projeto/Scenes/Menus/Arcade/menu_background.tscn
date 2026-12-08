@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Menu Background.png" id="city"]
+[sub_resource type="Gradient" id="Sky"]
+offsets = PackedFloat32Array(0, 0.38, 1)
+colors = PackedColorArray(0.085, 0.08, 0.19, 0.38, 0.10, 0.09, 0.24, 0.48, 0.115, 0.075, 0.18, 0.72)
+
+[sub_resource type="GradientTexture2D" id="Wash"]
+gradient = SubResource("Sky")
+width = 4
+height = 256
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[node name="MenuBackground" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture_filter = 1
+mouse_behavior_recursive = 1
+
+[node name="City" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("city")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Wash" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 2
+texture = SubResource("Wash")
+expand_mode = 1

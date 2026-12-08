@@ -1,0 +1,86 @@
+[gd_resource type="Theme" format=3 uid="uid://ym3vri4yqtvd"]
+
+[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
+[ext_resource type="Texture2D" uid="uid://ds7u4x5eigu4w" path="res://Sprites/HUD/Ranking/moldura.png" id="frame"]
+
+[sub_resource type="StyleBoxTexture" id="Compact"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 11.0
+texture = ExtResource("frame")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="Disabled"]
+content_margin_left = 22.0
+content_margin_top = 5.0
+content_margin_right = 30.0
+content_margin_bottom = 5.0
+texture = ExtResource("frame")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+modulate_color = Color(0.56471, 0.52549, 0.61961, 1)
+
+[sub_resource type="StyleBoxEmpty" id="NoFocus"]
+
+[sub_resource type="StyleBoxTexture" id="Normal"]
+content_margin_left = 22.0
+content_margin_top = 5.0
+content_margin_right = 30.0
+content_margin_bottom = 5.0
+texture = ExtResource("frame")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="Pressed"]
+content_margin_left = 22.0
+content_margin_top = 9.0
+content_margin_right = 30.0
+content_margin_bottom = 3.0
+texture = ExtResource("frame")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+modulate_color = Color(0.96078, 0.69412, 0.7098, 1)
+
+[sub_resource type="StyleBoxTexture" id="Panel"]
+content_margin_left = 24.0
+content_margin_top = 22.0
+content_margin_right = 26.0
+content_margin_bottom = 24.0
+texture = ExtResource("frame")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[resource]
+default_font = ExtResource("font")
+default_font_size = 16
+ArcadeCompact/base_type = &"Button"
+ArcadeCompact/styles/hover = SubResource("Compact")
+ArcadeCompact/styles/normal = SubResource("Compact")
+ArcadeCompact/styles/pressed = SubResource("Compact")
+Button/colors/font_color = Color(0.97647, 0.91373, 0.87059, 1)
+Button/colors/font_disabled_color = Color(0.63137, 0.58431, 0.68627, 1)
+Button/colors/font_focus_color = Color(1, 0.95294, 0.89412, 1)
+Button/colors/font_hover_color = Color(1, 0.95294, 0.89412, 1)
+Button/colors/font_pressed_color = Color(1, 0.8902, 0.69412, 1)
+Button/constants/h_separation = 14
+Button/constants/icon_max_width = 28
+Button/styles/disabled = SubResource("Disabled")
+Button/styles/focus = SubResource("NoFocus")
+Button/styles/hover = SubResource("Normal")
+Button/styles/normal = SubResource("Normal")
+Button/styles/pressed = SubResource("Pressed")
+Label/colors/font_color = Color(0.97647, 0.91373, 0.87059, 1)
+Panel/styles/panel = SubResource("Panel")
+PanelContainer/styles/panel = SubResource("Panel")

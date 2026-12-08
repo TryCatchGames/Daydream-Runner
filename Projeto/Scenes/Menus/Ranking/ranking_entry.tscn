@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/global_ranking_entry.gd" id="1_script"]
+[ext_resource type="Theme" path="res://Scenes/Menus/Ranking/ranking_theme.tres" id="2_theme"]
+
+[node name="RankingEntry" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 25)
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Columns" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Rank" type="HBoxContainer" parent="Columns"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Medal" type="TextureRect" parent="Columns/Rank"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 3
+
+[node name="Position" type="Label" parent="Columns/Rank"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58431, 0.52157, 0.65098, 1)
+text = "01"
+vertical_alignment = 1
+
+[node name="Nickname" type="Label" parent="Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58431, 0.52157, 0.65098, 1)
+text = "---"
+vertical_alignment = 1
+
+[node name="Score" type="Label" parent="Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.58431, 0.52157, 0.65098, 1)
+text = "------"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true

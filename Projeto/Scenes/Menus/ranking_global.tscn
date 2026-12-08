@@ -1,23 +1,29 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/ranking_global.gd" id="1_script"]
-[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="2_font"]
-[ext_resource type="Texture2D" uid="uid://btjgwwh3halnk" path="res://Sprites/HUD/Menu Background.png" id="3_background"]
-[ext_resource type="StyleBox" path="res://Scenes/Menus/menu_focus.tres" id="4_focus"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Menu Background.png" id="2_background"]
+[ext_resource type="Theme" path="res://Scenes/Menus/Ranking/ranking_theme.tres" id="3_theme"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/letreiro.png" id="4_marquee"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/trofeu.tres" id="5_trophy"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/brilho.png" id="6_sparkle"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/seta.png" id="7_arrow"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Ranking/ranking_card.tscn" id="8_card"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/tutorial.tres" id="9_phase"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/ida_escola.tres" id="10_phase"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/janela_escola.tres" id="11_phase"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/volta_casa.tres" id="12_phase"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/janela_casa.tres" id="13_phase"]
+[sub_resource type="Gradient" id="Atmosphere"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.099, 0.085, 0.207, 0.52, 0.1, 0.078, 0.19, 0.54, 0.103, 0.07, 0.166, 0.72)
 
-[sub_resource type="StyleBoxFlat" id="RankingPanel"]
-bg_color = Color(0.035, 0.04, 0.09, 0.94)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.72, 0.47, 0.29, 1)
-content_margin_left = 28.0
-content_margin_top = 24.0
-content_margin_right = 28.0
-content_margin_bottom = 24.0
+[sub_resource type="GradientTexture2D" id="AtmosphereTexture"]
+gradient = SubResource("Atmosphere")
+width = 4
+height = 256
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
 
-[sub_resource type="StyleBoxEmpty" id="ButtonStyle"]
 
 [node name="RankingGlobal" type="Control"]
 layout_mode = 3
@@ -26,6 +32,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+texture_filter = 1
+theme = ExtResource("3_theme")
 script = ExtResource("1_script")
 
 [node name="Background" type="TextureRect" parent="."]
@@ -35,62 +44,186 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("3_background")
-stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Title" type="Label" parent="."]
-layout_mode = 0
-offset_left = 320.0
-offset_top = 30.0
-offset_right = 960.0
-offset_bottom = 82.0
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 34
-text = "RANKING GLOBAL"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="Atmosphere" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
-anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 92.0
-offset_bottom = -76.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+texture_filter = 2
+texture = SubResource("AtmosphereTexture")
+expand_mode = 1
 
-[node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(1100, 520)
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Content" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("RankingPanel")
+mouse_filter = 2
+theme_override_constants/separation = 16
 
-[node name="Content" type="VBoxContainer" parent="CenterContainer/Panel"]
+[node name="HeaderSlot" type="Control" parent="Center/Content"]
+custom_minimum_size = Vector2(0, 116)
 layout_mode = 2
+mouse_filter = 2
 
-[node name="Entries" type="RichTextLabel" parent="CenterContainer/Panel/Content"]
-custom_minimum_size = Vector2(1030, 460)
+[node name="Marquee" type="Control" parent="Center/Content/HeaderSlot"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -5.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_behavior_recursive = 1
+
+[node name="Sign" type="TextureRect" parent="Center/Content/HeaderSlot/Marquee"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -424.0
+offset_top = 47.0
+offset_right = 424.0
+offset_bottom = 135.0
+texture = ExtResource("4_marquee")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Center/Content/HeaderSlot/Marquee"]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 60.0
+offset_bottom = 116.0
+theme_override_colors/font_color = Color(1, 0.94118, 0.83922, 1)
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_shadow_color = Color(0.73725, 0.36471, 0.45098, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 4
+text = "RANKING GLOBAL"
+
+[node name="Trophy" type="TextureRect" parent="Center/Content/HeaderSlot/Marquee"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -36.0
+offset_top = -5.0
+offset_right = 36.0
+offset_bottom = 67.0
+texture = ExtResource("5_trophy")
+expand_mode = 1
+
+[node name="Sparkle" type="TextureRect" parent="Center/Content/HeaderSlot/Marquee"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 17.0
+offset_top = 3.0
+offset_right = 33.0
+offset_bottom = 19.0
+self_modulate = Color(1, 1, 1, 0)
+texture = ExtResource("6_sparkle")
+
+[node name="Stages" type="VBoxContainer" parent="Center/Content"]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_fonts/normal_font = ExtResource("2_font")
-theme_override_font_sizes/normal_font_size = 14
-theme_override_colors/default_color = Color(0.96, 0.92, 0.82, 1)
-bbcode_enabled = false
-scroll_active = false
-fit_content = true
+mouse_filter = 2
+theme_override_constants/separation = 16
 
-[node name="Voltar" type="Button" parent="."]
-layout_mode = 0
-offset_left = 50.0
-offset_top = 640.0
-offset_right = 194.0
-offset_bottom = 672.0
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-theme_override_styles/focus = ExtResource("4_focus")
-text = "Voltar"
+[node name="Top" type="HBoxContainer" parent="Center/Content/Stages"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Fase1" parent="Center/Content/Stages/Top" instance=ExtResource("8_card")]
+unique_name_in_owner = true
+layout_mode = 2
+stage_number = 1
+stage_name = "Tutorial"
+stage_icon = ExtResource("9_phase")
+accent_color = Color(0.96078, 0.56863, 0.66275, 1)
+
+[node name="Fase2" parent="Center/Content/Stages/Top" instance=ExtResource("8_card")]
+unique_name_in_owner = true
+layout_mode = 2
+stage_number = 2
+stage_name = "Ida à escola"
+stage_icon = ExtResource("10_phase")
+accent_color = Color(0.56078, 0.87843, 0.74902, 1)
+
+[node name="Fase3" parent="Center/Content/Stages/Top" instance=ExtResource("8_card")]
+unique_name_in_owner = true
+layout_mode = 2
+stage_number = 3
+stage_name = "Janela da escola"
+stage_icon = ExtResource("11_phase")
+accent_color = Color(0.64706, 0.80784, 0.91373, 1)
+
+[node name="Bottom" type="HBoxContainer" parent="Center/Content/Stages"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Fase4" parent="Center/Content/Stages/Bottom" instance=ExtResource("8_card")]
+unique_name_in_owner = true
+layout_mode = 2
+stage_number = 4
+stage_name = "Volta para casa"
+stage_icon = ExtResource("12_phase")
+accent_color = Color(1, 0.77647, 0.55294, 1)
+
+[node name="Fase5" parent="Center/Content/Stages/Bottom" instance=ExtResource("8_card")]
+unique_name_in_owner = true
+layout_mode = 2
+stage_number = 5
+stage_name = "Janela de casa"
+stage_icon = ExtResource("13_phase")
+accent_color = Color(0.90196, 0.63529, 0.83529, 1)
+
+[node name="Footer" type="Control" parent="Center/Content"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Voltar" type="Button" parent="Center/Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -90.0
+offset_top = 0.0
+offset_right = 90.0
+offset_bottom = 44.0
+theme_override_font_sizes/font_size = 16
+text = "VOLTAR"
+icon = ExtResource("7_arrow")
+
+[node name="EscapeKey" type="Label" parent="Center/Content/Footer"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 103.0
+offset_top = 10.0
+offset_right = 153.0
+offset_bottom = 34.0
+theme_type_variation = &"Keycap"
+text = "ESC"
+horizontal_alignment = 1
+vertical_alignment = 1

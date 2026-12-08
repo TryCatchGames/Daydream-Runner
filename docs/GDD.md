@@ -134,6 +134,8 @@ Esclarecimento da equipe em **10/11/2026**: a única cena de fase atualmente des
 
 **Revisão da equipe em 02/12/2026 — entrada e arsenal:** o botão “Jogar” do menu principal inicia a [Fase 2](../Projeto/Scenes/Fases/Level_2.tscn), sem iniciar o tutorial da Fase 1. A shuriken continua sendo obtida ao vencer o chefe da Fase 3 e fica disponível a partir da Fase 4; não pode ser usada durante a batalha da Fase 3.
 
+**Divergência de implementação verificada em 08/12/2026.** No fluxo atual, [Jogar e Carregar](../Projeto/Scripts/menu_principal.gd) abrem os [locais de salvamento](../Projeto/Scripts/selecionar_save.gd). Um slot vazio inicia a Fase 1 e um slot ocupado abre sua fase atual. Esse fluxo já existia antes do rework dos menus e foi exercitado com saves isolados na Godot.
+
 **Escopo técnico confirmado pelo pedido da equipe em 13/11/2026:** substituir o comprimento fixo do looping da `Level_1` por camadas visuais reutilizáveis com limites automáticos, incluindo estrada, prédios e fundo, preservando a relação de velocidades existente. A repetição visual deve permanecer independente de cruzamentos e eventos de progressão, com objetos de gameplay fora das faixas repetíveis. A organização e o fluxo de edição estão em [Loop visual dos cenários](SCENERY_LOOP.md).
 
 **Diferença de implementação, verificada em 13/11/2026:** `Level_1` contém os sprites de cruzamento e semáforo, mas não possui controlador de batalha ou gatilho de parada conectado. A refatoração fornece parada e retomada do cenário sem implementar esse fluxo ausente. A regra confirmada de 20 segundos de corrida e 60 segundos de combate permanece como requisito, sem ser apresentada como comportamento já validado.

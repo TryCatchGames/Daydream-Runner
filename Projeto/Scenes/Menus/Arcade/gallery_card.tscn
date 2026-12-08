@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_button.tscn" id="1_base"]
+[ext_resource type="Script" path="res://Scripts/menu_gallery_card.gd" id="script"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/selo.png" id="badge"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/equipe.png" id="crew"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/cursor.png" id="go"]
+
+[node name="GalleryCard" instance=ExtResource("1_base")]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 316.0
+offset_bottom = 310.0
+custom_minimum_size = Vector2(316, 310)
+script = ExtResource("script")
+animated_detail = NodePath("Art/Emblem")
+emblem = ExtResource("crew")
+wobble_amplitude = 2.0
+show_ornament = false
+
+[node name="Art" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 316.0
+offset_bottom = 310.0
+mouse_behavior_recursive = 1
+
+[node name="Stamp" type="TextureRect" parent="Art"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 23.0
+offset_right = 236.0
+offset_bottom = 179.0
+mouse_filter = 2
+texture = ExtResource("badge")
+expand_mode = 1
+
+[node name="Emblem" type="TextureRect" parent="Art"]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 53.0
+offset_right = 206.0
+offset_bottom = 149.0
+mouse_filter = 2
+texture = ExtResource("crew")
+expand_mode = 1
+
+[node name="Divider" type="ColorRect" parent="Art"]
+layout_mode = 0
+offset_left = 37.0
+offset_top = 199.0
+offset_right = 279.0
+offset_bottom = 201.0
+mouse_filter = 2
+color = Color(0.44314, 0.27059, 0.40392, 1)
+
+[node name="Caption" type="Label" parent="Art"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 169.0
+offset_right = 304.0
+offset_bottom = 199.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.00000, 0.94118, 0.87451, 1)
+theme_override_font_sizes/font_size = 17
+text = "CRÉDITOS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="Art"]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 213.0
+offset_right = 305.0
+offset_bottom = 243.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.79608, 0.70980, 0.80392, 1)
+theme_override_font_sizes/font_size = 11
+text = "Conheça a equipe"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Action" type="TextureRect" parent="Art"]
+layout_mode = 0
+offset_left = 146.0
+offset_top = 256.0
+offset_right = 170.0
+offset_bottom = 280.0
+mouse_filter = 2
+texture = ExtResource("go")
+expand_mode = 1

@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://Sprites/HUD/music_grabber.png" id="4_grabber"]
 [ext_resource type="Texture2D" path="res://Sprites/HUD/music_grabber_highlight.png" id="5_highlight"]
 
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_button.tscn" id="6_button"]
+
 [sub_resource type="StyleBoxFlat" id="Panel"]
 content_margin_left = 13.0
 content_margin_top = 10.0
@@ -18,28 +20,13 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.52, 0.29, 0.36, 1)
 
-[sub_resource type="StyleBoxFlat" id="MuteNormal"]
-bg_color = Color(0.22, 0.145, 0.28, 1)
-border_width_bottom = 3
-border_color = Color(0.36, 0.23, 0.4, 1)
-
-[sub_resource type="StyleBoxFlat" id="MuteHover"]
-bg_color = Color(0.4, 0.245, 0.347, 1)
-border_width_bottom = 3
-border_color = Color(0.89, 0.52, 0.5, 1)
-
-[sub_resource type="StyleBoxFlat" id="MutePressed"]
-bg_color = Color(0.26, 0.15, 0.25, 1)
-border_width_top = 3
-border_color = Color(0.52, 0.29, 0.36, 1)
-
 [sub_resource type="StyleBoxFlat" id="Focus"]
 draw_center = false
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(1, 0.79, 0.61, 1)
+border_color = Color(0.60, 0.91, 0.81, 1)
 
 [sub_resource type="StyleBoxFlat" id="Track"]
 content_margin_top = 4.0
@@ -81,18 +68,18 @@ text = "MÚSICA"
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Mute" type="Button" parent="Contents/VolumeRow"]
-custom_minimum_size = Vector2(32, 30)
+[node name="Mute" parent="Contents/VolumeRow" instance=ExtResource("6_button")]
+custom_minimum_size = Vector2(62, 50)
+wobble_amplitude = 0.0
+show_ornament = false
+theme_type_variation = &"ArcadeCompact"
 layout_mode = 2
 tooltip_text = "Silenciar música"
 mouse_default_cursor_shape = 2
 focus_neighbor_right = NodePath("../Volume")
-theme_override_styles/normal = SubResource("MuteNormal")
-theme_override_styles/hover = SubResource("MuteHover")
-theme_override_styles/pressed = SubResource("MutePressed")
-theme_override_styles/focus = SubResource("Focus")
 icon = ExtResource("3_speaker")
 icon_alignment = 1
+expand_icon = true
 
 [node name="Volume" type="HSlider" parent="Contents/VolumeRow"]
 custom_minimum_size = Vector2(112, 0)

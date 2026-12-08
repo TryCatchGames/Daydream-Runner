@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/arcade_button.gd" id="script"]
+[ext_resource type="Theme" path="res://Scenes/Menus/Arcade/menu_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/contorno.png" id="edge"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/cursor.png" id="marker"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/brilho.png" id="ornament"]
+
+[node name="ArcadeButton" type="Button"]
+custom_minimum_size = Vector2(0, 52)
+offset_right = 180.0
+offset_bottom = 54.0
+texture_filter = 1
+theme = ExtResource("theme")
+mouse_default_cursor_shape = 2
+script = ExtResource("script")
+
+[node name="Feedback" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_behavior_recursive = 1
+z_index = 2
+
+[node name="Wash" type="ColorRect" parent="Feedback"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 7.0
+offset_top = 7.0
+offset_right = -9.0
+offset_bottom = -12.0
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="Edge" type="NinePatchRect" parent="Feedback"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(1, 1, 1, 0)
+texture = ExtResource("edge")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+
+[node name="Marker" type="TextureRect" parent="Feedback"]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -13.0
+offset_right = -8.0
+offset_bottom = 11.0
+texture = ExtResource("marker")
+expand_mode = 1
+
+[node name="Ornament" type="TextureRect" parent="Feedback"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -26.0
+offset_top = -6.0
+offset_right = -17.0
+offset_bottom = 3.0
+texture = ExtResource("ornament")
+expand_mode = 1

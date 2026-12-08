@@ -1,0 +1,287 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/global_ranking_card.gd" id="1_script"]
+[ext_resource type="Theme" path="res://Scenes/Menus/Ranking/ranking_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/moldura.png" id="3_frame"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/contorno.png" id="4_highlight"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/tutorial.tres" id="5_default"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/gravura.png" id="6_engraving"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/trofeu.tres" id="7_trophy"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Ranking/ranking_entry.tscn" id="8_entry"]
+[sub_resource type="StyleBoxFlat" id="Badge"]
+bg_color = Color(0.08235, 0.07843, 0.15686, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38431, 0.29412, 0.43922, 1)
+corner_detail = 1
+anti_aliasing = false
+
+
+[node name="GlobalRankingCard" type="Control"]
+custom_minimum_size = Vector2(360, 236)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 360.0
+offset_bottom = 236.0
+mouse_filter = 1
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+stage_icon = ExtResource("5_default")
+
+[node name="Surface" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_behavior_recursive = 1
+
+[node name="Frame" type="NinePatchRect" parent="Surface"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+texture = ExtResource("3_frame")
+
+[node name="Highlight" type="NinePatchRect" parent="Surface"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+self_modulate = Color(1, 1, 1, 0)
+texture = ExtResource("4_highlight")
+
+[node name="Header" type="ColorRect" parent="Surface"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -170.0
+color = Color(0.16863, 0.13333, 0.25098, 1)
+
+[node name="IdentityLight" type="ColorRect" parent="Surface/Header"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+self_modulate = Color(1, 1, 1, 0)
+color = Color(0.96078, 0.56863, 0.66275, 0.07)
+
+[node name="IconBadge" type="Panel" parent="Surface/Header"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 1.0
+offset_right = 59.0
+offset_bottom = 51.0
+theme_override_styles/panel = SubResource("Badge")
+
+[node name="StageIcon" type="TextureRect" parent="Surface/Header/IconBadge"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 3.0
+offset_top = 1.0
+offset_right = 51.0
+offset_bottom = 49.0
+texture = ExtResource("5_default")
+expand_mode = 1
+
+[node name="StageNumber" type="Label" parent="Surface/Header"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 68.0
+offset_top = 5.0
+offset_right = -8.0
+offset_bottom = -36.0
+theme_override_colors/font_color = Color(0.96078, 0.56863, 0.66275, 1)
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 0
+vertical_alignment = 1
+text = "FASE 01"
+
+[node name="StageName" type="Label" parent="Surface/Header"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 68.0
+offset_top = 24.0
+offset_right = -8.0
+offset_bottom = -9.0
+theme_override_colors/font_color = Color(1, 0.94118, 0.88235, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 0
+vertical_alignment = 1
+text = "TUTORIAL"
+
+[node name="Divider" type="ColorRect" parent="Surface/Header"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 68.0
+offset_top = 48.0
+offset_right = -9.0
+offset_bottom = 50.0
+color = Color(0.40784, 0.27451, 0.39216, 1)
+
+[node name="IdentityMark" type="ColorRect" parent="Surface/Header"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 68.0
+offset_top = 48.0
+offset_right = 104.0
+offset_bottom = 50.0
+self_modulate = Color(0.96078, 0.56863, 0.66275, 1)
+
+[node name="Table" type="VBoxContainer" parent="Surface"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 16.0
+offset_top = 68.0
+offset_right = -18.0
+offset_bottom = -16.0
+visible = false
+theme_override_constants/separation = 4
+
+[node name="ColumnMargins" type="MarginContainer" parent="Surface/Table"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 16)
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 10
+
+[node name="Columns" type="HBoxContainer" parent="Surface/Table/ColumnMargins"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Position" type="Label" parent="Surface/Table/ColumnMargins/Columns"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76078, 0.66275, 0.78431, 1)
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 0
+vertical_alignment = 1
+text = "POS."
+
+[node name="Nickname" type="Label" parent="Surface/Table/ColumnMargins/Columns"]
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76078, 0.66275, 0.78431, 1)
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 0
+vertical_alignment = 1
+text = "NOME"
+
+[node name="Score" type="Label" parent="Surface/Table/ColumnMargins/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.76078, 0.66275, 0.78431, 1)
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 2
+vertical_alignment = 1
+text = "PONTOS"
+
+[node name="Rows" type="VBoxContainer" parent="Surface/Table"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Place1" parent="Surface/Table/Rows" instance=ExtResource("8_entry")]
+layout_mode = 2
+
+[node name="Place2" parent="Surface/Table/Rows" instance=ExtResource("8_entry")]
+layout_mode = 2
+
+[node name="Place3" parent="Surface/Table/Rows" instance=ExtResource("8_entry")]
+layout_mode = 2
+
+[node name="Place4" parent="Surface/Table/Rows" instance=ExtResource("8_entry")]
+layout_mode = 2
+
+[node name="Place5" parent="Surface/Table/Rows" instance=ExtResource("8_entry")]
+layout_mode = 2
+
+[node name="Empty" type="Control" parent="Surface"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 16.0
+offset_top = 69.0
+offset_right = -18.0
+offset_bottom = -16.0
+
+[node name="Engraving" type="TextureRect" parent="Surface/Empty"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -154.0
+offset_top = 4.0
+offset_right = 154.0
+offset_bottom = 112.0
+self_modulate = Color(0.65882, 0.53333, 0.6902, 0.84)
+texture = ExtResource("6_engraving")
+expand_mode = 1
+
+[node name="Trophy" type="TextureRect" parent="Surface/Empty"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -24.0
+offset_top = 30.0
+offset_right = 24.0
+offset_bottom = 78.0
+self_modulate = Color(0.75686, 0.67059, 0.81961, 0.62)
+texture = ExtResource("7_trophy")
+expand_mode = 1
+
+[node name="Message" type="Label" parent="Surface/Empty"]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 112.0
+offset_bottom = 137.0
+theme_override_colors/font_color = Color(0.84314, 0.74902, 0.85098, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "SEM RECORDES AINDA"
