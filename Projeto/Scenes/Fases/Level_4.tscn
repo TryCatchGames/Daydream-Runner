@@ -1,6 +1,12 @@
 [gd_scene format=3 uid="uid://cfherqvaybn8m"]
 
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="background"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Casarao_Historico.png" id="fachada_casarao_historico"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Jardim_Mureta.png" id="fachada_jardim_mureta"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Galeria_Comercial.png" id="fachada_galeria_comercial"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Atelie_Art_Deco.png" id="fachada_atelie_art_deco"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Sobrado_Ecletico.png" id="fachada_sobrado_ecletico"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Sobrado_Varanda.png" id="fachada_sobrado_varanda"]
 [ext_resource type="PackedScene" uid="uid://csha5h3a0y7xp" path="res://Scenes/Spawners/CarSpawnManager.tscn" id="car_spawn_manager"]
 [ext_resource type="PackedScene" uid="uid://dkwbitx5bmyh6" path="res://Scenes/Outros/esquina_volta.tscn" id="curva0"]
 [ext_resource type="PackedScene" uid="uid://dhf0e4spatvg" path="res://Scenes/Outros/esquina_avenida.tscn" id="curva1"]
@@ -25,12 +31,9 @@
 [ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="player"]
 [ext_resource type="PackedScene" uid="uid://cbti0f2hn0ne4" path="res://Scenes/Outros/poste_caido.tscn" id="poste"]
 [ext_resource type="Texture2D" uid="uid://cfuym28krli40" path="res://Sprites/cenario/poste_padrao.png" id="poste_padrao"]
-[ext_resource type="Texture2D" uid="uid://ck16i1orixdiy" path="res://Sprites/cenario/Predio_1.png" id="Predio_1"]
 [ext_resource type="Texture2D" uid="uid://cgisxkj0hj00a" path="res://Sprites/cenario/Predio_2.png" id="Predio_2"]
 [ext_resource type="Texture2D" uid="uid://bh4igwp66n0l2" path="res://Sprites/cenario/Predio_3.png" id="Predio_3"]
-[ext_resource type="Texture2D" uid="uid://c2ekn0h6a2fcp" path="res://Sprites/cenario/Predio_4.png" id="Predio_4"]
 [ext_resource type="Texture2D" uid="uid://dosepgakrclfr" path="res://Sprites/cenario/Predio_5.png" id="Predio_5"]
-[ext_resource type="Texture2D" uid="uid://cm5arc8fpmeb5" path="res://Sprites/cenario/Predio_67.png" id="Predio_67"]
 [ext_resource type="Texture2D" uid="uid://3md1lwh7lka5" path="res://Sprites/cenario/Predio_COTADA.png" id="Predio_COTADA"]
 [ext_resource type="Texture2D" uid="uid://c8we628jrkr1k" path="res://Sprites/cenario/Predio_Restaurante.png" id="Predio_Restaurante"]
 [ext_resource type="Texture2D" uid="uid://bnsly14eswlqk" path="res://Sprites/cenario/Predio_Tributo.png" id="Predio_Tributo"]
@@ -142,50 +145,60 @@ script = ExtResource("loop")
 speed_multiplier = 0.85
 warn_overlaps = false
 
+[node name="Predio_Casarao_Historico" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(413.66667, 404.29630)
+scale = Vector2(1.14814815, 1.14814815)
+texture = ExtResource("fachada_casarao_historico")
+
+[node name="Jardim_Mureta" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(1003.66667, 526.36992)
+scale = Vector2(1.11382114, 1.11382114)
+texture = ExtResource("fachada_jardim_mureta")
+
+[node name="Predio_31" type="Sprite2D" parent="Esteira/Quadras" unique_id=1208750480]
+position = Vector2(1406.16667, 286.03409)
+scale = Vector2(0.35984848, 0.35984848)
+texture = ExtResource("Predio_3")
+
+[node name="Predio_Galeria_Comercial" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(1886.16667, 367.62800)
+scale = Vector2(0.97866667, 0.97866667)
+texture = ExtResource("fachada_galeria_comercial")
+
 [node name="Predio_COTADA2" type="Sprite2D" parent="Esteira/Quadras" unique_id=1233336069]
-position = Vector2(945.9025, 146.00002)
+position = Vector2(2748.66254, 146.00002)
 scale = Vector2(0.8670756, 0.8670757)
 texture = ExtResource("Predio_COTADA")
 
-[node name="Predio_31" type="Sprite2D" parent="Esteira/Quadras" unique_id=1208750480]
-position = Vector2(214.99998, 295)
-scale = Vector2(0.36, 0.36)
-texture = ExtResource("Predio_3")
-
-[node name="Predio_43" type="Sprite2D" parent="Esteira/Quadras" unique_id=1157314191]
-position = Vector2(1668.99, 317.65)
-scale = Vector2(0.35, 0.35)
-texture = ExtResource("Predio_4")
+[node name="Predio_Atelie_Art_Deco" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(3524.49174, 270.85206)
+scale = Vector2(0.98501873, 0.98501873)
+texture = ExtResource("fachada_atelie_art_deco")
 
 [node name="Predio_Tributo4" type="Sprite2D" parent="Esteira/Quadras" unique_id=674949117]
-position = Vector2(2230.555, 388.76)
+position = Vector2(4138.79840, 388.76)
 scale = Vector2(0.46, 0.46)
 texture = ExtResource("Predio_Tributo")
 
-[node name="Predio_675" type="Sprite2D" parent="Esteira/Quadras" unique_id=1314147351]
-position = Vector2(2769.8948, 314.5)
-scale = Vector2(0.35, 0.35)
-texture = ExtResource("Predio_67")
-
-[node name="Predio_16" type="Sprite2D" parent="Esteira/Quadras" unique_id=1948166424]
-position = Vector2(3056.5547, 292.05)
-scale = Vector2(0.34, 0.34)
-texture = ExtResource("Predio_1")
+[node name="Predio_Sobrado_Ecletico" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(4729.77174, 267.76923)
+scale = Vector2(1.00427350, 1.00427350)
+texture = ExtResource("fachada_sobrado_ecletico")
 
 [node name="Predio_Restaurante7" type="Sprite2D" parent="Esteira/Quadras" unique_id=1834203560]
-position = Vector2(3385.8447, 415.98)
-scale = Vector2(0.34, 0.34)
+position = Vector2(5138.10507, 381.81802)
+scale = Vector2(0.38671520, 0.38671520)
 texture = ExtResource("Predio_Restaurante")
 
-[node name="Predio_28" type="Sprite2D" parent="Esteira/Quadras" unique_id=1955056734]
-position = Vector2(3737.9146, 305.8333)
-scale = Vector2(0.36, 0.36)
-texture = ExtResource("Predio_2")
-
 [node name="Predio_59" type="Sprite2D" parent="Esteira/Quadras" unique_id=1297078768]
-position = Vector2(4054.5544, 308.33334)
-scale = Vector2(0.4, 0.4)
+position = Vector2(5521.43840, 263.62704)
+scale = Vector2(0.45134302, 0.45134302)
 texture = ExtResource("Predio_5")
+
+[node name="Predio_Sobrado_Varanda" type="Sprite2D" parent="Esteira/Quadras"]
+position = Vector2(5908.93840, 386.46237)
+scale = Vector2(0.93189964, 0.93189964)
+texture = ExtResource("fachada_sobrado_varanda")
 
 [node name="Estrada" type="Node2D" parent="Esteira" unique_id=1849450740]
 position = Vector2(-19305.28, 0)

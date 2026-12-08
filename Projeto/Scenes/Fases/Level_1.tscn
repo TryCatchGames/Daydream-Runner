@@ -1,14 +1,16 @@
 [gd_scene format=3 uid="uid://c4il6a1gbg8je"]
 
 [ext_resource type="Script" uid="uid://d1bh14yqybb5f" path="res://Scripts/tutorial.gd" id="1_mxa1e"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Sobrado_Varanda.png" id="fachada_sobrado_varanda"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Padaria.png" id="fachada_padaria"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Mercado.png" id="fachada_mercado"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Residencial_Tijolos.png" id="fachada_residencial_tijolos"]
+[ext_resource type="Texture2D" path="res://Sprites/cenario/Predio_Restaurante.png" id="fachada_restaurante"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="2_g22in"]
 [ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="2_mxa1e"]
-[ext_resource type="Texture2D" uid="uid://bck5fei4cr1k5" path="res://Sprites/cenario/Predios_Sequencia.png" id="3_axeyw"]
 [ext_resource type="Texture2D" uid="uid://dosepgakrclfr" path="res://Sprites/cenario/Predio_5.png" id="4_355gw"]
-[ext_resource type="Texture2D" uid="uid://c2ekn0h6a2fcp" path="res://Sprites/cenario/Predio_4.png" id="5_cmf74"]
 [ext_resource type="Texture2D" uid="uid://cgisxkj0hj00a" path="res://Sprites/cenario/Predio_2.png" id="6_h7au3"]
 [ext_resource type="Texture2D" uid="uid://ck16i1orixdiy" path="res://Sprites/cenario/Predio_1.png" id="7_7agxf"]
-[ext_resource type="Texture2D" uid="uid://bnsly14eswlqk" path="res://Sprites/cenario/Predio_Tributo.png" id="8_mlovp"]
 [ext_resource type="Texture2D" uid="uid://bh4igwp66n0l2" path="res://Sprites/cenario/Predio_3.png" id="9_mxa1e"]
 [ext_resource type="Texture2D" uid="uid://cm5arc8fpmeb5" path="res://Sprites/cenario/Predio_67.png" id="10_fd16j"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="11_3l3gr"]
@@ -56,6 +58,13 @@ font_size = 32
 outline_size = 5
 outline_color = Color(0, 0, 0, 1)
 
+[sub_resource type="Gradient" id="CeuManhaGradient"]
+colors = PackedColorArray(0.46, 0.76, 0.94, 1, 0.76, 0.87, 0.97, 1)
+
+[sub_resource type="GradientTexture2D" id="CeuManhaTexture"]
+gradient = SubResource("CeuManhaGradient")
+fill_to = Vector2(0, 1)
+
 [node name="Level_1" type="Node2D" unique_id=902791670]
 script = ExtResource("level_script")
 obstaculos = Array[PackedScene]([ExtResource("fallen_pole")])
@@ -64,6 +73,12 @@ semaforo_1 = SubResource("trecho_semaforo_1")
 coleta_tempo_extra = ExtResource("extra_time")
 
 [node name="IluminacaoSolar" parent="." unique_id=964766447 instance=ExtResource("lighting")]
+
+[node name="CeuManha" type="TextureRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = SubResource("CeuManhaTexture")
 
 [node name="Esteira" type="Node2D" parent="." unique_id=1897819963 node_paths=PackedStringArray("fachadas")]
 position = Vector2(-3, -237)
@@ -95,77 +110,55 @@ stretch_mode = 1
 [node name="Predios" type="Node2D" parent="Esteira" unique_id=1279198933]
 script = ExtResource("22_loop")
 
-[node name="Prédio4" type="Sprite2D" parent="Esteira/Predios" unique_id=295634081]
-position = Vector2(3468.9998, 426)
-scale = Vector2(0.69099414, 0.6909942)
-texture = ExtResource("3_axeyw")
+[node name="Predio_Sobrado_Varanda" type="Sprite2D" parent="Esteira/Predios"]
+position = Vector2(260.00000, 600.35484)
+scale = Vector2(1.11827957, 1.11827957)
+texture = ExtResource("fachada_sobrado_varanda")
 
-[node name="Prédio6" type="Sprite2D" parent="Esteira/Predios" unique_id=492846625]
-position = Vector2(1930, 371)
-scale = Vector2(0.69099414, 0.6909942)
-texture = ExtResource("4_355gw")
-
-[node name="Prédio15" type="Sprite2D" parent="Esteira/Predios" unique_id=1111617747]
-position = Vector2(11554.001, 431.00003)
-scale = Vector2(0.69099414, 0.6909942)
-texture = ExtResource("3_axeyw")
-
-[node name="Prédio3" type="Sprite2D" parent="Esteira/Predios" unique_id=307857340]
-position = Vector2(1383, 377.00003)
-scale = Vector2(0.617737, 0.617737)
-texture = ExtResource("5_cmf74")
+[node name="Predio_Padaria" type="Sprite2D" parent="Esteira/Predios"]
+position = Vector2(755.00000, 625.15306)
+scale = Vector2(1.19897959, 1.19897959)
+texture = ExtResource("fachada_padaria")
 
 [node name="Prédio2" type="Sprite2D" parent="Esteira/Predios" unique_id=407389850]
-position = Vector2(824, 303)
-scale = Vector2(0.69099414, 0.6909942)
+position = Vector2(1203.50000, 454.98094)
+scale = Vector2(0.46514161, 0.46514161)
 texture = ExtResource("6_h7au3")
 
-[node name="Prédio12" type="Sprite2D" parent="Esteira/Predios" unique_id=1637167031]
-position = Vector2(5660, 163)
-texture = ExtResource("4_355gw")
+[node name="Predio_Mercado" type="Sprite2D" parent="Esteira/Predios"]
+position = Vector2(1717.00000, 667.58065)
+scale = Vector2(1.29032258, 1.29032258)
+texture = ExtResource("fachada_mercado")
 
-[node name="Prédio1" type="Sprite2D" parent="Esteira/Predios" unique_id=526859364]
-position = Vector2(274, 277)
-scale = Vector2(0.69099414, 0.6909942)
-texture = ExtResource("7_7agxf")
+[node name="Predio_Residencial_Tijolos" type="Sprite2D" parent="Esteira/Predios"]
+position = Vector2(2230.00000, 430.12000)
+scale = Vector2(1.13600000, 1.13600000)
+texture = ExtResource("fachada_residencial_tijolos")
 
 [node name="Prédio5" type="Sprite2D" parent="Esteira/Predios" unique_id=2059044119]
-position = Vector2(5069, 355)
-scale = Vector2(0.6909941, 0.69099414)
+position = Vector2(2638.00000, 501.62190)
+scale = Vector2(0.40289256, 0.40289256)
 texture = ExtResource("9_mxa1e")
 
-[node name="Prédio7" type="Sprite2D" parent="Esteira/Predios" unique_id=1334203300]
-position = Vector2(15194.257, 382.65408)
-scale = Vector2(0.617737, 0.617737)
-texture = ExtResource("5_cmf74")
+[node name="Predio_Restaurante" type="Sprite2D" parent="Esteira/Predios"]
+position = Vector2(3064.00000, 614.56688)
+scale = Vector2(0.42038217, 0.42038217)
+texture = ExtResource("fachada_restaurante")
 
-[node name="Prédio8" type="Sprite2D" parent="Esteira/Predios" unique_id=623365926]
-position = Vector2(14528.102, 305.65405)
-scale = Vector2(0.69099414, 0.6909942)
-texture = ExtResource("6_h7au3")
-
-[node name="Prédio9" type="Sprite2D" parent="Esteira/Predios" unique_id=338428882]
-position = Vector2(13865.093, 276.65405)
-scale = Vector2(0.69099414, 0.6909942)
-texture = ExtResource("7_7agxf")
+[node name="Prédio6" type="Sprite2D" parent="Esteira/Predios" unique_id=492846625]
+position = Vector2(3470.00000, 504.47160)
+scale = Vector2(0.46235139, 0.46235139)
+texture = ExtResource("4_355gw")
 
 [node name="Prédio11" type="Sprite2D" parent="Esteira/Predios" unique_id=1209343767]
-position = Vector2(6425, 123)
+position = Vector2(3810.00000, 512.64563)
+scale = Vector2(0.40048544, 0.40048544)
 texture = ExtResource("10_fd16j")
 
-[node name="Prédio13" type="Sprite2D" parent="Esteira/Predios" unique_id=379579615]
-position = Vector2(7115.0005, 391)
-scale = Vector2(0.617737, 0.617737)
-texture = ExtResource("5_cmf74")
-
-[node name="Prédio10" type="Sprite2D" parent="Esteira/Predios" unique_id=976668681]
-position = Vector2(8838, 440)
-texture = ExtResource("8_mlovp")
-
-[node name="Prédio14" type="Sprite2D" parent="Esteira/Predios" unique_id=545022328]
-position = Vector2(7704.0005, 317)
-scale = Vector2(0.6909941, 0.69099414)
-texture = ExtResource("9_mxa1e")
+[node name="Prédio1" type="Sprite2D" parent="Esteira/Predios" unique_id=526859364]
+position = Vector2(4139.50000, 484.04833)
+scale = Vector2(0.39260143, 0.39260143)
+texture = ExtResource("7_7agxf")
 
 [node name="Estrada" type="Node2D" parent="Esteira" unique_id=518107670]
 position = Vector2(3.0002441, 941)
