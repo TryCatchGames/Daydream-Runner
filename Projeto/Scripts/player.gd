@@ -217,8 +217,15 @@ func _find_ready_shuriken_slot() -> int:
 
 func _get_shuriken_charge_progress() -> PackedFloat32Array:
 	var progress := PackedFloat32Array()
-	for remaining in shuriken_recharge_remaining:
-		progress.append(1.0 - clampf(remaining / SHURIKEN_RECHARGE_SECONDS, 0.0, 1.0))
+	progress.resize(shuriken_recharge_remaining.size())
+	var ready_count := progress.size() - _shuriken_recharge_queue.size()
+	for index in ready_count:
+		progress[index] = 1.0
+	if not _shuriken_recharge_queue.is_empty():
+		var remaining := shuriken_recharge_remaining[_shuriken_recharge_queue[0]]
+		var fraction := 1.0 - remaining / SHURIKEN_RECHARGE_SECONDS
+		# A carga ativa precisa permanecer abaixo de 1 mesmo após arredondar para float32.
+		progress[ready_count] = clampf(fraction, 0.0, 0.99999994)
 	return progress
 
 

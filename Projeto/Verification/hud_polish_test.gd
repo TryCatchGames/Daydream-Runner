@@ -1,7 +1,8 @@
 extends SceneTree
 ## Defina APPDATA para um diretório de teste novo e DAYDREAM_HUD_TEST_USER_DIR
 ## para o user:// desse perfil. Execute com --fixed-fps 60 e --script.
-## Acrescente -- --capture [--small ou --fullscreen] ao executar com renderização.
+## Use -- --shuriken-only para testar somente as cargas.
+## Com renderização, --capture [--small ou --fullscreen] salva capturas.
 
 const MENU := "res://Scenes/Menus/menu_principal.tscn"
 const SLOTS := "res://Scenes/Menus/selecionar_save.tscn"
@@ -46,9 +47,12 @@ func _run() -> void:
 			_prefix = "%d-" % root.size.x
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CAPTURES))
 	_crt.crt_enabled = false
-	await _test_campaign()
-	await _test_running_hud()
-	await _test_bosses()
+	if "--shuriken-only" in args:
+		await _test_shuriken_charges()
+	else:
+		await _test_campaign()
+		await _test_running_hud()
+		await _test_bosses()
 	print("POLIMENTO HUD: %d verificações, %d falhas" % [_checks, _failures])
 	quit(int(_failures > 0))
 
@@ -255,7 +259,8 @@ func _test_running_hud() -> void:
 	var shuriken: Control = stage.get_node(VITALS + "ShurikenCharges")
 	player._pending_shuriken_slot = 0
 	player.atirar()
-	_check(shuriken.visible and shuriken.get_node("Row/Charge1").progress == 0.0, "Disparo usa a carga e atualiza o HUD imediatamente")
+	_check(shuriken.visible, "HUD de shurikens visível na Fase 4")
+	_check_shuriken_progress([1.0, 1.0, 1.0, 0.0], "Disparo consome o último ícone imediatamente")
 
 	var double_points := load(PICKUPS % "DoublePoints").instantiate() as Area2D
 	double_points._collect(player)
@@ -283,8 +288,8 @@ func _test_running_hud() -> void:
 	player._update_shuriken_recharges(60.0)
 	await _frames(32)
 	_check(not powers.get_node("DoublePoints").visible and not powers.get_node("Invincibility").visible, "Renovação curta, expiração e saída das duas cartas")
-	_check(shuriken.get_node("Row/Charge1").progress == 1.0, "HUD reflete recarga completa")
-	_check(shuriken.get_node("Row/Charge1").get_child(1).color == Color("#9be6dc"), "Marca visual indica que a shuriken está disponível")
+	_check_shuriken_progress([1.0, 1.0, 1.0, 1.0], "HUD reflete recarga completa")
+	_check(shuriken.get_node("Row/Charge4").get_child(1).color == Color("#9be6dc"), "Marca visual indica que a shuriken está disponível")
 	var final_score := score.format_score()
 	player.take_damage(1)
 	_check(score.get_current_combo() == 0 and score.get_best_combo() == 20, "Melhor combo continua registrado antes da derrota")
@@ -342,6 +347,119 @@ func _test_bosses() -> void:
 			await _tap(KEY_ESCAPE)
 		await _frames(5)
 		_check(current_scene.scene_file_path == MENU and not paused, "Cancelar volta ao menu da fase %d" % phase)
+
+
+func _test_shuriken_charges() -> void:
+	await _open(PHASE % 3)
+	var player := current_scene.get_node("Player")
+	player.executar_disparo(Vector2.UP)
+	_check(not player.shooting and player._shuriken_recharge_queue.is_empty(), "Fase 3 bloqueia o disparo")
+	_check(not current_scene.get_node(VITALS + "ShurikenCharges").visible, "Fase 3 oculta as cargas")
+
+	await _open(PHASE % 5)
+	await _frames(242)
+	player = current_scene.get_node("Player")
+	_check(current_scene.get_node(VITALS + "ShurikenCharges").visible, "Fase 5 exibe as cargas")
+	_check_shuriken_progress([1.0, 1.0, 1.0, 1.0], "Fase 5 começa com quatro cargas cheias")
+
+	# Use a animação e o projétil reais, com avanço controlado da recarga.
+	player.set_physics_process(false)
+	await _fire_shuriken(player)
+	_check_shuriken_progress([1.0, 1.0, 1.0, 0.0], "Primeiro disparo consome a carga à direita")
+	await _fire_shuriken(player)
+	_check_shuriken_progress([1.0, 1.0, 0.0, 0.0], "Segundo disparo mantém as cargas cheias juntas")
+	player._update_shuriken_recharges(3.0)
+	_check_shuriken_progress([1.0, 1.0, 0.6, 0.0], "Só a primeira carga vazia progride após três segundos")
+	_crt.crt_enabled = true
+	await _capture_frame("shuriken-antes-do-disparo")
+	await _fire_shuriken(player)
+	_check_shuriken_progress([1.0, 0.6, 0.0, 0.0], "Disparo reposiciona a recarga sem perder os 60%")
+	await _capture_frame("shuriken-depois-do-disparo")
+	await _fire_shuriken(player)
+	_check_shuriken_progress([0.6, 0.0, 0.0, 0.0], "Último disparo leva a recarga ativa ao primeiro ícone")
+	player.executar_disparo(Vector2.UP)
+	_check(not player.shooting and player._pending_shuriken_slot == -1, "Tentativa com todas vazias não inicia disparo")
+
+	player._update_shuriken_recharges(1.99)
+	_check_shuriken_progress([0.998, 0.0, 0.0, 0.0], "Carga segue vazia pouco antes dos cinco segundos")
+	player._update_shuriken_recharges(player.shuriken_recharge_remaining[0] - 0.00000001)
+	_check_shuriken_progress([0.99999994, 0.0, 0.0, 0.0], "Arredondamento não marca a carga como disponível antes da hora")
+	player._update_shuriken_recharges(player.shuriken_recharge_remaining[0])
+	_check_shuriken_progress([1.0, 0.0, 0.0, 0.0], "Primeira carga termina aos cinco segundos")
+	var first_icon := current_scene.get_node(VITALS + "ShurikenCharges/Row/Charge1") as Control
+	_check(first_icon.modulate.r > 1.0, "Pulso de recuperação aparece no primeiro ícone")
+	player.shuriken_state_changed.connect(
+		func(_unlocked: bool, _progress: PackedFloat32Array) -> void:
+			_check(first_icon.modulate.r < 1.0, "Pulso de consumo substitui o de recuperação no disparo")
+			_check_shuriken_progress([0.0, 0.0, 0.0, 0.0], "Disparo após recuperar a primeira carga esvazia o ícone no mesmo quadro"),
+		CONNECT_ONE_SHOT
+	)
+	await _fire_shuriken(player)
+	await _frames(15)
+	_check(first_icon.modulate == Color.WHITE, "Pulso de consumo termina sem restaurar o estado anterior")
+	_check_shuriken_progress([0.0, 0.0, 0.0, 0.0], "Preenchimento continua vazio após o pulso")
+
+	var expected := [0.0, 0.0, 0.0, 0.0]
+	for index in expected.size():
+		player._update_shuriken_recharges(2.5)
+		expected[index] = 0.5
+		_check_shuriken_progress(expected, "Somente a carga %d está pela metade" % (index + 1))
+		player._update_shuriken_recharges(2.5)
+		expected[index] = 1.0
+		_check_shuriken_progress(expected, "Carga %d termina após cinco segundos" % (index + 1))
+
+	await _fire_shuriken(player)
+	player.set_physics_process(true)
+	await _frames(15)
+	await _tap(KEY_ESCAPE)
+	var remaining: float = player.shuriken_recharge_remaining[0]
+	await _frames(15)
+	_check(paused and remaining > 0.0 and player.shuriken_recharge_remaining[0] == remaining, "Recarga congela durante a pausa")
+	await _tap(KEY_ESCAPE)
+	await _frames(15)
+	_check(not paused and player.shuriken_recharge_remaining[0] < remaining, "Recarga continua após retomar")
+	player.die()
+	await _frames(37)
+	_check(current_scene.get_node(GAME_OVER).visible, "Derrota durante a recarga abre o Game Over")
+	await _tap(KEY_ENTER)
+	await _frames(7)
+	_check_shuriken_progress([1.0, 1.0, 1.0, 1.0], "Reinício da Fase 5 restaura as quatro cargas")
+
+	player = current_scene.get_node("Player")
+	player.executar_disparo(Vector2.UP)
+	_check(player.shooting and not player.shuriken_spawned, "Lançamento aguarda o quadro do projétil")
+	player.start_exit_run()
+	await _frames(12)
+	_check(player._shuriken_recharge_queue.is_empty(), "Interrupção antes do projétil não consome carga")
+	await _open(MENU)
+
+
+func _fire_shuriken(player: Node) -> void:
+	var queued_before: int = player._shuriken_recharge_queue.size()
+	player.executar_disparo(Vector2.UP)
+	var started: bool = player.shooting and not player.shuriken_spawned
+	await _frames(1)
+	for frame in 45:
+		if not player.shooting:
+			break
+		await process_frame
+	_check(
+		started and player.shuriken_spawned and not player.shooting
+		and player._shuriken_recharge_queue.size() == queued_before + 1,
+		"Animação conclui com lançamento efetivo e consome exatamente uma carga"
+	)
+
+
+func _check_shuriken_progress(expected: Array, description: String) -> void:
+	var row := current_scene.get_node(VITALS + "ShurikenCharges/Row")
+	var matches := true
+	for index in expected.size():
+		var indicator := row.get_node("Charge%d" % (index + 1))
+		var progress: float = indicator.progress
+		var mark := indicator.get_child(1) as ColorRect
+		var color := Color("#9be6dc") if expected[index] == 1.0 else Color("#554965")
+		matches = matches and is_equal_approx(progress, expected[index]) and mark.color == color
+	_check(matches, description)
 
 
 func _snapshot_slots() -> Array[String]:
