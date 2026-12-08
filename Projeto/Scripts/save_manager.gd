@@ -21,6 +21,7 @@ var last_completed_stage := 0
 var last_completed_score := 0
 
 var _active_slot_data: Dictionary = {}
+var _temporary_campaign := false
 var _stage_rankings: Dictionary = {}
 var _ranking_load_error: Error = OK
 
@@ -35,6 +36,7 @@ func _ready() -> void:
 func select_slot(slot_id: int) -> bool:
 	if not _valid_slot_id(slot_id):
 		return false
+	_temporary_campaign = false
 	active_slot_id = slot_id
 	_active_slot_data = get_slot_data(slot_id)
 	_sync_compatibility_state()
@@ -43,9 +45,20 @@ func select_slot(slot_id: int) -> bool:
 
 
 func clear_active_slot() -> void:
+	_temporary_campaign = false
 	active_slot_id = 0
 	_clear_active_slot_state()
 	active_slot_changed.emit(0)
+
+
+func start_temporary_campaign() -> void:
+	clear_active_slot()
+	_temporary_campaign = true
+
+
+func end_temporary_campaign() -> void:
+	if _temporary_campaign:
+		clear_active_slot()
 
 
 func get_slot_data(slot_id: int) -> Dictionary:
@@ -122,8 +135,6 @@ func on_stage_started(stage_number: int) -> Error:
 func on_stage_completed(stage_number: int, stage_score: int) -> void:
 	var safe_stage := clampi(stage_number, 1, TOTAL_STAGES)
 	var safe_score := maxi(stage_score, 0)
-	last_completed_stage = safe_stage
-	last_completed_score = safe_score
 	if active_slot_id > 0:
 		var data := get_slot_data(active_slot_id)
 		data["has_data"] = true
@@ -140,6 +151,14 @@ func on_stage_completed(stage_number: int, stage_score: int) -> void:
 			_sync_compatibility_state()
 		else:
 			push_error("Não foi possível salvar o slot %d: %s" % [active_slot_id, error_string(error)])
+	elif _temporary_campaign:
+		_active_slot_data["max_unlocked_stage"] = maxi(
+			int(_active_slot_data["max_unlocked_stage"]), mini(safe_stage + 1, TOTAL_STAGES)
+		)
+		if safe_stage == TOTAL_STAGES:
+			_active_slot_data["completed_game"] = true
+		_sync_compatibility_state(false)
+		stage_scores[safe_stage] = safe_score
 	last_completed_stage = safe_stage
 	last_completed_score = safe_score
 
@@ -220,7 +239,7 @@ func _clear_active_slot_state() -> void:
 	last_completed_score = 0
 
 
-func _sync_compatibility_state() -> void:
+func _sync_compatibility_state(reset_attempt_data := true) -> void:
 	highest_unlocked_stage = int(_active_slot_data.get("max_unlocked_stage", 1))
 	completed_stages.clear()
 	for stage_number in range(1, highest_unlocked_stage):
@@ -229,9 +248,10 @@ func _sync_compatibility_state() -> void:
 		if not completed_stages.has(TOTAL_STAGES):
 			completed_stages.append(TOTAL_STAGES)
 	shuriken_unlocked = completed_stages.has(3) or bool(_active_slot_data.get("completed_game", false))
-	stage_scores.clear()
-	last_completed_stage = 0
-	last_completed_score = 0
+	if reset_attempt_data:
+		stage_scores.clear()
+		last_completed_stage = 0
+		last_completed_score = 0
 
 
 func _load_global_ranking() -> void:

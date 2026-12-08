@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/hud_notice.gd" id="notice"]
+[ext_resource type="Script" path="res://Scripts/hud_frame.gd" id="frame"]
+[ext_resource type="Theme" path="res://Scenes/Menus/Arcade/gameplay_theme.tres" id="theme"]
+
+[node name="Notice" type="CenterContainer"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -310.0
+offset_top = 97.0
+offset_right = 310.0
+offset_bottom = 133.0
+grow_horizontal = 2
+mouse_filter = 2
+texture_filter = 1
+theme = ExtResource("theme")
+script = ExtResource("notice")
+
+[node name="Frame" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+script = ExtResource("frame")
+
+[node name="Row" type="HBoxContainer" parent="Frame"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Frame/Row"]
+custom_minimum_size = Vector2(23, 22)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="RichTextLabel" parent="Frame/Row"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_vertical = 4
+theme_override_colors/default_color = Color(1, 0.953, 0.894, 1)
+theme_override_colors/font_shadow_color = Color(0.036, 0.026, 0.066, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 0

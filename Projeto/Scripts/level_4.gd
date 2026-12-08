@@ -26,7 +26,7 @@ const ALTURAS_INIMIGOS := [450, 350, 510, 405]
 
 @onready var esteira := $Esteira
 @onready var player := $Player
-@onready var aviso: Label = $Interface/Aviso
+@onready var aviso: HudNotice = $Interface/Aviso
 @onready var popup_shuriken: Control = $Interface/ShurikenPopup
 @onready var percurso := $Esteira/Percurso
 @onready var casa := $Esteira/EventosVisuais/Casa
@@ -59,7 +59,6 @@ var rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	SaveManager.on_stage_started(4)
 	player.died.connect(_derrota)
-	$Interface/Reiniciar.pressed.connect(_reiniciar)
 	percurso.esquina_alcancada.connect(_ao_chegar_na_esquina)
 	gerenciador_carros.time_until_traffic_stop = _tempo_ate_destino
 	casa.position.x = percurso.linha_de_parada + percurso.ultima_parada + rua_de_casa.corrida * esteira.CAR_SPEED
@@ -220,19 +219,21 @@ func _atualizar_aviso() -> void:
 	if em_batalha:
 		var segundos := ceili(restante)
 		var minutos := int(segundos / 60.0)
-		aviso.text = "SEMÁFORO %d   %02d:%02d" % [percurso.paradas.find(esquina_atual) + 1, minutos, segundos % 60]
+		aviso.report("SEMÁFORO %d   %02d:%02d" % [percurso.paradas.find(esquina_atual) + 1, minutos, segundos % 60], segundos)
 	elif indice == trechos.size() - 1:
-		aviso.text = "CHEGANDO EM CASA"
+		aviso.report("CHEGANDO EM CASA")
 	elif restante <= 3:
-		aviso.text = "SEMÁFORO À FRENTE"
+		aviso.report("SEMÁFORO À FRENTE")
 	else:
-		aviso.text = ["A VOLTA PARA CASA", "AVENIDA COMERCIAL", "BAIRRO RESIDENCIAL"][indice]
+		aviso.report(["A VOLTA PARA CASA", "AVENIDA COMERCIAL", "BAIRRO RESIDENCIAL"][indice])
 
 func _limpar(grupo: Node) -> void:
 	for item in grupo.get_children():
 		item.queue_free()
 
 func _derrota() -> void:
+	if encerrada:
+		return
 	encerrada = true
 	score.finish()
 	gerenciador_carros.stop_spawning()
@@ -240,18 +241,12 @@ func _derrota() -> void:
 	_limpar(trafego)
 	_limpar(inimigos)
 	_limpar(coletas)
-	aviso.show()
-	aviso.text = "FIM DA CORRIDA   %05d" % $HUD/ScoreSystem.get_score()
-	$Interface/Reiniciar.show()
-	$Interface/Reiniciar.grab_focus()
+	aviso.hide()
+	popup_shuriken.hide()
+	$HUD/GameOver.present(score, true)
 
 func _reiniciar() -> void:
 	get_tree().reload_current_scene()
-
-func _unhandled_input(event: InputEvent) -> void:
-	if $Interface/Reiniciar.visible and event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		get_tree().change_scene_to_file(MENU)
 
 func _concluir() -> void:
 	if encerrada:
@@ -269,7 +264,7 @@ func _concluir() -> void:
 	_limpar(coletas)
 	_desacelerar_esteira()
 	aviso.show()
-	aviso.text = "CHEGANDO EM CASA"
+	aviso.report("CHEGANDO EM CASA")
 	await player.left_screen_after_finish
 	aviso.hide()
 	$HUD.hide()

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/shuriken_charges_hud.gd" id="charges"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/shuriken_indicator.tscn" id="indicator"]
+[ext_resource type="Theme" path="res://Scenes/Menus/Arcade/gameplay_theme.tres" id="theme"]
+
+[node name="ShurikenCharges" type="MarginContainer"]
+visible = false
+size_flags_horizontal = 0
+texture_filter = 1
+mouse_filter = 2
+theme = ExtResource("theme")
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_bottom = 6
+script = ExtResource("charges")
+accent = Color(0.62, 0.76, 0.88, 1)
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.83, 0.88, 0.95, 1)
+theme_override_font_sizes/font_size = 9
+text = "SHURIKEN"
+
+[node name="Charge1" parent="Row" instance=ExtResource("indicator")]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+
+[node name="Charge2" parent="Row" instance=ExtResource("indicator")]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+
+[node name="Charge3" parent="Row" instance=ExtResource("indicator")]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+
+[node name="Charge4" parent="Row" instance=ExtResource("indicator")]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2

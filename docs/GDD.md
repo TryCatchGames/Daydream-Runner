@@ -138,11 +138,13 @@ Esclarecimento da equipe em **10/11/2026**: a única cena de fase atualmente des
 
 **Revisão de progressão em 02/12/2026:** ao terminar as etapas do tutorial e chegar ao fim do percurso, a Fase 1 registra sua pontuação no `SaveManager` e segue para a Fase 2. A conclusão da Fase 2 registra sua pontuação e segue para [Level_3.tscn](../Projeto/Scenes/Fases/Level_3.tscn); a vitória da Fase 3 já registra seu resultado e segue para a Fase 4. Naquela revisão, a Fase 4 voltava ao menu até que existisse uma cena própria para a Fase 5.
 
-**Revisão da equipe em 02/12/2026 — entrada e arsenal:** o botão “Jogar” do menu principal inicia a [Fase 2](../Projeto/Scenes/Fases/Level_2.tscn), sem iniciar o tutorial da Fase 1. A shuriken continua sendo obtida ao vencer o chefe da Fase 3 e fica disponível a partir da Fase 4; não pode ser usada durante a batalha da Fase 3.
+**Revisão da equipe em 02/12/2026 — arsenal:** a shuriken é obtida ao vencer o chefe da Fase 3 e fica disponível a partir da Fase 4. Seu uso durante a batalha da Fase 3 fica bloqueado.
 
 **Revisão confirmada pela equipe em 08/12/2026 — Portador da Morte:** o chefe da Fase 3 fica imune a dano por 0,5 segundo após receber dois ataques. Golpes durante a janela de imunidade são ignorados.
 
-**Divergência de implementação verificada em 08/12/2026.** No fluxo atual, [Jogar e Carregar](../Projeto/Scripts/menu_principal.gd) abrem os [locais de salvamento](../Projeto/Scripts/selecionar_save.gd). Um slot vazio inicia a Fase 1 e um slot ocupado abre sua fase atual. Esse fluxo já existia antes do rework dos menus e foi exercitado com saves isolados na Godot.
+**Revisão confirmada no pedido de polimento de 08/12/2026.** [Jogar](../Projeto/Scripts/menu_principal.gd) abre diretamente o Tutorial e inicia uma campanha temporária. A progressão e os pontos da campanha ficam em memória até o retorno ao menu. Pontuações de vitórias ainda podem ser registradas explicitamente no ranking conforme as regras de resultados. [Carregar](../Projeto/Scripts/selecionar_save.gd) abre os três slots. Um slot vazio inicia o Tutorial e um slot ocupado abre sua fase atual.
+
+**HUD e derrota, revisão confirmada no pedido de polimento de 08/12/2026.** O HUD usa o combo de esquivas como referência visual. Vida, shurikens e efeitos ficam à esquerda, avisos e nome da fase ao centro, e placar e combo à direita. Apenas os corações disponíveis flutuam. A tela de derrota mantém o cenário visível e apresenta o total da tentativa e, nas fases de corrida com combo, a melhor sequência de esquivas. A partir dela é possível tentar novamente ou voltar ao menu. O ranking continua reservado aos fluxos de vitória.
 
 **Escopo técnico confirmado pelo pedido da equipe em 13/11/2026:** substituir o comprimento fixo do looping da `Level_1` por camadas visuais reutilizáveis com limites automáticos, incluindo estrada, prédios e fundo, preservando a relação de velocidades existente. A repetição visual deve permanecer independente de cruzamentos e eventos de progressão, com objetos de gameplay fora das faixas repetíveis. A organização e o fluxo de edição estão em [Loop visual dos cenários](SCENERY_LOOP.md).
 

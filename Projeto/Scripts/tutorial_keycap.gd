@@ -43,13 +43,12 @@ static func create(label_text: String, width: float = 0.0) -> PanelContainer:
 	var content_width := maxf(width, maxf(58.0, label_text.length() * 12.0 + 26.0))
 	cap.custom_minimum_size = Vector2(content_width, 48.0)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("343942")
-	style.border_color = Color("aeb7c7")
+	style.bg_color = Color("2c223a")
+	style.border_color = Color("ae7f9e")
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(5)
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.8)
-	style.shadow_size = 5
-	style.shadow_offset = Vector2(0.0, 4.0)
+	style.shadow_color = Color("#090712d9")
+	style.shadow_size = 3
+	style.shadow_offset = Vector2(1.0, 3.0)
 	style.content_margin_left = 7.0
 	style.content_margin_top = 5.0
 	style.content_margin_right = 7.0

@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/game_over.gd" id="game_over"]
+[ext_resource type="Theme" path="res://Scenes/Menus/Arcade/menu_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://Scripts/hud_frame.gd" id="frame"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_button.tscn" id="button"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/empty_heart.png" id="heart"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/jogar.png" id="play"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Arcade/porta.png" id="door"]
+
+[node name="GameOver" type="CanvasLayer"]
+process_mode = 3
+layer = 21
+visible = false
+script = ExtResource("game_over")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.035, 0.025, 0.08, 0.65)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture_filter = 1
+theme = ExtResource("theme")
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(432, 0)
+layout_mode = 2
+
+[node name="Contents" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Medallion" type="MarginContainer" parent="Center/Panel/Contents"]
+custom_minimum_size = Vector2(59, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_right = 7
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 4
+script = ExtResource("frame")
+accent = Color(1, 0.56, 0.66, 1)
+surface = Color(0.22, 0.12, 0.22, 1)
+
+[node name="Heart" type="TextureRect" parent="Center/Panel/Contents/Medallion"]
+layout_mode = 2
+mouse_filter = 2
+self_modulate = Color(1.3, 1.09, 1.25, 1)
+texture = ExtResource("heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Center/Panel/Contents"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.77, 1)
+theme_override_colors/font_shadow_color = Color(0.40, 0.19, 0.31, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 23
+text = "FIM DA CORRIDA"
+horizontal_alignment = 1
+
+[node name="Stats" type="MarginContainer" parent="Center/Panel/Contents"]
+layout_mode = 2
+theme_override_constants/margin_left = 13
+theme_override_constants/margin_right = 13
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_bottom = 12
+script = ExtResource("frame")
+accent = Color(0.68, 0.47, 0.57, 1)
+surface = Color(0.075, 0.05, 0.12, 1)
+
+[node name="Values" type="VBoxContainer" parent="Center/Panel/Contents/Stats"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="ScoreLabel" type="Label" parent="Center/Panel/Contents/Stats/Values"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.73, 0.84, 1)
+theme_override_font_sizes/font_size = 10
+text = "PONTUAÇÃO FINAL"
+horizontal_alignment = 1
+
+[node name="Score" type="Label" parent="Center/Panel/Contents/Stats/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.52, 1)
+theme_override_font_sizes/font_size = 26
+text = "00000"
+horizontal_alignment = 1
+
+[node name="BestCombo" type="Label" parent="Center/Panel/Contents/Stats/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.91, 0.84, 1)
+theme_override_font_sizes/font_size = 11
+text = "MELHOR COMBO  00"
+horizontal_alignment = 1
+
+[node name="Retry" parent="Center/Panel/Contents" instance=ExtResource("button")]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.55, 1)
+theme_override_font_sizes/font_size = 15
+text = "TENTAR DE NOVO"
+icon = ExtResource("play")
+focus_neighbor_top = NodePath("../Menu")
+focus_neighbor_bottom = NodePath("../Menu")
+accent_color = Color(1, 0.77, 0.48, 1)
+
+[node name="Menu" parent="Center/Panel/Contents" instance=ExtResource("button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "VOLTAR AO MENU"
+icon = ExtResource("door")
+focus_neighbor_top = NodePath("../Retry")
+focus_neighbor_bottom = NodePath("../Retry")
+accent_color = Color(0.81, 0.61, 0.73, 1)

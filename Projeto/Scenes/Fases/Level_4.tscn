@@ -15,7 +15,6 @@
 [ext_resource type="Texture2D" uid="uid://bggfss532ua4l" path="res://Sprites/cenario/Fachadas/Jardim_Mureta.png" id="fachada_jardim_mureta"]
 [ext_resource type="Texture2D" uid="uid://b4jqaqxbefirr" path="res://Sprites/cenario/Fachadas/Predio_Sobrado_Ecletico.png" id="fachada_sobrado_ecletico"]
 [ext_resource type="Texture2D" uid="uid://cs6ldqc4leq6c" path="res://Sprites/cenario/Fachadas/Predio_Sobrado_Varanda.png" id="fachada_sobrado_varanda"]
-[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
 [ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="ground_melee"]
 [ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="ground_ranged"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
@@ -41,6 +40,8 @@
 [ext_resource type="PackedScene" path="res://Scenes/Menus/tutorial_info_popup.tscn" id="shuriken_popup"]
 [ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
 [ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/volta_casa.tres" id="stage_icon"]
 
 [sub_resource type="Resource" id="trecho0"]
 resource_name = "Saída da escola"
@@ -267,12 +268,14 @@ shuriken_enabled = true
 
 [node name="HUD" parent="." unique_id=1257583012 instance=ExtResource("hud")]
 
+[node name="PhaseHeader" parent="HUD" index="2"]
+text = "A VOLTA PARA CASA"
+icon = ExtResource("stage_icon")
+accent = Color(1, 0.78, 0.55, 1)
+
 [node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1257583012, 723870440) index="0" unique_id=2056332452 instance=ExtResource("indicador")]
 visible = false
 layout_mode = 0
-
-[node name="ShurikenCharges" parent="HUD" index="2"]
-visible = true
 
 [node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=1537005648 node_paths=PackedStringArray("jogador", "indicador")]
 process_physics_priority = 2
@@ -283,26 +286,10 @@ indicador = NodePath("../HUD/PortadoCarro/OffscreenIndicator")
 [node name="Interface" type="CanvasLayer" parent="." unique_id=625212386]
 layer = 2
 
-[node name="Aviso" type="Label" parent="Interface" unique_id=1285382909]
-offset_left = 340.0
-offset_top = 56.0
-offset_right = 940.0
-offset_bottom = 82.0
-theme_override_colors/font_outline_color = Color(0.17, 0.11, 0.15, 1)
-theme_override_constants/outline_size = 6
-theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 15
+[node name="Aviso" parent="Interface" unique_id=1285382909 instance=ExtResource("hud_notice")]
 text = "A VOLTA PARA CASA"
-horizontal_alignment = 1
-
-[node name="Reiniciar" type="Button" parent="Interface" unique_id=50325397]
-visible = false
-offset_left = 480.0
-offset_top = 326.0
-offset_right = 800.0
-offset_bottom = 386.0
-theme_override_fonts/font = ExtResource("font")
-text = "TENTAR DE NOVO"
+accent = Color(1, 0.78, 0.55, 1)
+suppressed_text = "A VOLTA PARA CASA"
 
 [node name="ShurikenPopup" parent="Interface" unique_id=1354518973 instance=ExtResource("shuriken_popup")]
 

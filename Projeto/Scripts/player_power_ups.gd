@@ -2,6 +2,8 @@ class_name PlayerPowerUps
 extends Node2D
 ## Efeitos locais ao jogador; a vida e a pontuação continuam nos sistemas existentes.
 
+signal timed_effect_started(effect: StringName, duration: float)
+
 @export_range(0, 20, 1, "or_greater") var max_extra_hearts := 3
 var double_points_remaining := 0.0
 var invincibility_remaining := 0.0
@@ -38,9 +40,11 @@ func _physics_process(delta: float) -> void:
 
 func activate_double_points(duration: float) -> void:
 	double_points_remaining = maxf(duration, 0.0)
+	timed_effect_started.emit(&"double_points", double_points_remaining)
 
 func activate_invincibility(duration: float) -> void:
 	invincibility_remaining = maxf(duration, 0.0)
+	timed_effect_started.emit(&"invincibility", invincibility_remaining)
 	queue_redraw()
 
 func is_invincible() -> bool:

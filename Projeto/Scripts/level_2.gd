@@ -45,8 +45,7 @@ const AVISO_CHEGADA := "CHEGANDO À ESCOLA"
 @onready var esteira := $Esteira
 @onready var percurso := $Esteira/Percurso
 @onready var player = $Player
-@onready var aviso: Label = $Interface/Aviso
-@onready var reiniciar: Button = $Interface/Reiniciar
+@onready var aviso: HudNotice = $Interface/Aviso
 @onready var score: ScoreSystem = $HUD/ScoreSystem
 @onready var trafego: Node2D = $Trafego
 @onready var gerenciador_carros: CarSpawnManagerScript = $CarSpawnManager
@@ -78,7 +77,6 @@ func _ready() -> void:
 	SaveManager.on_stage_started(2)
 	rng.randomize()
 	player.died.connect(_derrota)
-	reiniciar.pressed.connect(_reiniciar)
 	percurso.esquina_alcancada.connect(_ao_chegar_na_esquina)
 	gerenciador_carros.time_until_traffic_stop = _tempo_ate_destino
 	aviso.text = "IDA À ESCOLA"
@@ -336,14 +334,14 @@ func add_battle_time(seconds: float) -> void:
 func _atualizar_aviso() -> void:
 	if em_batalha:
 		var segundos := ceili(maxf(restante, 0.0))
-		aviso.text = "SEMÁFORO   %02d:%02d   ELIMINE O MÁXIMO" % [
+		aviso.report("SEMÁFORO   %02d:%02d   ELIMINE O MÁXIMO" % [
 			segundos / 60,
 			segundos % 60,
-		]
+		], segundos)
 	elif em_reta_final:
-		aviso.text = AVISO_CHEGADA
+		aviso.report(AVISO_CHEGADA)
 	else:
-		aviso.text = "IDA À ESCOLA"
+		aviso.report("IDA À ESCOLA")
 
 
 func _concluir() -> void:
@@ -360,7 +358,7 @@ func _concluir() -> void:
 	_limpar(inimigos)
 	_limpar(coletas)
 	_desacelerar_esteira()
-	aviso.text = AVISO_CHEGADA
+	aviso.report(AVISO_CHEGADA)
 	await saida_concluida
 	aviso.hide()
 	$HUD.hide()
@@ -430,19 +428,12 @@ func _derrota() -> void:
 	_limpar(trafego)
 	_limpar(inimigos)
 	_limpar(coletas)
-	aviso.text = "FIM DA CORRIDA   %05d" % score.get_score()
-	reiniciar.show()
-	reiniciar.grab_focus()
+	aviso.hide()
+	$HUD/GameOver.present(score, true)
 
 
 func _reiniciar() -> void:
 	get_tree().reload_current_scene()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if reiniciar.visible and event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		get_tree().change_scene_to_file(MENU)
 
 
 func _continuar() -> void:

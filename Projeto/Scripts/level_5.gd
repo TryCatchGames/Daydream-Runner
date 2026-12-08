@@ -18,7 +18,6 @@ const MENU := "res://Scenes/Menus/menu_principal.tscn"
 @onready var camera: Camera2D = $Camera2D
 @onready var score: ScoreSystem = $HUD/ScoreSystem
 @onready var boss_health: ProgressBar = $BossHUD/Health
-@onready var defeat_screen: Control = $Interface/Defeat
 @onready var boss_intro = $BossHUD/Intro
 
 var _ended := false
@@ -47,8 +46,6 @@ func _ready() -> void:
 	boss.phase_transition_impact.connect(_on_boss_phase_transition_impact)
 	player.health_changed.connect(_on_player_health_changed)
 	player.died.connect(_on_defeat)
-	%Retry.pressed.connect(_retry)
-	%Menu.pressed.connect(_return_to_menu)
 	boss_intro.modulate.a = 1.0
 	boss_intro.show()
 	var tween = create_tween()
@@ -172,15 +169,7 @@ func _on_defeat() -> void:
 	score.finish()
 	boss.stop_battle()
 	$BossHUD.hide()
-	%DefeatScore.text = "PONTUAÇÃO %05d" % score.get_score()
-	defeat_screen.show()
-	%Retry.grab_focus()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if defeat_screen.visible and event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		_return_to_menu()
+	$HUD/GameOver.present(score, false)
 
 
 func _retry() -> void:

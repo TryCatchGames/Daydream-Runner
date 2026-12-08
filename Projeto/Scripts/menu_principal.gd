@@ -3,6 +3,7 @@ extends Control
 @export var terminou: bool = false
 
 const SAVES := "res://Scenes/Menus/selecionar_save.tscn"
+const FIRST_STAGE := "res://Scenes/Fases/Level_1.tscn"
 const EXTRAS := "res://Scenes/Menus/extras.tscn"
 const MENU_SPEAKER := preload("res://Sprites/HUD/menu_speaker.png")
 const MENU_SPEAKER_MUTED := preload("res://Sprites/HUD/menu_speaker_muted.png")
@@ -14,7 +15,8 @@ const MENU_CRT_OFF := preload("res://Sprites/HUD/menu_crt_off.png")
 
 
 func _ready() -> void:
-	$Jogar.pressed.connect(_open_saves)
+	SaveManager.end_temporary_campaign()
+	$Jogar.pressed.connect(_start_game)
 	$CarregarJogo.pressed.connect(_open_saves)
 	$Extras.pressed.connect(_open_extras)
 	$Sair.pressed.connect(get_tree().quit)
@@ -49,6 +51,14 @@ func _update_crt_button() -> void:
 
 func _open_saves() -> void:
 	get_tree().change_scene_to_file(SAVES)
+
+
+func _start_game() -> void:
+	SaveManager.start_temporary_campaign()
+	var error := get_tree().change_scene_to_file(FIRST_STAGE)
+	if error != OK:
+		SaveManager.clear_active_slot()
+		push_error("Não foi possível abrir o Tutorial: %s" % error_string(error))
 
 
 func _open_extras() -> void:

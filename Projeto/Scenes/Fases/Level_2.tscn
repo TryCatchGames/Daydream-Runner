@@ -17,7 +17,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraTime.tscn" id="extra_time"]
 [ext_resource type="PackedScene" uid="uid://cbti0f2hn0ne4" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
 [ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="flying_enemy"]
-[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
@@ -32,6 +31,8 @@
 [ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="route_script"]
 [ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="skeleton_enemy"]
 [ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/ida_escola.tres" id="stage_icon"]
 
 [sub_resource type="Gradient" id="SkyGradient"]
 colors = PackedColorArray(0.46, 0.76, 0.94, 1, 0.76, 0.87, 0.97, 1)
@@ -168,6 +169,11 @@ scale = Vector2(2.4, 2.4)
 
 [node name="HUD" parent="." unique_id=243049962 instance=ExtResource("hud")]
 
+[node name="PhaseHeader" parent="HUD" index="2"]
+text = "IDA À ESCOLA"
+icon = ExtResource("stage_icon")
+accent = Color(0.56, 0.88, 0.75, 1)
+
 [node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(243049962, 723870440) index="0" unique_id=1531661008 instance=ExtResource("indicador")]
 visible = false
 layout_mode = 0
@@ -181,26 +187,10 @@ detectar_sprite_no_viewport = true
 [node name="Interface" type="CanvasLayer" parent="." unique_id=459886768]
 layer = 2
 
-[node name="Aviso" type="Label" parent="Interface" unique_id=745637540]
-offset_left = 220.0
-offset_top = 54.0
-offset_right = 1060.0
-offset_bottom = 82.0
-theme_override_colors/font_outline_color = Color(0.17, 0.11, 0.15, 1)
-theme_override_constants/outline_size = 6
-theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 14
+[node name="Aviso" parent="Interface" unique_id=745637540 instance=ExtResource("hud_notice")]
 text = "IDA À ESCOLA"
-horizontal_alignment = 1
-
-[node name="Reiniciar" type="Button" parent="Interface" unique_id=1224509045]
-visible = false
-offset_left = 480.0
-offset_top = 326.0
-offset_right = 800.0
-offset_bottom = 386.0
-theme_override_fonts/font = ExtResource("font")
-text = "TENTAR DE NOVO"
+accent = Color(0.56, 0.88, 0.75, 1)
+suppressed_text = "IDA À ESCOLA"
 
 [node name="Musica" type="AudioStreamPlayer" parent="." unique_id=1837633939 groups=["campaign_music"]]
 process_mode = 3

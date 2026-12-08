@@ -2,6 +2,7 @@ extends Control
 
 const TutorialKeycap := preload("res://Scripts/tutorial_keycap.gd")
 const FONT := preload("res://Sprites/Fonts/PressStart2P-Regular.ttf")
+const ARCADE_THEME := preload("res://Scenes/Menus/Arcade/menu_theme.tres")
 const PLAYER_IMAGE := preload("res://Sprites/frames/Kunai-Idle/01kunai.png")
 const ENEMY_ATLAS := preload("res://Sprites/frames/FlyingForestEnemies/Enemy3/Enemy3-No-Movement-In-Animation/Enemy3No-Move-Idle.png")
 
@@ -30,16 +31,8 @@ func _build_popup() -> void:
 	panel.offset_right = 430.0
 	panel.offset_bottom = 280.0
 	panel.custom_minimum_size = Vector2(860.0, 560.0)
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color("24243b")
-	panel_style.border_color = Color("f2c66d")
-	panel_style.set_border_width_all(4)
-	panel_style.set_corner_radius_all(10)
-	panel_style.content_margin_left = 30.0
-	panel_style.content_margin_top = 22.0
-	panel_style.content_margin_right = 30.0
-	panel_style.content_margin_bottom = 24.0
-	panel.add_theme_stylebox_override("panel", panel_style)
+	panel.theme = ARCADE_THEME
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(panel)
 
 	var content := VBoxContainer.new()
@@ -89,18 +82,12 @@ func _build_popup() -> void:
 
 
 func _build_battle_illustration() -> Control:
-	var frame := PanelContainer.new()
+	var frame := HudFrame.new()
 	frame.custom_minimum_size = Vector2(0.0, 164.0)
-	var frame_style := StyleBoxFlat.new()
-	frame_style.bg_color = Color("203a49")
-	frame_style.border_color = Color("648d9b")
-	frame_style.set_border_width_all(2)
-	frame_style.set_corner_radius_all(8)
-	frame_style.content_margin_left = 22.0
-	frame_style.content_margin_top = 10.0
-	frame_style.content_margin_right = 22.0
-	frame_style.content_margin_bottom = 10.0
-	frame.add_theme_stylebox_override("panel", frame_style)
+	frame.surface = Color("#161224")
+	frame.accent = Color("#82baae")
+	frame.add_theme_constant_override("margin_top", 10)
+	frame.add_theme_constant_override("margin_bottom", 10)
 
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER

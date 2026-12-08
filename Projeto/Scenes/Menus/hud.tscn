@@ -1,17 +1,18 @@
 [gd_scene format=3 uid="uid://ckbgh8s8nv5gi"]
 
 [ext_resource type="Texture2D" uid="uid://bq7l6ojp3qcrw" path="res://Sprites/HUD/Porta_do_carro.png" id="1_fccik"]
-[ext_resource type="Script" uid="uid://bwwaivygjipec" path="res://Scripts/vida.gd" id="2_bjfho"]
 [ext_resource type="Script" uid="uid://dthgpcqpcd70g" path="res://Scripts/score_system.gd" id="3_score"]
 [ext_resource type="Script" uid="uid://cldaqp744vdpx" path="res://Scripts/score_source.gd" id="4_source"]
-[ext_resource type="Script" uid="uid://bbukqeceeikso" path="res://Scripts/score_hud.gd" id="5_display"]
-[ext_resource type="Texture2D" uid="uid://vukebchv02p5" path="res://Sprites/HUD/score_panel.png" id="6_panel"]
-[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="7_font"]
-
+[ext_resource type="PackedScene" path="res://Scenes/Menus/score_hud.tscn" id="score"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/life_hud.tscn" id="life"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="notice"]
 [ext_resource type="Script" path="res://Scripts/power_up_hud.gd" id="power_status"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/power_up_card.tscn" id="power_card"]
+[ext_resource type="Texture2D" path="res://Sprites/PowerUps/double_points.png" id="double"]
+[ext_resource type="Texture2D" path="res://Sprites/PowerUps/invincibility.png" id="invincible"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/pause_menu.tscn" id="pause_menu"]
-[ext_resource type="PackedScene" path="res://Scenes/Menus/shuriken_indicator.tscn" id="shuriken_indicator"]
-[ext_resource type="Script" path="res://Scripts/shuriken_charges_hud.gd" id="shuriken_hud"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/game_over.tscn" id="game_over"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/shuriken_charges_hud.tscn" id="shuriken_hud"]
 [ext_resource type="Script" path="res://Scripts/dodge_combo_rules.gd" id="combo_rules"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/dodge_combo_hud.tscn" id="combo_hud"]
 
@@ -34,97 +35,65 @@ offset_left = -61.0
 offset_top = -13.0
 offset_right = 1602.0
 offset_bottom = 1209.0
+mouse_filter = 2
 texture = ExtResource("1_fccik")
 expand_mode = 1
 
-[node name="Vida" type="HBoxContainer" parent="." unique_id=1195537700]
-offset_left = 50.0
-offset_top = 50.0
-offset_right = 90.0
-offset_bottom = 90.0
-script = ExtResource("2_bjfho")
-heart_size = Vector2(80, 80)
+[node name="Vitals" type="VBoxContainer" parent="."]
+offset_left = 54.0
+offset_top = 54.0
+offset_right = 250.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_constants/separation = 6
 
-[node name="ShurikenCharges" type="HBoxContainer" parent="."]
+[node name="Vida" parent="Vitals" instance=ExtResource("life")]
+
+[node name="ShurikenCharges" parent="Vitals" instance=ExtResource("shuriken_hud")]
+
+[node name="PowerUpStatus" type="VBoxContainer" parent="Vitals"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("power_status")
+
+[node name="DoublePoints" parent="Vitals/PowerUpStatus" instance=ExtResource("power_card")]
 visible = false
-offset_left = 50.0
-offset_top = 134.0
-offset_right = 220.0
-offset_bottom = 174.0
-theme_override_constants/separation = 4
-script = ExtResource("shuriken_hud")
-
-[node name="Charge1" parent="ShurikenCharges" instance=ExtResource("shuriken_indicator")]
-custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
+accent = Color(0.97, 0.76, 0.47, 1)
+caption = "PONTOS ×2"
+icon = ExtResource("double")
 
-[node name="Charge2" parent="ShurikenCharges" instance=ExtResource("shuriken_indicator")]
-custom_minimum_size = Vector2(36, 36)
+[node name="Invincibility" parent="Vitals/PowerUpStatus" instance=ExtResource("power_card")]
+visible = false
 layout_mode = 2
+accent = Color(0.68, 0.73, 1, 1)
+caption = "INVENCÍVEL"
+icon = ExtResource("invincible")
 
-[node name="Charge3" parent="ShurikenCharges" instance=ExtResource("shuriken_indicator")]
-custom_minimum_size = Vector2(36, 36)
-layout_mode = 2
-
-[node name="Charge4" parent="ShurikenCharges" instance=ExtResource("shuriken_indicator")]
-custom_minimum_size = Vector2(36, 36)
-layout_mode = 2
+[node name="PhaseHeader" parent="." instance=ExtResource("notice")]
+offset_top = 54.0
+offset_bottom = 91.0
 
 [node name="ScoreSystem" type="Node" parent="." unique_id=637185571]
 script = ExtResource("3_score")
 sources = Array[ExtResource("4_source")]([SubResource("Resource_enemy"), SubResource("Resource_obstacle")])
 combo_configuration = SubResource("Resource_combo_rules")
 
-[node name="Score" type="TextureRect" parent="." unique_id=38333826]
-texture_filter = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -515.0
-offset_top = 77.0
-offset_right = -343.0
-offset_bottom = 120.0
-grow_horizontal = 0
-mouse_filter = 2
-texture = ExtResource("6_panel")
-expand_mode = 1
-script = ExtResource("5_display")
-
-[node name="Value" type="Label" parent="Score" unique_id=1375184279]
-layout_mode = 0
-offset_left = 173.0
-offset_top = 11.0
-offset_right = 419.0
-offset_bottom = 96.0
-theme_override_colors/font_color = Color(0.9843137, 0.92941177, 0, 1)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 37
-text = "000000"
-horizontal_alignment = 2
-
-[node name="PowerUpStatus" type="Label" parent="."]
-offset_left = 50.0
-offset_top = 180.0
-offset_right = 460.0
-offset_bottom = 237.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.65, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 16
-script = ExtResource("power_status")
+[node name="Score" parent="." unique_id=38333826 node_paths=PackedStringArray("system") instance=ExtResource("score")]
+system = NodePath("../ScoreSystem")
 
 [node name="DodgeCombo" parent="." node_paths=PackedStringArray("score") instance=ExtResource("combo_hud")]
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -322.0
-offset_top = 150.0
-offset_right = -96.0
-offset_bottom = 233.0
+offset_left = -298.0
+offset_top = 131.0
+offset_right = -72.0
+offset_bottom = 214.0
 grow_horizontal = 0
 score = NodePath("../ScoreSystem")
 
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu")]
+
+[node name="GameOver" parent="." instance=ExtResource("game_over")]

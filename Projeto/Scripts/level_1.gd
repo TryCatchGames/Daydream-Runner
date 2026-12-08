@@ -41,11 +41,10 @@ signal ranking_popup_dismissed
 @onready var percurso: Percurso = $Esteira/Percurso
 @onready var player: CharacterBody2D = $Player
 @onready var tutorial: Node = $TutorialManager
-@onready var label_tutorial: Label = $CanvasLayer/LabelTutorial
+@onready var label_tutorial: Control = $CanvasLayer/LabelTutorial
 @onready var popup_tutorial_batalha: Control = $Interface/TutorialBatalhaPopup
 @onready var popup_ranking: Control = $Interface/RankingPopup
-@onready var aviso: Label = $Interface/Aviso
-@onready var reiniciar: Button = $Interface/Reiniciar
+@onready var aviso: HudNotice = $Interface/Aviso
 @onready var score: ScoreSystem = $HUD/ScoreSystem
 @onready var trafego: Node2D = $Trafego
 @onready var carros_tutorial: Node2D = $Carros
@@ -97,7 +96,6 @@ func _ready() -> void:
 	_rng.randomize()
 	popup_ranking.connect("dismissed", _on_ranking_popup_dismissed)
 	player.connect("died", _derrota)
-	reiniciar.pressed.connect(_reiniciar)
 	percurso.esquina_alcancada.connect(_ao_chegar_na_esquina)
 	tutorial.connect("movement_tutorial_completed", _ao_concluir_tutorial_movimento)
 	esteira.CAR_SPEED = velocidade_cenario
@@ -105,7 +103,6 @@ func _ready() -> void:
 	gerenciador_carros.stop_spawning()
 	gerenciador_carros.car_speed = velocidade_carros
 	gerenciador_carros.spawn_container_path = NodePath("../Trafego")
-	reiniciar.hide()
 	aviso.hide()
 	if percurso.paradas.is_empty():
 		push_error("Level_1 precisa ter um semáforo configurado em Percurso.")
@@ -383,23 +380,23 @@ func add_battle_time(seconds: float) -> void:
 
 func _atualizar_aviso() -> void:
 	if _aguardando_tutorial_combate:
-		aviso.text = "SEMÁFORO %d  •  TUTORIAL DE BATALHA" % _paradas_iniciadas
+		aviso.report("SEMÁFORO %d  •  TUTORIAL DE BATALHA" % _paradas_iniciadas)
 	elif _em_batalha:
 		var segundos := ceili(maxf(_tempo_restante, 0.0))
 		var minutos := int(segundos / 60.0)
-		aviso.text = "SEMÁFORO %d   %02d:%02d   DERROTE OS INIMIGOS" % [
+		aviso.report("SEMÁFORO %d   %02d:%02d   DERROTE OS INIMIGOS" % [
 			_paradas_iniciadas,
 			minutos,
 			segundos % 60,
-		]
+		], segundos)
 	elif _corrida_final_ativa:
-		aviso.text = "CORRIDA FINAL"
+		aviso.report("CORRIDA FINAL")
 	else:
 		var proxima_corrida := "CORRIDA I" if _paradas_iniciadas == 0 else "CORRIDA II"
 		if _tempo_ate_proxima_parada() <= 3.0:
-			aviso.text = "SEMÁFORO À FRENTE"
+			aviso.report("SEMÁFORO À FRENTE")
 		else:
-			aviso.text = proxima_corrida
+			aviso.report(proxima_corrida)
 	aviso.show()
 
 
@@ -418,7 +415,7 @@ func _concluir_fase() -> void:
 	_limpar(carros_tutorial)
 	_limpar(inimigos)
 	_limpar(coletas)
-	aviso.text = "FASE CONCLUÍDA   %05d" % vitoria.base_score
+	aviso.report("FASE CONCLUÍDA   %05d" % vitoria.base_score)
 	await _desacelerar_esteira()
 	await get_tree().create_timer(0.8).timeout
 	var linhas_controle: Array[Dictionary] = []
@@ -431,6 +428,7 @@ func _concluir_fase() -> void:
 	)
 	await ranking_popup_dismissed
 	$HUD.hide()
+	aviso.hide()
 	var tela := RESULTADOS.instantiate()
 	add_child(tela)
 	tela.replay_requested.connect(_reiniciar)
@@ -458,11 +456,12 @@ func _derrota() -> void:
 	_limpar(inimigos)
 	_limpar(coletas)
 	label_tutorial.hide()
+	$CanvasLayer/KeyHints.hide()
+	$Interface/DashInfoPopup.hide()
+	$TutorialManager.process_mode = Node.PROCESS_MODE_DISABLED
 	popup_tutorial_batalha.hide()
-	aviso.text = "FIM DA CORRIDA   %05d" % score.get_score()
-	aviso.show()
-	reiniciar.show()
-	reiniciar.grab_focus()
+	aviso.hide()
+	$HUD/GameOver.present(score, true)
 
 
 func _reiniciar() -> void:

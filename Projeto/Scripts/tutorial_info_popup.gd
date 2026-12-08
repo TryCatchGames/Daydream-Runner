@@ -2,6 +2,7 @@ extends Control
 
 const TutorialKeycap := preload("res://Scripts/tutorial_keycap.gd")
 const FONT := preload("res://Sprites/Fonts/PressStart2P-Regular.ttf")
+const ARCADE_THEME := preload("res://Scenes/Menus/Arcade/menu_theme.tres")
 
 signal dismissed
 
@@ -75,16 +76,8 @@ func _build_popup() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(860.0, 0.0)
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color("24243b")
-	panel_style.border_color = Color("f2c66d")
-	panel_style.set_border_width_all(4)
-	panel_style.set_corner_radius_all(10)
-	panel_style.content_margin_left = 30.0
-	panel_style.content_margin_top = 24.0
-	panel_style.content_margin_right = 30.0
-	panel_style.content_margin_bottom = 24.0
-	panel.add_theme_stylebox_override("panel", panel_style)
+	panel.theme = ARCADE_THEME
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	center.add_child(panel)
 
 	var content := VBoxContainer.new()

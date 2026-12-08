@@ -31,7 +31,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="extra_heart"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraTime.tscn" id="extra_time"]
 [ext_resource type="PackedScene" uid="uid://cbti0f2hn0ne4" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
-[ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
 [ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
 [ext_resource type="Script" uid="uid://d1v7j1dlhs277" path="res://Scripts/level_1.gd" id="level_script"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
@@ -39,6 +38,8 @@
 [ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
 [ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho_script"]
 [ext_resource type="Script" uid="uid://ddt15p473ye8p" path="res://Scripts/tutorial_batalha_popup.gd" id="tutorial_battle_popup"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/tutorial.tres" id="stage_icon"]
 
 [sub_resource type="Resource" id="trecho_semaforo_1"]
 resource_name = "Semáforo 1 — tutorial"
@@ -51,12 +52,6 @@ intervalo_coleta = 16.0
 coletas = Array[PackedScene]([ExtResource("extra_heart"), ExtResource("double_points"), ExtResource("21_355gw")])
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_chao"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_mxa1e"]
-font = ExtResource("font")
-font_size = 32
-outline_size = 5
-outline_color = Color(0, 0, 0, 1)
 
 [sub_resource type="Gradient" id="CeuManhaGradient"]
 colors = PackedColorArray(0.46, 0.76, 0.94, 1, 0.76, 0.87, 0.97, 1)
@@ -242,6 +237,11 @@ scale = Vector2(2.4, 2.4)
 
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("18_1oqio")]
 
+[node name="PhaseHeader" parent="HUD" index="2"]
+text = "TUTORIAL"
+icon = ExtResource("stage_icon")
+accent = Color(0.96, 0.57, 0.66, 1)
+
 [node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1131994067, 723870440) index="0" unique_id=1952266187 instance=ExtResource("indicador")]
 visible = false
 layout_mode = 0
@@ -264,50 +264,28 @@ position = Vector2(1503, 513)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1340759713]
 
-[node name="LabelTutorial" type="Label" parent="CanvasLayer" unique_id=1029012776]
-anchors_preset = -1
-anchor_top = -0.19305556
-anchor_bottom = -0.19305556
-offset_left = 85.0
-offset_top = 274.0
-offset_right = 1142.0
-offset_bottom = 432.0
-label_settings = SubResource("LabelSettings_mxa1e")
-horizontal_alignment = 1
-vertical_alignment = 1
-metadata/_edit_use_anchors_ = true
+[node name="LabelTutorial" parent="CanvasLayer" unique_id=1029012776 instance=ExtResource("hud_notice")]
+offset_top = 224.0
+offset_bottom = 265.0
+font_size = 13
+accent = Color(0.56, 0.88, 0.75, 1)
 
 [node name="KeyHints" type="HBoxContainer" parent="CanvasLayer" unique_id=2089326750]
-offset_left = 390.0
-offset_top = 278.0
-offset_right = 890.0
-offset_bottom = 346.0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250.0
+offset_top = 270.0
+offset_right = 250.0
+offset_bottom = 326.0
 theme_override_constants/separation = 10
 alignment = 1
 
 [node name="Interface" type="CanvasLayer" parent="." unique_id=633112244]
 layer = 2
 
-[node name="Aviso" type="Label" parent="Interface" unique_id=69151024]
-offset_left = 220.0
-offset_top = 54.0
-offset_right = 1060.0
-offset_bottom = 82.0
-theme_override_colors/font_outline_color = Color(0.17, 0.11, 0.15, 1)
-theme_override_constants/outline_size = 6
-theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 14
+[node name="Aviso" parent="Interface" unique_id=69151024 instance=ExtResource("hud_notice")]
 text = "CORRIDA I"
-horizontal_alignment = 1
-
-[node name="Reiniciar" type="Button" parent="Interface" unique_id=737411426]
-visible = false
-offset_left = 480.0
-offset_top = 326.0
-offset_right = 800.0
-offset_bottom = 386.0
-theme_override_fonts/font = ExtResource("font")
-text = "TENTAR DE NOVO"
+accent = Color(0.96, 0.57, 0.66, 1)
 
 [node name="TutorialBatalhaPopup" type="Control" parent="Interface" unique_id=1490900980]
 layout_mode = 3

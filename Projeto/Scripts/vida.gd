@@ -1,157 +1,128 @@
+extends HudFrame
 
-extends HBoxContainer
+const HEART_FULL := preload("res://Sprites/HUD/full_heart.png")
+const HEART_HALF := preload("res://Sprites/HUD/half_heart.png")
+const HEART_EMPTY := preload("res://Sprites/HUD/empty_heart.png")
+const HEART_BLINK_FULL := preload("res://Sprites/HUD/blink_full_heart.png")
+const HEART_BLINK_HALF := preload("res://Sprites/HUD/blink_half_heart.png")
 
-# Texturas dos corações.
-const HEART_FULL: Texture2D = preload("res://Sprites/HUD/full_heart.png")
-const HEART_HALF: Texture2D = preload("res://Sprites/HUD/half_heart.png")
-const HEART_EMPTY: Texture2D = preload("res://Sprites/HUD/empty_heart.png")
-const HEART_BLINK_FULL: Texture2D = preload("res://Sprites/HUD/blink_full_heart.png")
-const HEART_BLINK_HALF: Texture2D = preload("res://Sprites/HUD/blink_half_heart.png")
-
-# Aparência dos corações.
-@export var heart_size: Vector2 = Vector2(32, 32)
-@export var heart_spacing: int = 4
-
-# Configurações da animação.
-@export_range(0.03, 0.5, 0.01) var blink_interval: float = 0.10
-@export_range(1, 10, 1) var blink_cycles: int = 3
+@export var heart_size := Vector2(54, 44)
+@export var heart_spacing := 4
+@export_range(1, 8) var hearts_per_row := 6
+@export_range(1.0, 1.5, 0.05) var heart_visual_zoom := 1.25
+@export_range(0.0, 4.0, 0.1, "suffix:px") var idle_amplitude := 2.0
+@export_range(0.0, 5.0, 0.1) var idle_speed := 2.6
+@export_range(0.03, 0.5, 0.01) var blink_interval := 0.085
+@export_range(1, 5) var blink_cycles := 3
+@export_range(0.0, 0.3, 0.01) var heal_pulse := 0.13
 
 var player: Node
-var previous_health: int = -1
+var _hearts: Array[TextureRect] = []
+var _feedback: Tween
+var _health := -1
+var _phase := 0.0
 
-var _blink_tween: Tween
-
-
-func _enter_tree() -> void:
-	call_deferred("_connect_to_player")
+@onready var _slots: HFlowContainer = $Hearts
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", heart_spacing)
-
-
-func _exit_tree() -> void:
-	_cancel_blink()
-	if is_instance_valid(player) and player.is_connected("health_changed", _on_health_changed):
-		player.disconnect("health_changed", _on_health_changed)
-	player = null
-	previous_health = -1
+	if Engine.is_editor_hint():
+		return
+	_slots.add_theme_constant_override("h_separation", heart_spacing)
+	_slots.add_theme_constant_override("v_separation", heart_spacing)
+	_connect_to_player.call_deferred()
 
 
 func _connect_to_player() -> void:
-	if not is_inside_tree() or is_instance_valid(player):
+	if not is_inside_tree():
 		return
 	player = get_tree().get_first_node_in_group("player")
-
-	if player == null:
-		push_error("HUD: nenhum jogador encontrado no grupo 'player'.")
+	if player == null or not player.has_signal(&"health_changed"):
 		return
-
-	player.connect("health_changed", _on_health_changed)
-
-	# Inicializa os corações sem executar a animação de dano.
-	_on_health_changed(
-		int(player.get("health")),
-		int(player.call("get_max_health"))
-	)
+	player.connect(&"health_changed", _on_health_changed)
+	_on_health_changed(int(player.get("health")), int(player.call("get_max_health")))
 
 
-func _on_health_changed(current_health: int, max_health: int) -> void:
+func _exit_tree() -> void:
+	if _feedback:
+		_feedback.kill()
+	if is_instance_valid(player) and player.is_connected(&"health_changed", _on_health_changed):
+		player.disconnect(&"health_changed", _on_health_changed)
+
+
+func _process(delta: float) -> void:
+	_phase = fmod(_phase + delta * idle_speed, TAU)
+	for index in _hearts.size():
+		var heart := _hearts[index]
+		heart.position.y = sin(_phase - index * 0.72) * idle_amplitude if index * 2 < _health else 0.0
+
+
+func _on_health_changed(current_health: int, maximum_health: int) -> void:
 	if not is_inside_tree() or is_queued_for_deletion():
 		return
-	_cancel_blink()
-	var tomou_dano := (
-		previous_health >= 0
-		and current_health < previous_health
-	)
-
-	var safe_max_health := maxi(max_health, 0)
-	var safe_health := clampi(current_health, 0, safe_max_health)
-
-	# Cada coração representa 2 pontos de vida.
-	var heart_count := int(ceil(float(safe_max_health) / 2.0))
-
-	# Cria os corações que estiverem faltando.
-	while get_child_count() < heart_count:
-		var heart := TextureRect.new()
-
-		heart.custom_minimum_size = heart_size
-		heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		heart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-		add_child(heart)
-
-	# Remove os corações excedentes.
-	while get_child_count() > heart_count:
-		var last_heart := get_child(get_child_count() - 1)
-		remove_child(last_heart)
-		last_heart.queue_free()
-
-	# Atualiza o estado normal de todos os corações.
-	for i in range(heart_count):
-		var heart := get_child(i) as TextureRect
-		heart.texture = _get_heart_texture(i, safe_health)
-
-	# Se a vida diminuiu, pisca o coração atingido.
-	if tomou_dano and heart_count > 0:
-		var damaged_index := clampi(
-			floori(float(safe_health) / 2.0),
-			0,
-			heart_count - 1
-		)
-
-		_blink_heart(damaged_index, safe_health)
-
-	previous_health = safe_health
-
-
-func _get_heart_texture(
-	heart_index: int,
-	current_health: int
-) -> Texture2D:
-	var heart_health := current_health - heart_index * 2
-
-	if heart_health >= 2:
-		return HEART_FULL
-	elif heart_health == 1:
-		return HEART_HALF
-
-	return HEART_EMPTY
-
-
-func _get_blink_texture(
-	heart_index: int,
-	current_health: int
-) -> Texture2D:
-	var heart_health := current_health - heart_index * 2
-
-	if heart_health >= 2:
-		return HEART_BLINK_FULL
-
-	# Não existe blink_empty_heart.png.
-	# Usamos o coração piscante pela metade quando ele esvazia.
-	return HEART_BLINK_HALF
-
-
-func _blink_heart(index: int, current_health: int) -> void:
-	if blink_cycles <= 0:
+	var capacity := maxi(0, maximum_health)
+	var health := clampi(current_health, 0, capacity)
+	var count := ceili(capacity / 2.0)
+	if health == _health and count == _hearts.size():
 		return
-	var heart := get_child(index) as TextureRect
-	var blink_texture := _get_blink_texture(index, current_health)
-	var normal_texture := _get_heart_texture(index, current_health)
+	if _feedback:
+		_feedback.kill()
+	var previous := _health
+	_health = health
+	_set_slots(count)
+	for index in count:
+		var sprite := _hearts[index]
+		var units := clampi(health - index * 2, 0, 2)
+		sprite.texture = [HEART_EMPTY, HEART_HALF, HEART_FULL][units]
+		sprite.modulate = Color.WHITE
+		sprite.scale = Vector2.ONE * heart_visual_zoom
+	if previous < 0 or count == 0:
+		return
+	if health < previous:
+		_blink(clampi(health >> 1, 0, count - 1))
+	elif health > previous:
+		_heal(previous >> 1, (health - 1) >> 1)
 
-	heart.texture = blink_texture
-	_blink_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
-	for cycle in range(blink_cycles):
-		if cycle > 0:
-			_blink_tween.tween_interval(blink_interval)
-			_blink_tween.tween_callback(heart.set.bind("texture", blink_texture))
-		_blink_tween.tween_interval(blink_interval)
-		_blink_tween.tween_callback(heart.set.bind("texture", normal_texture))
+
+func _set_slots(count: int) -> void:
+	var columns := clampi(count, 1, hearts_per_row)
+	_slots.custom_minimum_size.x = columns * heart_size.x + (columns - 1) * heart_spacing
+	while _hearts.size() < count:
+		var slot := Control.new()
+		slot.custom_minimum_size = heart_size
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_slots.add_child(slot)
+		var sprite := TextureRect.new()
+		sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		sprite.size = heart_size
+		sprite.pivot_offset = heart_size * 0.5
+		slot.add_child(sprite)
+		_hearts.append(sprite)
+	while _hearts.size() > count:
+		var slot := _hearts.pop_back().get_parent() as Control
+		_slots.remove_child(slot)
+		slot.queue_free()
 
 
-func _cancel_blink() -> void:
-	if _blink_tween != null:
-		_blink_tween.kill()
-		_blink_tween = null
+func _blink(index: int) -> void:
+	var heart := _hearts[index]
+	var resting := heart.texture
+	var flash := HEART_BLINK_FULL if resting == HEART_FULL else HEART_BLINK_HALF
+	_feedback = create_tween()
+	for cycle in blink_cycles:
+		_feedback.tween_callback(heart.set.bind("texture", flash))
+		_feedback.tween_interval(blink_interval)
+		_feedback.tween_callback(heart.set.bind("texture", resting))
+		_feedback.tween_interval(blink_interval)
+
+
+func _heal(first: int, last: int) -> void:
+	_feedback = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for index in range(first, last + 1):
+		var heart := _hearts[index]
+		heart.modulate = Color(1.4, 1.3, 1.45)
+		heart.scale = Vector2.ONE * (heart_visual_zoom + heal_pulse)
+		_feedback.tween_property(heart, "scale", Vector2.ONE * heart_visual_zoom, 0.27)
+		_feedback.tween_property(heart, "modulate", Color.WHITE, 0.3)

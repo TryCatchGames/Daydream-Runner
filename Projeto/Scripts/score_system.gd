@@ -117,6 +117,10 @@ func get_best_combo() -> int:
 	return _best_combo
 
 
+func has_dodge_combo() -> bool:
+	return _combo_rules != null
+
+
 func get_combo_tier() -> int:
 	return _combo_rules.tier_at(_current_combo) if _combo_rules != null else 0
 
@@ -147,6 +151,10 @@ func set_source_enabled(source_id: StringName, enabled: bool) -> void:
 
 func get_score() -> int:
 	return _score
+
+
+func format_score() -> String:
+	return str(_score).pad_zeros(maxi(5, str(max_score).length()))
 
 
 func export_score() -> Dictionary:

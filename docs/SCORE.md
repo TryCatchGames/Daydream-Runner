@@ -56,7 +56,7 @@ score.reset()
 
 O dicionário é uma cópia independente. Leia/exporte antes de trocar a cena, pois o estado é local à fase. Não há gravação automática em disco. `reset()` zera o total, a sequência e o maior combo, preservando as fontes e suas opções em execução. Recriar a cena restaura a configuração do Inspector.
 
-O painel usa a fonte existente `PressStart2P-Regular.ttf`, atualiza por sinal e pisca brevemente ao ganhar pontos. O número de dígitos acompanha limites maiores (mínimo de cinco posições), reduzindo a fonte para caber.
+O painel usa `PressStart2P-Regular.ttf`, atualiza por sinal e destaca o valor brevemente ao ganhar pontos. O número de dígitos acompanha `Max Score`, com um mínimo de cinco posições. `Maximum Font Size` define o tamanho máximo no Inspector. O HUD reduz a fonte conforme necessário para manter todos os dígitos dentro da moldura. O selo `PONTOS ×2` identifica o efeito Double Points.
 
 ## Perfect Run
 
@@ -66,8 +66,4 @@ No caminho de vitória, chame `score.finish_victory(player.took_damage)`. O resu
 
 Em [perfect_run_score.tscn](../Projeto/Scenes/Menus/perfect_run_score.tscn), o nó **ScoreReveal** expõe duração, escala do selo, cores, quantidade e dispersão das partículas, gravidade e intensidade do pulso. O nó **Reward** controla o volume do efeito sonoro.
 
-## Arte
-
-Sprite: [score_panel.png](../Projeto/Sprites/HUD/score_panel.png), gerado pela ferramenta integrada imagegen. Os números são desenhados pelo Godot, não fazem parte da imagem. Prompt utilizado:
-
-> Use case: stylized-concept. Asset type: transparent game HUD sprite for Daydream Runner. Create a single horizontal 16-bit pixel-art score panel, aspect ratio 3:1, tightly framed with tiny transparent margin. Dark navy interior, crisp stepped pixel borders in warm cream and bright red, playful colorful arcade ninja aesthetic. Small pixel lettering "SCORE" centered in the upper quarter. Lower two thirds must be completely empty dark navy space for runtime digits overlaid by the game. No numbers, no icons, no characters, no additional words, no glow or blurred edges. Flat front view, true transparent background outside panel. Pixel-art limited palette.
+Em [score_hud.tscn](../Projeto/Scenes/Menus/score_hud.tscn), ajuste o pulso, o acento da moldura e as margens internas no nó **Score**. A cor dos algarismos fica em **Contents / Value**. O placar e o combo têm âncoras independentes no [HUD compartilhado](../Projeto/Scenes/Menus/hud.tscn).

@@ -14,7 +14,7 @@ const ACOES_TUTORIAL_TECLADO := [&"mover_direita", &"pular", &"dash", &"attack"]
 
 @export var esteira: Conveyor
 @export var player: CharacterBody2D
-@export var label_tutorial: Label
+@export var label_tutorial: Control
 @export var key_hints: HBoxContainer
 @export var dash_info_popup: Control
 @export_group("Progressão")
@@ -187,7 +187,7 @@ func _tecla_pressionada(action: StringName) -> bool:
 
 func _set_prompt(message: String, action: StringName) -> void:
 	if label_tutorial:
-		label_tutorial.text = message
+		label_tutorial.set("text", message)
 		label_tutorial.visible = true
 	if not key_hints:
 		return

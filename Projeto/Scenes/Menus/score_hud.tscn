@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/score_hud.gd" id="score"]
+[ext_resource type="Theme" path="res://Scenes/Menus/Arcade/gameplay_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/brilho.png" id="spark"]
+
+[node name="Score" type="MarginContainer"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -298.0
+offset_top = 54.0
+offset_right = -72.0
+offset_bottom = 124.0
+mouse_filter = 2
+texture_filter = 1
+theme = ExtResource("theme")
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_top = 9
+theme_override_constants/margin_bottom = 9
+script = ExtResource("score")
+accent = Color(0.79, 0.57, 0.46, 1)
+
+[node name="Contents" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="HBoxContainer" parent="Contents"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Spark" type="TextureRect" parent="Contents/Heading"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("spark")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Contents/Heading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.85, 0.73, 0.82, 1)
+text = "SCORE"
+
+[node name="DoublePoints" type="Label" parent="Contents/Heading"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+theme_override_colors/font_color = Color(1, 0.78, 0.46, 1)
+text = "PONTOS ×2"
+
+[node name="Rule" type="ColorRect" parent="Contents"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.43, 0.29, 0.36, 1)
+
+[node name="Value" type="Label" parent="Contents"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(1, 0.85, 0.57, 1)
+text = "00000"
+horizontal_alignment = 2
+vertical_alignment = 1

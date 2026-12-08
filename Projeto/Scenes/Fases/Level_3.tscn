@@ -9,61 +9,19 @@
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="7_hud"]
 [ext_resource type="AudioStream" uid="uid://ccosbgp0s8qwv" path="res://Sound Effects/Fase-3_OST.mp3" id="8_music"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="9_font"]
-[ext_resource type="PackedScene" path="res://Scenes/Menus/perfect_run_score.tscn" id="10_score"]
 [ext_resource type="Texture2D" uid="uid://7wwcxu5ammpl" path="res://Sprites/cenario/level3_glass_overlay.svg" id="11_glass"]
 [ext_resource type="Texture2D" uid="uid://b64akuafpib8i" path="res://Sprites/cenario/Nuven.png" id="12_cloud"]
 [ext_resource type="Texture2D" uid="uid://m6xq73xoi56g" path="res://Sprites/cenario/AnimatedAutum.png" id="13_autumn"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="14_road"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/janela_escola.tres" id="stage_icon"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/boss_health_bar.tscn" id="boss_bar"]
 
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(1360, 45)
 
 [sub_resource type="RectangleShape2D" id="WallShape"]
 size = Vector2(40, 800)
-
-[sub_resource type="StyleBoxFlat" id="BossBarBackground"]
-bg_color = Color(0.1, 0.08, 0.16, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.91, 0.82, 0.64, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="BossBarFill"]
-bg_color = Color(0.77, 0.18, 0.27, 1)
-border_color = Color(0.77, 0.18, 0.27, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="KunaiWarningPanel"]
-bg_color = Color(0.12, 0.035, 0.055, 0.94)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.91, 0.28, 0.34, 1)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
-
-[sub_resource type="StyleBoxFlat" id="EndPanelStyle"]
-bg_color = Color(0.09, 0.1, 0.16, 0.97)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.96, 0.72, 0.31, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 
 [node name="Level_3" type="Node2D" unique_id=1082111738]
 script = ExtResource("1_level")
@@ -382,6 +340,11 @@ position = Vector2(640, 360)
 
 [node name="HUD" parent="." unique_id=1103568795 instance=ExtResource("7_hud")]
 
+[node name="PhaseHeader" parent="HUD" index="2"]
+text = "JANELA DA ESCOLA"
+icon = ExtResource("stage_icon")
+accent = Color(0.65, 0.81, 0.91, 1)
+
 [node name="BossHUD" type="CanvasLayer" parent="." unique_id=1207852479]
 layer = 2
 
@@ -399,15 +362,7 @@ theme_override_font_sizes/font_size = 18
 text = "BOSS1   20 / 20"
 horizontal_alignment = 1
 
-[node name="BossHealth" type="ProgressBar" parent="BossHUD" unique_id=1294698214]
-offset_left = 390.0
-offset_top = 42.0
-offset_right = 890.0
-offset_bottom = 63.0
-theme_override_styles/background = SubResource("BossBarBackground")
-theme_override_styles/fill = SubResource("BossBarFill")
-value = 20.0
-show_percentage = false
+[node name="BossHealth" parent="BossHUD" unique_id=1294698214 instance=ExtResource("boss_bar")]
 
 [node name="BattleMusic" type="AudioStreamPlayer" parent="." unique_id=1533478988 groups=["campaign_music"]]
 process_mode = 3
@@ -419,107 +374,19 @@ bus = &"Music"
 [node name="Interface" type="CanvasLayer" parent="." unique_id=543996530]
 layer = 3
 
-[node name="Intro" type="Label" parent="Interface" unique_id=79441330]
-offset_left = 250.0
-offset_top = 132.0
-offset_right = 1030.0
-offset_bottom = 176.0
-theme_override_colors/font_color = Color(1, 0.91, 0.67, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.1, 1)
-theme_override_constants/outline_size = 5
-theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 24
+[node name="Intro" parent="Interface" unique_id=79441330 instance=ExtResource("hud_notice")]
+offset_top = 127.0
+offset_bottom = 166.0
+font_size = 16
 text = "PORTADOR DA MORTE"
-horizontal_alignment = 1
+accent = Color(0.65, 0.81, 0.91, 1)
 
-[node name="KunaiWarning" type="PanelContainer" parent="Interface" unique_id=1141577285]
+[node name="KunaiWarning" parent="Interface" unique_id=1141577285 instance=ExtResource("hud_notice")]
 visible = false
-offset_left = 170.0
-offset_top = 22.0
-offset_right = 1110.0
-offset_bottom = 78.0
-theme_override_styles/panel = SubResource("KunaiWarningPanel")
-
-[node name="Message" type="Label" parent="Interface/KunaiWarning" unique_id=617829131]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.84, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.025, 0.035, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 12
+offset_top = 171.0
+offset_bottom = 208.0
+font_size = 11
 text = "Kunais não são o suficiente para ferir o Portador da Morte"
-horizontal_alignment = 1
-vertical_alignment = 1
+accent = Color(0.95, 0.47, 0.56, 1)
 
-[node name="EndOverlay" type="ColorRect" parent="Interface" unique_id=1997131458]
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.015, 0.02, 0.045, 0.78)
-
-[node name="Center" type="CenterContainer" parent="Interface/EndOverlay" unique_id=161303263]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Panel" type="PanelContainer" parent="Interface/EndOverlay/Center" unique_id=1518205113]
-layout_mode = 2
-theme_override_styles/panel = SubResource("EndPanelStyle")
-
-[node name="Content" type="VBoxContainer" parent="Interface/EndOverlay/Center/Panel" unique_id=1622255236]
-layout_mode = 2
-theme_override_constants/separation = 18
-alignment = 1
-
-[node name="Title" type="Label" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1127324427]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.48, 1)
-theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 28
-text = "FIM DE JOGO"
-horizontal_alignment = 1
-
-[node name="Message" type="Label" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1294450746]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 15
-text = "PONTUAÇÃO 00000"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ScoreReveal" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1577606289 instance=ExtResource("10_score")]
-visible = false
-custom_minimum_size = Vector2(375, 0)
-layout_mode = 2
-
-[node name="Continue" type="Button" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1245604487]
-visible = false
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-focus_neighbor_bottom = NodePath("../Menu")
-theme_override_colors/font_color = Color(1, 0.91, 0.76, 1)
-theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 14
-text = "CONTINUAR  >"
-
-[node name="Retry" type="Button" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=1423289508]
-layout_mode = 2
-focus_neighbor_bottom = NodePath("../Menu")
-theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 16
-text = "TENTAR DE NOVO"
-
-[node name="Menu" type="Button" parent="Interface/EndOverlay/Center/Panel/Content" unique_id=613637548]
-layout_mode = 2
-focus_neighbor_top = NodePath("../Continue")
-theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 14
-text = "MENU PRINCIPAL"
+[editable path="HUD"]

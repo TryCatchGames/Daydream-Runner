@@ -32,15 +32,8 @@ const Results := preload("res://Scenes/Menus/leaderboard_results.tscn")
 @onready var score_system: ScoreSystem = $HUD/ScoreSystem
 @onready var boss_health_bar: ProgressBar = $BossHUD/BossHealth
 @onready var boss_health_text: Label = $BossHUD/BossHealthText
-@onready var intro_label: Label = $Interface/Intro
-@onready var kunai_warning: PanelContainer = $Interface/KunaiWarning
-@onready var end_overlay: ColorRect = $Interface/EndOverlay
-@onready var end_title: Label = $Interface/EndOverlay/Center/Panel/Content/Title
-@onready var end_message: Label = $Interface/EndOverlay/Center/Panel/Content/Message
-@onready var victory_score := $Interface/EndOverlay/Center/Panel/Content/ScoreReveal
-@onready var continue_button: Button = $Interface/EndOverlay/Center/Panel/Content/Continue
-@onready var retry_button: Button = $Interface/EndOverlay/Center/Panel/Content/Retry
-@onready var menu_button: Button = $Interface/EndOverlay/Center/Panel/Content/Menu
+@onready var intro_label: HudNotice = $Interface/Intro
+@onready var kunai_warning: HudNotice = $Interface/KunaiWarning
 
 var ended := false
 var last_boss_health := 20.0
@@ -69,8 +62,6 @@ func _ready() -> void:
 	boss.died.connect(_on_boss_died)
 	player.connect("died", Callable(self, "_on_player_died"))
 	player.connect("attack_without_katana", _show_kunai_warning)
-	retry_button.pressed.connect(_retry)
-	menu_button.pressed.connect(_return_to_menu)
 	_add_battle_score_sources()
 	_spawn_katana_pickup()
 	_intro_sequence()
@@ -175,14 +166,12 @@ func _on_player_died() -> void:
 	if ended or _boss_death_sequence_started:
 		return
 	ended = true
+	intro_label.hide()
 	kunai_warning.hide()
 	_stop_battle()
 	score_system.finish()
-	end_title.text = "FIM DE JOGO"
-	end_message.text = "PONTUAÇÃO %05d" % score_system.get_score()
-	retry_button.show()
-	end_overlay.show()
-	retry_button.grab_focus()
+	$BossHUD.hide()
+	$HUD/GameOver.present(score_system, false)
 
 
 func _on_boss_died() -> void:
@@ -257,7 +246,6 @@ func _show_victory_results(victory: ScoreSystem.Victory) -> void:
 	if _victory_results_shown or not is_inside_tree() or is_queued_for_deletion():
 		return
 	_victory_results_shown = true
-	end_overlay.hide()
 	$HUD.hide()
 	var results := Results.instantiate()
 	add_child(results)
@@ -276,12 +264,6 @@ func _continue_after_victory() -> void:
 	TRANSITION_SCRIPT.begin.call_deferred(get_tree(), 3, 4, destination)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if end_overlay.visible and menu_button.visible and event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		_return_to_menu()
-
-
 func _stop_battle() -> void:
 	player.set_physics_process(false)
 	boss.call("stop_battle")
@@ -295,7 +277,3 @@ func _clear_spells() -> void:
 
 func _retry() -> void:
 	get_tree().reload_current_scene()
-
-
-func _return_to_menu() -> void:
-	get_tree().change_scene_to_file(MAIN_MENU)

@@ -1,0 +1,421 @@
+extends SceneTree
+## Defina APPDATA para um diretório de teste novo e DAYDREAM_HUD_TEST_USER_DIR
+## para o user:// desse perfil. Execute com --fixed-fps 60 e --script.
+## Acrescente -- --capture [--small ou --fullscreen] ao executar com renderização.
+
+const MENU := "res://Scenes/Menus/menu_principal.tscn"
+const SLOTS := "res://Scenes/Menus/selecionar_save.tscn"
+const PHASE := "res://Scenes/Fases/Level_%d.tscn"
+const CAPTURES := "res://.godot/polimento-hud/capturas"
+const OBSTACLE := &"obstacle_cleared"
+const SCORE := "HUD/ScoreSystem"
+const GAME_OVER := "HUD/GameOver"
+const VITALS := "HUD/Vitals/"
+const PICKUPS := "res://Scenes/PowerUps/%s.tscn"
+
+var _checks := 0
+var _failures := 0
+var _capture := false
+var _prefix := ""
+var _saves: Node
+var _crt: Node
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var expected := OS.get_environment("DAYDREAM_HUD_TEST_USER_DIR").replace("\\", "/")
+	if expected.is_empty() or expected != OS.get_user_data_dir():
+		push_error("Use APPDATA isolado e informe o user:// em DAYDREAM_HUD_TEST_USER_DIR.")
+		quit(1)
+		return
+	_saves = root.get_node("SaveManager")
+	_crt = root.get_node("CRTEffect")
+	var args := OS.get_cmdline_user_args()
+	_capture = "--capture" in args and DisplayServer.get_name() != "headless"
+	if _capture:
+		if "--fullscreen" in args:
+			_prefix = "fullscreen-"
+		else:
+			root.mode = Window.MODE_WINDOWED
+			root.borderless = true
+			root.size = Vector2i(960, 540) if "--small" in args else Vector2i(1280, 720)
+			root.move_to_center()
+			_prefix = "%d-" % root.size.x
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CAPTURES))
+	_crt.crt_enabled = false
+	await _test_campaign()
+	await _test_running_hud()
+	await _test_bosses()
+	print("POLIMENTO HUD: %d verificações, %d falhas" % [_checks, _failures])
+	quit(int(_failures > 0))
+
+
+func _test_campaign() -> void:
+	await _open(MENU)
+	await _capture_frame("00-menu")
+	await _click(current_scene.get_node("Jogar"))
+	await _frames(5)
+	_check(current_scene.scene_file_path == PHASE % 1 and _saves.active_slot_id == 0, "Jogar abre Tutorial com slots vazios")
+	_check(_snapshot_slots() == ["", "", ""], "Tutorial temporário não cria arquivo de slot")
+	await _capture_frame("01-tutorial")
+	var score: ScoreSystem = current_scene.get_node(SCORE)
+	score.award(OBSTACLE, 50)
+	current_scene._concluir_fase()
+	await _frames(105)
+	var popup := current_scene.get_node("Interface/RankingPopup")
+	_check(popup.visible, "Conclusão do tutorial exibe instrução de ranking")
+	await _tap(KEY_ENTER)
+	await _frames(6)
+	var results := current_scene.get_node("Results")
+	var initials: LineEdit = results.get_node("%Initials")
+	initials.text = "HUD"
+	initials.text_changed.emit(initials.text)
+	results.get_node("%Save").pressed.emit()
+	_check(_saves.get_ranking(1).size() == 1 and _saves.get_stage_score(1) == 100, "Perfect Run e ranking explícito na campanha sem slot")
+	results.get_node("%Continue").pressed.emit()
+	await _frames(220)
+	_check(current_scene.scene_file_path == PHASE % 2 and _saves.is_stage_unlocked(2), "Resultados e transição normal para a Fase 2")
+	await _complete_campaign()
+	_check(_snapshot_slots() == ["", "", ""], "Vitórias temporárias deixam os três slots vazios")
+
+	await _open(MENU)
+	_check(not _saves.shuriken_unlocked and _saves.get_stage_score(1) == 0, "Menu encerra o estado temporário")
+	current_scene.get_node("CarregarJogo").pressed.emit()
+	await _frames(5)
+	_check(current_scene.scene_file_path == SLOTS, "Carregar abre os locais de salvamento")
+	var cards := current_scene.get_node("CenterContainer/Slots")
+	cards.get_child(0).primary.pressed.emit()
+	await _frames(5)
+	_check(_saves.active_slot_id == 1 and _saves.slot_has_data(1), "Carregar inicia e grava em slot vazio escolhido")
+	_saves.complete_stage(1, 100)
+	for slot in [2, 3]:
+		_saves.select_slot(slot)
+		_saves.on_stage_started(slot + 1)
+	var before := _snapshot_slots()
+
+	await _open(MENU)
+	current_scene.get_node("Jogar").pressed.emit()
+	await _frames(6)
+	_check(current_scene.scene_file_path == PHASE % 1 and _saves.active_slot_id == 0, "Jogar inicia sem slot quando todos estão ocupados")
+	var player := current_scene.get_node("Player")
+	player.die()
+	await _frames(37)
+	_check(current_scene.get_node(GAME_OVER).get_node("%Retry").has_focus(), "Game Over focaliza o botão primário")
+	await _tap(KEY_ENTER)
+	await _frames(7)
+	_check(is_instance_valid(current_scene.get_node("Player")) and not current_scene.get_node(GAME_OVER).visible, "Enter reinicia a tentativa temporária")
+	current_scene.get_node("HUD/PauseMenu")._return_to_menu()
+	await _frames(6)
+	_check(_snapshot_slots() == before, "Jogar, morrer, reiniciar e sair preservam os bytes dos slots")
+	current_scene.get_node("CarregarJogo").pressed.emit()
+	await _frames(4)
+	var delete_dialog := current_scene.get_node("DeleteDialog")
+	var spare_slot := current_scene.get_node("CenterContainer/Slots").get_child(2)
+	spare_slot.erase.pressed.emit()
+	_check(delete_dialog.visible and _snapshot_slots() == before, "Apagar pede confirmação antes de escrever")
+	delete_dialog.get_node("%OK").pressed.emit()
+	_check(not delete_dialog.visible and _snapshot_slots() == before, "Cancelar preserva o slot escolhido")
+	current_scene.get_node("CenterContainer/Slots").get_child(0).primary.pressed.emit()
+	await _frames(5)
+	_check(current_scene.scene_file_path == PHASE % 2 and _saves.active_slot_id == 1, "Carregar continua campanha persistente na fase salva")
+	_saves.clear_active_slot()
+
+
+func _complete_campaign() -> void:
+	var stage := current_scene
+	stage._concluir()
+	stage.get_node("Player").position.x = 1450.0
+	if not await _advance_results(3):
+		return
+	stage = current_scene
+	var boss: Boss1 = stage.get_node("Boss1")
+	boss.take_damage(boss.health)
+	for frame in 360:
+		if stage.get_node_or_null("ShurikenPickup") != null:
+			break
+		await process_frame
+	var reward := stage.get_node_or_null("ShurikenPickup") as Area2D
+	_check(reward != null, "Vitória da Fase 3 cria a shuriken de recompensa")
+	if reward == null:
+		return
+	stage.get_node("Player").global_position = reward.global_position
+	if not await _advance_results(4):
+		return
+	_check(_saves.shuriken_unlocked, "Campanha temporária passa pela recompensa da Fase 3")
+	await _tap(KEY_ENTER)
+	stage = current_scene
+	stage._concluir()
+	stage.get_node("Player").position.x = 1450.0
+	if await _advance_results(5):
+		_check(_saves.is_stage_unlocked(5) and _saves.active_slot_id == 0, "Campanha temporária chega à Fase 5 pelo fluxo de resultados")
+
+
+func _advance_results(next_phase: int) -> bool:
+	for frame in 180:
+		if current_scene.get_node_or_null("Results") != null:
+			break
+		await process_frame
+	var results := current_scene.get_node_or_null("Results")
+	_check(results != null, "Resultados disponíveis antes da Fase %d" % next_phase)
+	if results == null:
+		return false
+	results.get_node("%Continue").pressed.emit()
+	await _frames(220)
+	var advanced := current_scene.scene_file_path == PHASE % next_phase
+	_check(advanced, "Transição para a Fase %d" % next_phase)
+	return advanced
+
+
+func _test_running_hud() -> void:
+	await _open(PHASE % 2)
+	await _capture_frame("02-ida-escola")
+	var stage := current_scene
+	stage._ao_chegar_na_esquina(null, true)
+	stage.restante = 4.0
+	stage._atualizar_aviso()
+	await _frames(3)
+	var aviso: HudNotice = stage.get_node("Interface/Aviso")
+	_check("00:04" in aviso.text and aviso.visible, "Aviso do semáforo usa a contagem real")
+	_check("#ff9da8" in aviso.get_node("Frame/Row/Value").text, "Últimos segundos recebem destaque visual")
+	var player: CharacterBody2D = stage.get_node("Player")
+	var clock := load(PICKUPS % "ExtraTime").instantiate() as Area2D
+	clock.position = player.position
+	stage.get_node("Coletas").add_child(clock)
+	await _frames(4)
+	_check(stage.restante > 12.0 and "00:14" in aviso.text, "Coleta do relógio atualiza o aviso imediatamente")
+	await _capture_frame("03-semaforo")
+	if _capture:
+		await _frames(78)
+		await _capture_frame("04-combate-semaforo")
+	var score: ScoreSystem = stage.get_node(SCORE)
+	score.award(OBSTACLE, 100)
+	player.die()
+	await _frames(33)
+	_check(stage.get_node(GAME_OVER).visible, "Game Over no semáforo")
+
+	await _open(PHASE % 4)
+	await _tap(KEY_ENTER)
+	stage = current_scene
+	player = stage.get_node("Player")
+	player.set_physics_process(false)
+	var effects: PlayerPowerUps = player.get_node("PowerUps")
+	var life: Control = stage.get_node(VITALS + "Vida")
+	var slots := life.get_node("Hearts")
+	var first_slot := slots.get_child(0) as Control
+	var first_heart := first_slot.get_child(0) as TextureRect
+	var origin := first_slot.position
+	var idle_before := first_heart.position.y
+	await _frames(18)
+	_check(first_slot.position == origin and first_heart.position.y != idle_before, "Idle move o sprite sem realocar o slot")
+	await _tap(KEY_ESCAPE)
+	var paused_y := first_heart.position.y
+	await _frames(12)
+	_check(paused and first_heart.position.y == paused_y, "Pausa congela a animação do coração")
+	await _tap(KEY_ESCAPE)
+	_check(not paused, "ESC retoma a fase")
+	score = stage.get_node(SCORE)
+	var score_panel := stage.get_node("HUD/Score") as Control
+	var score_origin := score_panel.position
+	await _capture_frame("05-volta-sem-combo")
+	for count in 20:
+		score.award(OBSTACLE, 50)
+	await _frames(25)
+	_check(score.get_current_combo() == 20 and score_panel.position == score_origin, "Combo máximo não desloca o placar")
+	await _capture_frame("06-volta-combo-maximo")
+
+	player.take_damage(3)
+	await _frames(7)
+	await _capture_frame("07-combo-perdido")
+	await _frames(33)
+	_check(slots.get_child(1).get_child(0).texture == preload("res://Sprites/HUD/half_heart.png"), "Dano exibe meio coração após o piscar")
+	_check(slots.get_child(2).get_child(0).texture == preload("res://Sprites/HUD/empty_heart.png"), "Dano exibe coração vazio")
+	_check(score.get_best_combo() == 20 and score.get_current_combo() == 0, "Feedback de combo perdido preserva a melhor marca")
+	await _capture_frame("07a-dano")
+	var heart := load(PICKUPS % "ExtraHeart").instantiate() as Area2D
+	heart._collect(player)
+	await _frames(3)
+	_check(player.get("health") == 5, "Cura real usa o sistema existente")
+	effects.restore_heart()
+	effects.restore_heart()
+	await _frames(3)
+	_check(slots.get_child_count() == 4, "Coração extra cresce no layout")
+	effects.max_extra_hearts = 4
+	for extra in 3:
+		effects.restore_heart()
+	await _frames(4)
+	_check(slots.get_child_count() == 7 and slots.get_child(6).position.y > first_slot.position.y, "Mais de seis corações ocupam uma segunda linha")
+	await _capture_frame("07c-vida-extra")
+	player.set("health", 8)
+	player.health_changed.emit(8, 8)
+	await _frames(4)
+
+	var shuriken: Control = stage.get_node(VITALS + "ShurikenCharges")
+	player._pending_shuriken_slot = 0
+	player.atirar()
+	_check(shuriken.visible and shuriken.get_node("Row/Charge1").progress == 0.0, "Disparo usa a carga e atualiza o HUD imediatamente")
+
+	var double_points := load(PICKUPS % "DoublePoints").instantiate() as Area2D
+	double_points._collect(player)
+	var invincibility := load(PICKUPS % "Invincibility").instantiate() as Area2D
+	invincibility._collect(player)
+	var powers := stage.get_node(VITALS + "PowerUpStatus")
+	var health: int = player.get("health")
+	player.take_damage(1)
+	_check(player.get("health") == health, "Invencibilidade bloqueia dano")
+	for count in 20:
+		score.award(OBSTACLE, 50)
+	await _frames(25)
+	await _capture_frame("07b-volta-multiplos-efeitos")
+	score.max_score = 9007199254740991
+	score.award(ScoreSystem.ENEMY_SOURCE, 123456789012345)
+	await _frames(25)
+	_check(powers.get_node("DoublePoints").visible and powers.get_node("Invincibility").visible, "Dois efeitos ativos coexistem")
+	var score_value: Label = score_panel.get_node("Contents/Value")
+	_check(score_value.text == score.format_score() and score_value.get_combined_minimum_size().x <= 196.0, "Placar largo exibe o total dentro da moldura")
+	_crt.crt_enabled = true
+	await _capture_frame("08-volta-crt")
+	_crt.crt_enabled = false
+	effects.activate_double_points(0.25)
+	effects.activate_invincibility(0.25)
+	player._update_shuriken_recharges(60.0)
+	await _frames(32)
+	_check(not powers.get_node("DoublePoints").visible and not powers.get_node("Invincibility").visible, "Renovação curta, expiração e saída das duas cartas")
+	_check(shuriken.get_node("Row/Charge1").progress == 1.0, "HUD reflete recarga completa")
+	_check(shuriken.get_node("Row/Charge1").get_child(1).color == Color("#9be6dc"), "Marca visual indica que a shuriken está disponível")
+	var final_score := score.format_score()
+	player.take_damage(1)
+	_check(score.get_current_combo() == 0 and score.get_best_combo() == 20, "Melhor combo continua registrado antes da derrota")
+	player.die()
+	await _frames(38)
+	var over := stage.get_node(GAME_OVER)
+	_check(over.get_node("%Score").text == final_score, "Game Over captura o total real")
+	_check(over.get_node("%BestCombo").text == "MELHOR COMBO  20", "Game Over mostra a melhor sequência depois da perda")
+	_check(score.award(OBSTACLE, 100) == 0 and score.get_current_combo() == 0, "Derrota bloqueia novos pontos e zera sequência atual")
+	await _capture_frame("09-derrota-corrida")
+	_crt.crt_enabled = true
+	await _capture_frame("10-derrota-crt")
+	_crt.crt_enabled = false
+	await _tap(KEY_DOWN)
+	_check(over.get_node("%Menu").has_focus(), "Teclado navega até Voltar ao menu")
+	await _click(over.get_node("%Menu"))
+	await _frames(5)
+	_check(current_scene.scene_file_path == MENU, "Clique em Voltar ao menu encerra a derrota")
+
+
+func _test_bosses() -> void:
+	for phase in [3, 5]:
+		await _open(PHASE % phase)
+		var stage := current_scene
+		var player := stage.get_node("Player")
+		await _frames(31)
+		await _capture_frame("boss-%d" % phase)
+		var score: ScoreSystem = stage.get_node(SCORE)
+		var boss := stage.get_node("Boss1" if phase == 3 else "ChefeFinal")
+		if phase == 5:
+			var final_boss := boss as InimigoBossFinal
+			for frame in 180:
+				if final_boss.state != InimigoBossFinal.State.START:
+					break
+				await process_frame
+		boss.take_damage(5.0, player)
+		if _capture:
+			await _frames(18)
+			await _capture_frame("boss-%d-combate" % phase)
+		_check(score.get_score() > 0, "Acerto do chefe da fase %d atualiza o placar" % phase)
+		player.die()
+		await _frames(37)
+		var over := stage.get_node(GAME_OVER)
+		_check(over.visible and not over.get_node("%BestCombo").visible, "Derrota da fase %d omite esquivas" % phase)
+		_check(over.get_node("%Score").text == score.format_score(), "Derrota da fase %d mostra score efetivo" % phase)
+		if phase == 5:
+			await _capture_frame("11-derrota-chefe")
+			await _joy_button(JOY_BUTTON_A)
+			await _frames(5)
+			_check(is_instance_valid(current_scene.get_node("Player")), "A/Cruz reinicia o chefe")
+			current_scene.get_node("Player").die()
+			await _frames(37)
+			await _joy_button(JOY_BUTTON_B)
+		else:
+			await _tap(KEY_ESCAPE)
+		await _frames(5)
+		_check(current_scene.scene_file_path == MENU and not paused, "Cancelar volta ao menu da fase %d" % phase)
+
+
+func _snapshot_slots() -> Array[String]:
+	var result: Array[String] = []
+	for slot in range(1, 4):
+		var path := "user://save_slot_%d.json" % slot
+		result.append(FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else "")
+	return result
+
+
+func _open(path: String) -> void:
+	change_scene_to_file(path)
+	await _frames(5)
+
+
+func _tap(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = true
+	Input.parse_input_event(event)
+	await _frames(2)
+	var release := event.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	await _frames(2)
+
+
+func _click(button: Button) -> void:
+	var pointer := button.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = pointer
+	motion.global_position = pointer
+	root.push_input(motion, true)
+	var press := InputEventMouseButton.new()
+	press.position = pointer
+	press.global_position = pointer
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	root.push_input(press, true)
+	await _frames(2)
+	var release := press.duplicate() as InputEventMouseButton
+	release.pressed = false
+	root.push_input(release, true)
+	await _frames(2)
+
+
+func _joy_button(button: JoyButton) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = true
+	Input.parse_input_event(event)
+	await _frames(2)
+	var release := event.duplicate() as InputEventJoypadButton
+	release.pressed = false
+	Input.parse_input_event(release)
+	await _frames(2)
+
+
+func _capture_frame(name: String) -> void:
+	if not _capture:
+		return
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	_check(image != null and image.save_png("%s/%s%s.png" % [CAPTURES, _prefix, name]) == OK, "Captura renderizada de " + name)
+
+
+func _frames(count: int) -> void:
+	for frame in count:
+		await process_frame
+
+
+func _check(passed: bool, description: String) -> void:
+	_checks += 1
+	if not passed:
+		_failures += 1
+		printerr("FALHA: " + description)
