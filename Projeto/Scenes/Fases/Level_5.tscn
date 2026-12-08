@@ -13,9 +13,9 @@
 [ext_resource type="Texture2D" uid="uid://h44hany10vh3" path="res://Sprites/cenario/Level5_Montanha/foreground.png" id="13_foreground"]
 [ext_resource type="Texture2D" uid="uid://b6o2ncihdxcs5" path="res://Sprites/cenario/Level5_Montanha/JanelaDeCasa.png" id="14_window"]
 [ext_resource type="Shader" uid="uid://c45ffeb143xwq" path="res://Shaders/level5_sunset_sky.gdshader" id="15_sunset_sky"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/boss_health_bar.tscn" id="boss_bar"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
 [ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/janela_casa.tres" id="stage_icon"]
-[ext_resource type="PackedScene" path="res://Scenes/Menus/boss_health_bar.tscn" id="boss_bar"]
 
 [sub_resource type="ShaderMaterial" id="SunsetSkyMaterial"]
 shader = ExtResource("15_sunset_sky")
@@ -128,21 +128,48 @@ bus = &"Music"
 
 [node name="HUD" parent="." unique_id=1057701878 instance=ExtResource("5_hud")]
 
+[node name="Vida" parent="HUD/Vitals" index="0"]
+layout_mode = 2
+
+[node name="ShurikenCharges" parent="HUD/Vitals" index="1"]
+layout_mode = 2
+
 [node name="PhaseHeader" parent="HUD" index="2"]
+anchors_preset = 5
+offset_top = 0.0
+offset_bottom = 37.0
 text = "JANELA DE CASA"
 icon = ExtResource("stage_icon")
-accent = Color(0.90, 0.64, 0.84, 1)
+accent = Color(0.9, 0.64, 0.84, 1)
+
+[node name="Score" parent="HUD" index="4" unique_id=38333826]
+anchors_preset = 1
+offset_left = -226.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 70.0
+grow_horizontal = 0
+
+[node name="DodgeCombo" parent="HUD" index="5"]
+layout_mode = 3
+anchors_preset = 1
+offset_left = -226.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 83.0
 
 [node name="BossHUD" type="CanvasLayer" parent="." unique_id=895952041]
 layer = 2
 
 [node name="Health" parent="BossHUD" unique_id=881521430 instance=ExtResource("boss_bar")]
+anchors_preset = 5
 
 [node name="Intro" parent="BossHUD" unique_id=1977260723 instance=ExtResource("hud_notice")]
+anchors_preset = 5
 offset_top = 127.0
 offset_bottom = 166.0
+text = "O DERRADEIRO"
+accent = Color(0.9, 0.64, 0.84, 1)
 font_size = 16
-text = "O MENSAGEIRO DO FIM."
-accent = Color(0.90, 0.64, 0.84, 1)
 
 [editable path="HUD"]
