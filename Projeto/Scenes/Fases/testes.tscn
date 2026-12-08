@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/testes.gd" id="arena"]
+[ext_resource type="PackedScene" path="res://Scenes/Personagens/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://Scenes/Spawners/CarSpawnManager.tscn" id="spawner"]
+
+[sub_resource type="WorldBoundaryShape2D" id="piso"]
+
+[node name="testes" type="Node2D" groups=["esteira"]]
+script = ExtResource("arena")
+
+[node name="Fundo" type="Polygon2D" parent="."]
+color = Color(0.18, 0.25, 0.33, 1)
+polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 720, 0, 720)
+
+[node name="Rua" type="Polygon2D" parent="."]
+color = Color(0.1, 0.13, 0.17, 1)
+polygon = PackedVector2Array(0, 605, 1280, 605, 1280, 720, 0, 720)
+
+[node name="Chao" type="StaticBody2D" parent="."]
+position = Vector2(0, 615)
+
+[node name="Piso" type="CollisionShape2D" parent="Chao"]
+shape = SubResource("piso")
+
+[node name="Trafego" type="Node2D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector2(365, 610)
+scale = Vector2(2.4, 2.4)
+SPEED_LEFT = 760.0
+DASH_SPEED_LEFT = 860.0
+
+[node name="CarSpawnManager" parent="." instance=ExtResource("spawner")]
+minimum_sequence_interval = 2.6
+maximum_sequence_interval = 2.6
+initial_spawn_delay = 0.5
+initial_additional_car_chance_percent = 0.0
+bus_enabled = true
+bus_spawn_chance_percent = 100.0
+minimum_cars_between_buses = 1
+spawn_container_path = NodePath("../Trafego")
+car_speed = 740.0
+
+[connection signal="car_spawned" from="CarSpawnManager" to="." method="_on_car_spawned"]

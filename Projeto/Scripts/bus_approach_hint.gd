@@ -3,7 +3,7 @@ extends CanvasLayer
 
 @export var texture: Texture2D
 
-@onready var _vehicle := get_parent() as Node2D
+@onready var _sprite: AnimatedSprite2D = $"../AnimatedSprite2D"
 @onready var _marker: Node2D = $Marker
 @onready var _player := get_tree().get_first_node_in_group("player") as Node2D
 @onready var _conveyor := get_tree().get_first_node_in_group("esteira")
@@ -17,7 +17,8 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(_player) or not is_instance_valid(_conveyor):
 		_marker.hide()
 		return
-	var front := _vehicle.get_global_transform_with_canvas() * Vector2(-232.0, 55.0)
+	var left := _sprite.offset.x - (texture.get_width() * 0.5 if _sprite.centered else 0.0)
+	var front := _sprite.get_global_transform_with_canvas() * Vector2(left, _sprite.offset.y)
 	var player_x := _player.get_global_transform_with_canvas().origin.x
 	var right := get_viewport().get_visible_rect().size.x
 	_marker.visible = (

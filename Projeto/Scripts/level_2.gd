@@ -224,7 +224,7 @@ func _limpar_obstaculos_de_corrida() -> void:
 
 func _limpar_trafego_fora_da_tela() -> void:
 	for item in trafego.get_children():
-		if item is Node2D and item.global_position.x < -300.0:
+		if item is Node2D and item.global_position.x < -300.0 and gerenciador_carros.can_remove_offscreen(item):
 			item.queue_free()
 
 

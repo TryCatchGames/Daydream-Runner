@@ -210,10 +210,10 @@ func _try_spawn_bus(container: Node2D) -> bool:
 		candidate.free()
 		return false
 	var edges := _get_horizontal_collision_bounds(bus)
-	# A frente começa fora da tela e a distância extra dá tempo ao aviso lateral.
+	# Reserva também tempo de reação para quem já está perto da borda direita.
 	var world_right := _view_edges().y
 	var local_right := container.to_local(Vector2(world_right, container.global_position.y)).x
-	bus.position = Vector2(maxf(spawn_position.x, local_right + 360.0 - edges.x), spawn_position.y)
+	bus.position = Vector2(maxf(spawn_position.x, local_right + 520.0 - edges.x), spawn_position.y)
 	var world_edges := _translate_edges(edges, container.to_global(bus.position).x)
 	var left := _view_edges().x
 	if (
@@ -274,6 +274,14 @@ func can_spawn_road_hazard(obstacle: Area2D, road_speed: float) -> bool:
 	var bounds := container.global_transform * obstacle.transform * collision.transform * collision.shape.get_rect()
 	var bus_edges := _translate_edges(_get_horizontal_collision_bounds(_active_bus), _active_bus.global_position.x)
 	return _has_bus_gap(bus_edges, Vector2(bounds.position.x, bounds.end.x), road_speed)
+
+
+## Chamado pelas fases após o limite normal de limpeza do tráfego.
+func can_remove_offscreen(vehicle: Node2D) -> bool:
+	if vehicle != _active_bus:
+		return true
+	var tail := vehicle.global_position.x + _get_horizontal_collision_bounds(vehicle).y
+	return tail < _view_edges().x - 70.0
 
 
 func _has_bus_gap(bus_edges: Vector2, other_edges: Vector2, other_speed: float) -> bool:

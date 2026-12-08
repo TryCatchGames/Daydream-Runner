@@ -2,6 +2,8 @@
 
 Implementação de 08/12/2026. O placar recebe **15 pontos pelo buraco**, **50 pelo carro** e **100 pelo ônibus** depois de uma esquiva completa. Com Double Points ativo nesse instante, os ganhos passam a **30**, **100** e **200**. A fonte de combate continua usando seus valores anteriores. O total segue pelo fluxo de resultados e ranking, inclusive pelo Perfect Run quando aplicável.
 
+**Revisão após playtest.** O sprite passou de 462 × 158 px para 577,5 × 197,5 px, com o mesmo apoio das rodas. A frente sólida vertical impede que o pulo simples seja empurrado para o teto. O novo teto fica a 186 px da pista e pode ser usado como plataforma para completar a travessia. As medidas e imagens abaixo registram a primeira entrega.
+
 ## Sprite e animação
 
 O ônibus foi desenhado em uma grade nativa com primitivas rasterizadas pixel a pixel. A foto orientou a silhueta rodoviária, a dianteira inclinada, o retrovisor em arco e a curva da faixa azul sobre a carroceria branca. As referências da frota orientaram os contornos azul-escuros, as três faixas de luz e sombra na lataria, os reflexos diagonais, os aros e os faróis âmbar. As cortinas azuis aparecem em grupos de pixels no vidro. A inscrição **UFPEL** foi desenhada da esquerda para a direita e o brasão foi simplificado.

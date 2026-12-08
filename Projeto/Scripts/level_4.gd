@@ -146,7 +146,7 @@ func _physics_process(delta: float) -> void:
 	for item: Node2D in trafego.get_children():
 		if item is Area2D:
 			item.position.x -= esteira.get_scroll_speed() * delta
-		if item.position.x < -300:
+		if item.position.x < -300 and gerenciador_carros.can_remove_offscreen(item):
 			item.queue_free()
 	ate_coleta -= delta
 	if ate_coleta <= 0 and restante > 4 and not trecho.coletas.is_empty():
