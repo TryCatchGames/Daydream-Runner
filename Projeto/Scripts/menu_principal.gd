@@ -41,7 +41,7 @@ func _toggle_crt() -> void:
 
 
 func _update_crt_button() -> void:
-	var enabled := CRTEffect.crt_enabled
+	var enabled = CRTEffect.crt_enabled
 	_crt_button.icon = MENU_CRT_ON if enabled else MENU_CRT_OFF
 	_crt_button.tooltip_text = "Desativar efeito CRT" if enabled else "Ativar efeito CRT"
 	_crt_button.accessibility_name = _crt_button.tooltip_text
