@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://3c16ge2l3tru"
+path="res://.godot/imported/somataque1.mp3-b75e52da378ca6e75014a542348cd014.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/somataque1.mp3"
+dest_files=["res://.godot/imported/somataque1.mp3-b75e52da378ca6e75014a542348cd014.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

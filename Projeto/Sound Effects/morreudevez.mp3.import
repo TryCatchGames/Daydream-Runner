@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b7cyaowsa2xmj"
+path="res://.godot/imported/morreudevez.mp3-7e953570552bc694e504fecd88c76868.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/morreudevez.mp3"
+dest_files=["res://.godot/imported/morreudevez.mp3-7e953570552bc694e504fecd88c76868.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -924,6 +924,24 @@ animations = [{
 "texture": ExtResource("178_5ss74")
 }, {
 "duration": 1.0,
+"texture": ExtResource("177_hfybs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("178_5ss74")
+}, {
+"duration": 1.0,
+"texture": ExtResource("177_hfybs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("178_5ss74")
+}, {
+"duration": 1.0,
+"texture": ExtResource("177_hfybs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("178_5ss74")
+}, {
+"duration": 1.0,
 "texture": ExtResource("179_mgir0")
 }, {
 "duration": 1.0,
@@ -1039,11 +1057,18 @@ scale = Vector2(3.5, 3.5)
 collision_layer = 8
 script = ExtResource("boss_final_script")
 opacidade_explosao = 0.5
+velocidade_audio_corrida = 3.0
+volume_roar_inicio_db = -15.0
+volume_ataque1_db = -20.0
+volume_ataque2_db = -20.0
+volume_running_db = -15.0
+volume_roar_fase2_db = -15.0
+volume_morte_final_db = -15.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2097990346]
 position = Vector2(-5.9604645e-08, 5.9604645e-08)
 sprite_frames = SubResource("SpriteFrames_d3swl")
-animation = &"idle"
+animation = &"attack2_fase2"
 
 [node name="AttackArea" type="Area2D" parent="AnimatedSprite2D" unique_id=1629073699]
 collision_layer = 0
@@ -1093,3 +1118,7 @@ position = Vector2(0, -66)
 scale = Vector2(0.65624994, 1.1176)
 sprite_frames = SubResource("SpriteFrames_d3swl")
 animation = &"morte"
+
+[node name="AudioVoice" type="AudioStreamPlayer" parent="." unique_id=1762069564]
+
+[node name="AudioCombat" type="AudioStreamPlayer" parent="." unique_id=1202810206]

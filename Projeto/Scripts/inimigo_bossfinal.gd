@@ -8,6 +8,16 @@ enum AttackSequenceState { INITIAL, AFTER_ATTACK, FORCE_ATTACK2 }
 const DEATH_EXPLOSION_FRAME := 35
 const DAMAGE_FLASH_DURATION := 0.12
 const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
+const SFX_ROAR_START: AudioStream = preload("res://Sound Effects/roar_inicio.mp3")
+const SFX_ATTACK_1: AudioStream = preload("res://Sound Effects/somataque1.mp3")
+const SFX_ATTACK_2: AudioStream = preload("res://Sound Effects/somataque2.mp3")
+const SFX_RUNNING: AudioStream = preload("res://Sound Effects/running.mp3")
+const SFX_PHASE_2: AudioStream = preload("res://Sound Effects/roar_fase2.mp3")
+const SFX_FINAL_DEATH: AudioStream = preload("res://Sound Effects/morreudevez.mp3")
+const START_TAUNT_AUDIO_FRAME := 3
+const START_TAUNT_AUDIO_END_FRAME := 15
+const ATTACK_AUDIO_START_FRAME := 7
+const ATTACK_AUDIO_END_FRAME := 12
 
 @export_group("Vida e dano")
 @export_range(1, 100, 1) var vida_fase1 := 30
@@ -38,13 +48,13 @@ const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 @export_range(0.0, 300.0, 1.0, "suffix:px") var tolerancia_vertical_ataque := 95.0
 
 @export_group("Quadros de ativacao das hitboxes")
-@export_range(0, 15, 1) var attack_fase1_quadro_inicial := 10
-@export_range(0, 15, 1) var attack_fase1_quadro_final := 12
-@export_range(0, 13, 1) var attack2_fase1_quadro_inicial := 9
+@export_range(0, 15, 1) var attack_fase1_quadro_inicial := 8
+@export_range(0, 15, 1) var attack_fase1_quadro_final := 11
+@export_range(0, 13, 1) var attack2_fase1_quadro_inicial := 8
 @export_range(0, 13, 1) var attack2_fase1_quadro_final := 11
-@export_range(0, 15, 1) var attack_fase2_quadro_inicial := 8
+@export_range(0, 15, 1) var attack_fase2_quadro_inicial := 7
 @export_range(0, 15, 1) var attack_fase2_quadro_final := 10
-@export_range(0, 13, 1) var attack2_fase2_quadro_inicial := 9
+@export_range(0, 13, 1) var attack2_fase2_quadro_inicial := 8
 @export_range(0, 13, 1) var attack2_fase2_quadro_final := 11
 @export_range(0, 24, 1) var runattack_quadro_inicial := 12
 @export_range(0, 24, 1) var runattack_quadro_final := 27
@@ -69,6 +79,16 @@ const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 @export_group("Efeito da transicao")
 @export_range(0.0, 1.0, 0.01) var opacidade_explosao := 0.25
 @export var deslocamento_explosao := Vector2(0.0, -66.0)
+@export_group("Audio")
+# A velocidade continua ajustavel; o clipe curto repete durante toda a investida.
+@export_range(1.0, 4.0, 0.05) var velocidade_audio_corrida := 1.5
+@export_subgroup("Volume por efeito")
+@export_range(-40.0, 6.0, 0.5, "suffix:dB") var volume_roar_inicio_db := -6.0
+@export_range(-40.0, 6.0, 0.5, "suffix:dB") var volume_ataque1_db := -6.0
+@export_range(-40.0, 6.0, 0.5, "suffix:dB") var volume_ataque2_db := -6.0
+@export_range(-40.0, 6.0, 0.5, "suffix:dB") var volume_running_db := -6.0
+@export_range(-40.0, 6.0, 0.5, "suffix:dB") var volume_roar_fase2_db := -6.0
+@export_range(-40.0, 6.0, 0.5, "suffix:dB") var volume_morte_final_db := -6.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
@@ -80,6 +100,8 @@ const HIT_FLASH_SHADER := preload("res://Shaders/hit_flash.gdshader")
 @onready var damage_receiver_area: Area2D = $DamageReceiverArea
 @onready var damage_receiver_shape: CollisionShape2D = $DamageReceiverArea/DamageReceiverShape
 @onready var explosion_sprite: AnimatedSprite2D = $ExplosionSprite
+@onready var voice_audio: AudioStreamPlayer = $AudioVoice
+@onready var combat_audio: AudioStreamPlayer = $AudioCombat
 
 var health := 30.0
 var max_health := 30.0
@@ -99,6 +121,14 @@ var _damage_receiver_rectangle: RectangleShape2D
 var _frame_foot_anchor_cache: Dictionary = {}
 var damage_flash_material: ShaderMaterial
 var damage_flash_tween: Tween
+var _run_audio_started := false
+var _run_prepare_audio_active := false
+var _start_taunt_audio_started := false
+var _attack_audio_started := false
+var _attack_audio_active := false
+var _attack_audio_animation: StringName = &""
+var _final_death_audio_started := false
+var _running_loop_stream: AudioStreamMP3
 
 signal health_changed(current_health: float, maximum_health: float)
 signal phase_changed(phase_number: int)
@@ -112,6 +142,12 @@ func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 1
 	_setup_damage_flash()
+	var source_running_stream := SFX_RUNNING as AudioStreamMP3
+	if source_running_stream != null:
+		_running_loop_stream = source_running_stream.duplicate() as AudioStreamMP3
+		if _running_loop_stream != null:
+			_running_loop_stream.loop = true
+			_running_loop_stream.loop_offset = 0.0
 	health = vida_fase1
 	max_health = vida_fase1
 	attack_cooldown = atraso_ataque_inicial
@@ -350,6 +386,11 @@ func _process_runattack() -> void:
 		attack_area.update_frame(frame)
 		move_and_slide()
 		return
+	if not _run_audio_started:
+		_run_audio_started = true
+		_run_prepare_audio_active = false
+		voice_audio.stop()
+		_play_run_loop_audio()
 
 	var player := _get_player()
 	if player != null:
@@ -366,13 +407,45 @@ func _process_runattack() -> void:
 
 
 func _on_frame_changed() -> void:
+	_update_frame_synchronized_audio()
 	if state == State.PHASE_TRANSITION and animated_sprite.animation == &"morte":
 		if animated_sprite.frame == DEATH_EXPLOSION_FRAME and not transition_explosion_played:
 			transition_explosion_played = true
 			_play_transition_explosion()
+			_play_voice_audio(SFX_PHASE_2, volume_roar_fase2_db)
 			phase_transition_impact.emit(_get_remaining_animation_duration())
 	_update_body_hitbox()
 	attack_area.update_frame(animated_sprite.frame)
+
+
+func _update_frame_synchronized_audio() -> void:
+	var animation_name := animated_sprite.animation
+	var frame := animated_sprite.frame
+	# Fim exclusivo: o audio para assim que o sprite entra no frame final indicado.
+	if state == State.START and animation_name == &"start":
+		if frame == START_TAUNT_AUDIO_FRAME and not _start_taunt_audio_started:
+			_start_taunt_audio_started = true
+			_play_voice_audio(SFX_ROAR_START, volume_roar_inicio_db)
+		elif frame >= START_TAUNT_AUDIO_END_FRAME and _start_taunt_audio_started:
+			_start_taunt_audio_started = false
+			voice_audio.stop()
+
+	var attack_audio: AudioStream
+	if animation_name in [&"attack", &"attack_fase2"]:
+		attack_audio = SFX_ATTACK_1
+	elif animation_name in [&"attack2", &"attack2_fase2"]:
+		attack_audio = SFX_ATTACK_2
+	if attack_audio == null or state not in [State.ATTACK, State.ATTACK2]:
+		return
+	if frame == ATTACK_AUDIO_START_FRAME and not _attack_audio_started:
+		_attack_audio_started = true
+		_attack_audio_active = true
+		var attack_volume_db := volume_ataque1_db if animation_name in [&"attack", &"attack_fase2"] else volume_ataque2_db
+		_play_combat_audio(attack_audio, 1.0, attack_volume_db)
+	elif frame >= ATTACK_AUDIO_END_FRAME and _attack_audio_active:
+		_attack_audio_active = false
+		combat_audio.stop()
+		combat_audio.pitch_scale = 1.0
 
 
 func _get_remaining_animation_duration() -> float:
@@ -421,6 +494,7 @@ func _begin_phase_transition() -> void:
 	state = State.PHASE_TRANSITION
 	velocity = Vector2.ZERO
 	transition_explosion_played = false
+	_stop_boss_audio()
 	attack_area.deactivate()
 	_set_collision_enabled(false)
 	animated_sprite.play(&"morte")
@@ -441,8 +515,12 @@ func _start_phase2() -> void:
 
 
 func _begin_final_death() -> void:
+	if state in [State.DEATH, State.DEAD]:
+		return
 	state = State.DEATH
 	velocity = Vector2.ZERO
+	_stop_boss_audio()
+	_play_final_death_audio()
 	attack_area.deactivate()
 	_set_collision_enabled(false)
 	died.emit()
@@ -453,6 +531,12 @@ func _finish_action() -> void:
 	if state != State.ATTACK and state != State.ATTACK2 and state != State.RUN_ATTACK:
 		return
 	var finished_runattack := state == State.RUN_ATTACK
+	combat_audio.stop()
+	combat_audio.pitch_scale = 1.0
+	_run_audio_started = false
+	_run_prepare_audio_active = false
+	_attack_audio_active = false
+	_attack_audio_started = false
 	state = State.IDLE
 	velocity.x = 0.0
 	attack_area.deactivate()
@@ -497,6 +581,102 @@ func _play_transition_explosion() -> void:
 func _on_animation_changed() -> void:
 	_align_sprite_animation_anchor()
 	_update_body_hitbox()
+	_sync_animation_audio(animated_sprite.animation)
+
+
+func _sync_animation_audio(animation_name: StringName) -> void:
+	if _start_taunt_audio_started and animation_name != &"start":
+		_start_taunt_audio_started = false
+		voice_audio.stop()
+	if _run_prepare_audio_active and animation_name != &"runattack_fase2":
+		_run_prepare_audio_active = false
+		voice_audio.stop()
+	if _attack_audio_active and animation_name != _attack_audio_animation:
+		_attack_audio_active = false
+		combat_audio.stop()
+		combat_audio.pitch_scale = 1.0
+	if _run_audio_started and animation_name != &"runattack_fase2":
+		_run_audio_started = false
+		combat_audio.stop()
+		combat_audio.pitch_scale = 1.0
+	if animation_name not in [&"attack", &"attack_fase2", &"attack2", &"attack2_fase2"]:
+		_attack_audio_started = false
+		_attack_audio_animation = &""
+	else:
+		_attack_audio_started = false
+		_attack_audio_animation = animation_name
+	if animation_name != &"start":
+		_start_taunt_audio_started = false
+	if animation_name != &"runattack_fase2":
+		_run_prepare_audio_active = false
+	match animation_name:
+		&"start":
+			_start_taunt_audio_started = false
+		&"runattack_fase2":
+			_run_audio_started = false
+			combat_audio.stop()
+			combat_audio.pitch_scale = 1.0
+			_run_prepare_audio_active = true
+			_play_voice_audio(SFX_ROAR_START, volume_roar_inicio_db)
+
+
+func _play_voice_audio(stream: AudioStream, volume_db: float = 0.0) -> void:
+	voice_audio.stop()
+	voice_audio.stream = stream
+	voice_audio.pitch_scale = 1.0
+	voice_audio.volume_db = volume_db
+	voice_audio.play()
+
+
+func _play_combat_audio(stream: AudioStream, pitch_scale: float = 1.0, volume_db: float = 0.0) -> void:
+	voice_audio.stop()
+	combat_audio.stop()
+	combat_audio.stream = stream
+	combat_audio.pitch_scale = pitch_scale
+	combat_audio.volume_db = volume_db
+	combat_audio.play()
+
+
+func _play_run_loop_audio() -> void:
+	voice_audio.stop()
+	combat_audio.stop()
+	combat_audio.stream = _running_loop_stream if _running_loop_stream != null else SFX_RUNNING
+	combat_audio.pitch_scale = velocidade_audio_corrida
+	combat_audio.volume_db = volume_running_db
+	combat_audio.play()
+
+
+func _stop_boss_audio() -> void:
+	voice_audio.stop()
+	combat_audio.stop()
+	combat_audio.pitch_scale = 1.0
+	voice_audio.volume_db = 0.0
+	combat_audio.volume_db = 0.0
+	_run_audio_started = false
+	_run_prepare_audio_active = false
+	_start_taunt_audio_started = false
+	_attack_audio_started = false
+	_attack_audio_active = false
+	_attack_audio_animation = &""
+
+
+func _play_final_death_audio() -> void:
+	if _final_death_audio_started:
+		return
+	_final_death_audio_started = true
+	voice_audio.stream = SFX_FINAL_DEATH
+	voice_audio.pitch_scale = 1.0
+	voice_audio.volume_db = volume_morte_final_db
+	var audio_owner := get_tree().current_scene
+	if audio_owner == null or audio_owner == self:
+		audio_owner = get_parent()
+	if audio_owner != null and audio_owner != self:
+		remove_child(voice_audio)
+		voice_audio.name = "BossFinalDeathAudio"
+		voice_audio.owner = null
+		audio_owner.add_child(voice_audio)
+		voice_audio.finished.connect(voice_audio.queue_free, CONNECT_ONE_SHOT)
+	voice_audio.play()
 
 
 func _align_sprite_animation_anchor() -> void:

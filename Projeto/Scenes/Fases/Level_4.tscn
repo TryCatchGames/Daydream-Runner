@@ -20,7 +20,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="loop"]
 [ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="melee"]
-[ext_resource type="AudioStream" path="res://Sound Effects/Fase-4_OST.mp3" id="music"]
+[ext_resource type="AudioStream" uid="uid://cijkhheb70vlq" path="res://Sound Effects/Fase-4_OST.mp3" id="music"]
 [ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="percurso"]
 [ext_resource type="PackedScene" uid="uid://c3a2iju5ghrs6" path="res://Scenes/Personagens/player.tscn" id="player"]
 [ext_resource type="PackedScene" uid="uid://cbti0f2hn0ne4" path="res://Scenes/Outros/poste_caido.tscn" id="poste"]
@@ -295,7 +295,7 @@ text = "TENTAR DE NOVO"
 [node name="Musica" type="AudioStreamPlayer" parent="." unique_id=1982864932 groups=["campaign_music"]]
 process_mode = 3
 stream = ExtResource("music")
-volume_db = -28.0
+volume_db = -25.0
 autoplay = true
 bus = &"Music"
 
