@@ -47,7 +47,7 @@ func _toggle_menu_music() -> void:
 func _update_music_button() -> void:
 	var muted := MusicSettings.is_menu_muted()
 	_music_button.icon = MENU_SPEAKER_MUTED if muted else MENU_SPEAKER
-	_music_button.tooltip_text = "Restaurar música do menu" if muted else "Silenciar música do menu"
+	_music_button.tooltip_text = "Reativar músicas do jogo" if muted else "Silenciar músicas do jogo"
 
 
 func _setup_title_letters() -> void:

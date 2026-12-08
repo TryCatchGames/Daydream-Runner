@@ -6,7 +6,7 @@ var _player: AudioStreamPlayer
 
 
 func _ready() -> void:
-	var music := load("res://Sound Effects/musica_menu.mp3") as AudioStreamMP3
+	var music := load("res://Sound Effects/Menu_OST.mp3") as AudioStreamMP3
 	if music == null:
 		push_error("Could not load the menu music.")
 		return

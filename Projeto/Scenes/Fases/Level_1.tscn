@@ -15,7 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://b1ib7tv7u1d1g" path="res://Scenes/Carros/carro_azul.tscn" id="12_t8x22"]
 [ext_resource type="Script" uid="uid://s4jsau2gttv2" path="res://Scripts/carroTutorial.gd" id="16_fd16j"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="18_1oqio"]
-[ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="19_g22in"]
+[ext_resource type="AudioStream" path="res://Sound Effects/Fase-1_OST.mp3" id="19_g22in"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="21_355gw"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="22_loop"]
 [ext_resource type="PackedScene" uid="uid://b7emk0h021v3g" path="res://Scenes/Personagens/player_kunai.tscn" id="24_t8x22"]
@@ -259,13 +259,12 @@ jogador = NodePath("../Player")
 indicador = NodePath("../HUD/PortadoCarro/OffscreenIndicator")
 detectar_sprite_no_viewport = true
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=496261033]
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=496261033 groups=["campaign_music"]]
 process_mode = 3
 stream = ExtResource("19_g22in")
-volume_db = -31.0
+volume_db = -27.4
 autoplay = true
 bus = &"Music"
-parameters/looping = true
 
 [node name="Invincibility" parent="." unique_id=412661681 instance=ExtResource("21_355gw")]
 position = Vector2(1503, 513)

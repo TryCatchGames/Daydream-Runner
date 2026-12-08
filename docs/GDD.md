@@ -215,6 +215,10 @@ A direção musical busca uma atmosfera de **16 bits**. O resumo relata a seleç
 
 **Revisão confirmada pela equipe em 02/12/2026.** O menu principal tem um alto-falante branco no canto inferior direito que silencia ou reativa sua trilha. O menu de pausa oferece volume de 0% a 100% e restaura o último volume audível das trilhas das fases. Os dois ajustes são independentes e salvos localmente entre sessões. Os efeitos sonoros têm volume independente.
 
+**Revisão confirmada no pedido de trilhas de 07/12/2026.** Cada fase da campanha usa a faixa `Fase-N_OST.mp3` de seu número em `Projeto/Sound Effects/`, em repetição contínua até a tela de resultados ou a saída da fase. O alto-falante do menu agora silencia também as trilhas das fases. O volume das fases continua salvo separadamente e os efeitos sonoros continuam independentes.
+
+**Trilha do menu principal confirmada em 08/12/2026.** O menu principal usa `Menu_OST.mp3` de `Projeto/Sound Effects/` em repetição contínua.
+
 ## 7. Ideias em discussão
 
 Os itens abaixo são possibilidades, não requisitos aprovados nem funcionalidades garantidas para a entrega.
@@ -257,7 +261,7 @@ Estas lacunas indicam decisões necessárias para detalhar a implementação, se
 - **Fases:** duração total dos percursos, posicionamento de obstáculos, critérios precisos de conclusão e posições definitivas no mapa de transição. Para a cena atual `Level_1`, já estão confirmados 20 segundos de corrida até a parada e 60 segundos de parada, ambos configuráveis. A exibição da transição após uma fase concluída foi confirmada em 17/11/2026.
 - **Pontuação e ranking:** valores finais por fonte e eventual pontuação de moedas. As regras do Top 5 para a exposição estão na seção 3.
 - **Progressão:** outros poderes além dos descritos, regras de troca de armas e eventual salvamento do progresso.
-- **Áudio:** relação final de faixas, fontes e créditos correspondentes.
+- **Áudio:** fontes e créditos correspondentes às faixas aprovadas.
 
 ## 10. Documentos relacionados
 

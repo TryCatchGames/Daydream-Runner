@@ -42,6 +42,12 @@ func _ready() -> void:
 
 
 func present(run: Leaderboard.Run, phase_number: int, phase_name: String, can_continue: bool) -> void:
+	var music := get_tree().get_first_node_in_group(&"campaign_music") as AudioStreamPlayer
+	if is_instance_valid(music) and music.playing:
+		var fade := music.create_tween()
+		fade.tween_property(music, "volume_linear", 0.0, 0.18)
+		fade.tween_callback(music.stop)
+
 	_run = run
 	_leaving = false
 	_character_index = 0

@@ -27,5 +27,6 @@ func _on_slider_changed(value: float) -> void:
 func _sync_controls(percent: int) -> void:
 	_slider.set_value_no_signal(percent)
 	_percent.text = "%d%%" % percent
-	_mute.icon = SPEAKER_MUTED if percent == 0 else SPEAKER_ON
-	_mute.tooltip_text = "Restaurar música" if percent == 0 else "Silenciar música"
+	var muted := _music_settings.is_music_muted()
+	_mute.icon = SPEAKER_MUTED if muted else SPEAKER_ON
+	_mute.tooltip_text = "Restaurar música" if muted else "Silenciar música"

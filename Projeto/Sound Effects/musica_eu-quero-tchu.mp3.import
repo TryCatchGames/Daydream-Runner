@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bvimm2wwpyg5d"
+path="res://.godot/imported/musica_eu-quero-tchu.mp3-8ee79095880e2e5d45e91d0c493d16bd.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/musica_eu-quero-tchu.mp3"
+dest_files=["res://.godot/imported/musica_eu-quero-tchu.mp3-8ee79095880e2e5d45e91d0c493d16bd.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

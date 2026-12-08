@@ -48,7 +48,15 @@ func set_volume_percent(percent: int) -> void:
 
 
 func toggle_mute() -> void:
+	if _menu_muted:
+		toggle_menu_mute()
+		if _volume_percent > 0:
+			return
 	set_volume_percent(_last_audible_percent if _volume_percent == 0 else 0)
+
+
+func is_music_muted() -> bool:
+	return _menu_muted or _volume_percent == 0
 
 
 func is_menu_muted() -> bool:
@@ -58,7 +66,9 @@ func is_menu_muted() -> bool:
 func toggle_menu_mute() -> void:
 	_menu_muted = not _menu_muted
 	_apply_menu_mute()
+	_apply_volume()
 	_queue_save()
+	volume_changed.emit(_volume_percent)
 
 
 func _apply_menu_mute() -> void:
@@ -76,7 +86,7 @@ func _apply_volume() -> void:
 
 	if _volume_percent > 0:
 		AudioServer.set_bus_volume_db(_bus_index, linear_to_db(_volume_percent / 100.0))
-	AudioServer.set_bus_mute(_bus_index, _volume_percent == 0)
+	AudioServer.set_bus_mute(_bus_index, is_music_muted())
 
 
 func _load_preferences() -> void:
