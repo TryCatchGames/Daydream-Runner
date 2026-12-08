@@ -41,6 +41,7 @@
 [ext_resource type="Texture2D" uid="uid://ce7o5h6c3ixxl" path="res://Sprites/frames/Ghoul_Enemy/frames/walk/walk_03.png" id="39_3fcjc"]
 [ext_resource type="Texture2D" uid="uid://dhkf38j0pc3xx" path="res://Sprites/frames/Ghoul_Enemy/frames/walk/walk_04.png" id="40_754ms"]
 [ext_resource type="Texture2D" uid="uid://cmepw1l3nclh" path="res://Sprites/frames/Ghoul_Enemy/frames/walk/walk_05.png" id="41_slcy6"]
+[ext_resource type="AudioStream" uid="uid://ch5hpe2l4umpu" path="res://Sound Effects/Throw.mp3" id="43_f4d2i"]
 [ext_resource type="Script" uid="uid://b5lhnvsd0hrho" path="res://Scripts/inimigo_Chupacu.gd" id="chupacu_script"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_yt7ue"]
@@ -211,7 +212,9 @@ script = ExtResource("chupacu_script")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1398333797]
 position = Vector2(0, -16)
 sprite_frames = SubResource("SpriteFrames_yt7ue")
-animation = &"Idle"
+animation = &"Morte"
+frame = 4
+frame_progress = 0.6779568
 
 [node name="PontoDisparo" type="Marker2D" parent="AnimatedSprite2D" unique_id=540767990]
 position = Vector2(21, -3)
@@ -219,3 +222,7 @@ position = Vector2(21, -3)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=929357471]
 position = Vector2(0.9090909, -17.613636)
 shape = SubResource("RectangleShape2D_i0fsv")
+
+[node name="Throw" type="AudioStreamPlayer" parent="." unique_id=1585422383]
+stream = ExtResource("43_f4d2i")
+volume_db = -15.0

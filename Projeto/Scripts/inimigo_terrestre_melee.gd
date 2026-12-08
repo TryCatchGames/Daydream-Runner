@@ -46,6 +46,7 @@ signal health_changed(current_health: float, max_health: float)
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
 @onready var attack_area: Area2D = $AttackArea
 @onready var attack_shape: CollisionShape2D = $AttackArea/AttackShape
+@onready var audio_die: AudioStreamPlayer = $Morte
 
 var health := 2.0
 var attack_cooldown_timer := 0.0
@@ -323,6 +324,7 @@ func _die() -> void:
 	died.emit()
 	animated_sprite.speed_scale = animation_speed_scale
 	animated_sprite.play("Dead")
+	audio_die.play()
 
 
 func _award_score() -> void:

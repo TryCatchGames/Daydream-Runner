@@ -21,13 +21,14 @@
 [ext_resource type="PackedScene" uid="uid://b7emk0h021v3g" path="res://Scenes/Personagens/player_kunai.tscn" id="24_t8x22"]
 [ext_resource type="PackedScene" uid="uid://csha5h3a0y7xp" path="res://Scenes/Spawners/CarSpawnManager.tscn" id="car_spawn_manager"]
 [ext_resource type="PackedScene" uid="uid://csgtmstr8td4b" path="res://Scenes/Outros/esquina_ida.tscn" id="curva0"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/tutorial_info_popup.tscn" id="dash_info_popup"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/DoublePoints.tscn" id="double_points"]
 [ext_resource type="PackedScene" uid="uid://4v1jnr5ohckj" path="res://Scenes/Personagens/inimigoVoador.tscn" id="enemy_basic"]
 [ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="enemy_chupacu"]
 [ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="enemy_skeleton"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="extra_heart"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraTime.tscn" id="extra_time"]
-[ext_resource type="PackedScene" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
+[ext_resource type="PackedScene" uid="uid://cbti0f2hn0ne4" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="font"]
 [ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
 [ext_resource type="Script" uid="uid://d1v7j1dlhs277" path="res://Scripts/level_1.gd" id="level_script"]
@@ -36,24 +37,15 @@
 [ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
 [ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho_script"]
 [ext_resource type="Script" uid="uid://ddt15p473ye8p" path="res://Scripts/tutorial_batalha_popup.gd" id="tutorial_battle_popup"]
-[ext_resource type="PackedScene" path="res://Scenes/Menus/tutorial_info_popup.tscn" id="dash_info_popup"]
 
 [sub_resource type="Resource" id="trecho_semaforo_1"]
 resource_name = "Semáforo 1 — tutorial"
 script = ExtResource("trecho_script")
 intervalos = null
+batalha = 35.0
 limite = 2
 inimigos = Array[PackedScene]([ExtResource("enemy_basic"), ExtResource("enemy_chupacu"), ExtResource("enemy_skeleton")])
 intervalo_coleta = 16.0
-coletas = Array[PackedScene]([ExtResource("extra_heart"), ExtResource("double_points"), ExtResource("21_355gw")])
-
-[sub_resource type="Resource" id="trecho_semaforo_2"]
-resource_name = "Semáforo 2"
-script = ExtResource("trecho_script")
-intervalos = null
-reposicao = 4.5
-inimigos = Array[PackedScene]([ExtResource("enemy_skeleton"), ExtResource("enemy_chupacu"), ExtResource("enemy_basic")])
-intervalo_coleta = 14.0
 coletas = Array[PackedScene]([ExtResource("extra_heart"), ExtResource("double_points"), ExtResource("21_355gw")])
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_chao"]
@@ -69,7 +61,6 @@ script = ExtResource("level_script")
 obstaculos = Array[PackedScene]([ExtResource("fallen_pole")])
 power_ups_corrida = Array[PackedScene]([ExtResource("extra_heart"), ExtResource("double_points"), ExtResource("21_355gw")])
 semaforo_1 = SubResource("trecho_semaforo_1")
-semaforo_2 = SubResource("trecho_semaforo_2")
 coleta_tempo_extra = ExtResource("extra_time")
 
 [node name="IluminacaoSolar" parent="." unique_id=964766447 instance=ExtResource("lighting")]
@@ -231,9 +222,6 @@ modelos = Array[PackedScene]([ExtResource("curva0")])
 [node name="EsquinaSemaforo1" parent="Esteira/Percurso/Adicionais" unique_id=1812111193 instance=ExtResource("curva0")]
 position = Vector2(8000, 0)
 
-[node name="EsquinaSemaforo2" parent="Esteira/Percurso/Adicionais" unique_id=443983652 instance=ExtResource("curva0")]
-position = Vector2(15200, 0)
-
 [node name="Carros" type="Node2D" parent="." unique_id=1882728787]
 position = Vector2(-3, -237)
 
@@ -338,7 +326,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("tutorial_battle_popup")
 
-[node name="DashInfoPopup" parent="Interface" instance=ExtResource("dash_info_popup")]
+[node name="DashInfoPopup" parent="Interface" unique_id=1500775972 instance=ExtResource("dash_info_popup")]
+
+[node name="RankingPopup" parent="Interface" unique_id=2000967697 instance=ExtResource("dash_info_popup")]
 
 [node name="TutorialManager" type="Node2D" parent="." unique_id=1371083688 node_paths=PackedStringArray("esteira", "player", "label_tutorial", "key_hints", "dash_info_popup")]
 script = ExtResource("1_mxa1e")

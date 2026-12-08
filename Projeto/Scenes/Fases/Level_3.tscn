@@ -399,7 +399,7 @@ show_percentage = false
 [node name="BattleMusic" type="AudioStreamPlayer" parent="." unique_id=1533478988]
 process_mode = 3
 stream = ExtResource("8_music")
-volume_db = -10.0
+volume_db = -20.0
 autoplay = true
 bus = &"Music"
 parameters/looping = true

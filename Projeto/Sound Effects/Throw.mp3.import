@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ch5hpe2l4umpu"
+path="res://.godot/imported/Throw.mp3-b061f8ddd55e209a4cb98f15baeb480f.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/Throw.mp3"
+dest_files=["res://.godot/imported/Throw.mp3-b061f8ddd55e209a4cb98f15baeb480f.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
