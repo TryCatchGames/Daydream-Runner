@@ -26,7 +26,7 @@
 [ext_resource type="Script" uid="uid://d0d8lbknpguu" path="res://Scripts/level_2.gd" id="level_script"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" uid="uid://crh00acg5i36e" path="res://Scripts/scenery_loop_layer.gd" id="loop_script"]
-[ext_resource type="AudioStream" uid="uid://wso3p6aods6i" path="res://Sound Effects/darren_hirst-gamer-music-140-bpm-355954.mp3" id="music"]
+[ext_resource type="AudioStream" path="res://Sound Effects/Fase-2_OST.mp3" id="music"]
 [ext_resource type="PackedScene" path="res://Scenes/Personagens/player_kunai.tscn" id="player"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="road"]
 [ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="route_script"]
@@ -207,12 +207,11 @@ offset_bottom = 386.0
 theme_override_fonts/font = ExtResource("font")
 text = "TENTAR DE NOVO"
 
-[node name="Musica" type="AudioStreamPlayer" parent="." unique_id=1837633939]
+[node name="Musica" type="AudioStreamPlayer" parent="." unique_id=1837633939 groups=["campaign_music"]]
 process_mode = 3
 stream = ExtResource("music")
-volume_db = -31.0
+volume_db = -28.8
 autoplay = true
 bus = &"Music"
-parameters/looping = true
 
 [editable path="HUD"]

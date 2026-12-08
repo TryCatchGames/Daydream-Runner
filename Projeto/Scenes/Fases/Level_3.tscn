@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dk2bfahdyky7v" path="res://Sprites/cenario/2.png" id="5_t26k8"]
 [ext_resource type="PackedScene" uid="uid://bw0oa8uxxoox0" path="res://Scenes/Personagens/boss1.tscn" id="6_boss"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="7_hud"]
-[ext_resource type="AudioStream" uid="uid://bdijn4agy1i0n" path="res://Sound Effects/BossBattle.mp3" id="8_music"]
+[ext_resource type="AudioStream" path="res://Sound Effects/Fase-3_OST.mp3" id="8_music"]
 [ext_resource type="FontFile" uid="uid://bh81ypfv1afl6" path="res://Sprites/Fonts/PressStart2P-Regular.ttf" id="9_font"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/perfect_run_score.tscn" id="10_score"]
 [ext_resource type="Texture2D" uid="uid://7wwcxu5ammpl" path="res://Sprites/cenario/level3_glass_overlay.svg" id="11_glass"]
@@ -396,13 +396,12 @@ theme_override_styles/fill = SubResource("BossBarFill")
 value = 20.0
 show_percentage = false
 
-[node name="BattleMusic" type="AudioStreamPlayer" parent="." unique_id=1533478988]
+[node name="BattleMusic" type="AudioStreamPlayer" parent="." unique_id=1533478988 groups=["campaign_music"]]
 process_mode = 3
 stream = ExtResource("8_music")
-volume_db = -20.0
+volume_db = -28.5
 autoplay = true
 bus = &"Music"
-parameters/looping = true
 
 [node name="Interface" type="CanvasLayer" parent="." unique_id=543996530]
 layer = 3
