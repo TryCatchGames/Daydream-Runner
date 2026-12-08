@@ -13,9 +13,9 @@
 [ext_resource type="Texture2D" uid="uid://b64akuafpib8i" path="res://Sprites/cenario/Nuven.png" id="12_cloud"]
 [ext_resource type="Texture2D" uid="uid://m6xq73xoi56g" path="res://Sprites/cenario/AnimatedAutum.png" id="13_autumn"]
 [ext_resource type="Texture2D" uid="uid://p170aw4288th" path="res://Sprites/cenario/estrada.png" id="14_road"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/boss_health_bar.tscn" id="boss_bar"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
 [ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/janela_escola.tres" id="stage_icon"]
-[ext_resource type="PackedScene" path="res://Scenes/Menus/boss_health_bar.tscn" id="boss_bar"]
 
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(1360, 45)
@@ -340,10 +340,24 @@ position = Vector2(640, 360)
 
 [node name="HUD" parent="." unique_id=1103568795 instance=ExtResource("7_hud")]
 
+[node name="Vida" parent="HUD/Vitals" index="0"]
+layout_mode = 2
+
+[node name="ShurikenCharges" parent="HUD/Vitals" index="1"]
+layout_mode = 2
+
 [node name="PhaseHeader" parent="HUD" index="2"]
+anchors_preset = 5
 text = "JANELA DA ESCOLA"
 icon = ExtResource("stage_icon")
 accent = Color(0.65, 0.81, 0.91, 1)
+
+[node name="Score" parent="HUD" index="4" unique_id=38333826]
+anchors_preset = 1
+
+[node name="DodgeCombo" parent="HUD" index="5"]
+layout_mode = 3
+anchors_preset = 1
 
 [node name="BossHUD" type="CanvasLayer" parent="." unique_id=1207852479]
 layer = 2
@@ -363,11 +377,12 @@ text = "BOSS1   20 / 20"
 horizontal_alignment = 1
 
 [node name="BossHealth" parent="BossHUD" unique_id=1294698214 instance=ExtResource("boss_bar")]
+anchors_preset = 5
 
 [node name="BattleMusic" type="AudioStreamPlayer" parent="." unique_id=1533478988 groups=["campaign_music"]]
 process_mode = 3
 stream = ExtResource("8_music")
-volume_db = -25.0
+volume_db = -21.0
 autoplay = true
 bus = &"Music"
 
@@ -375,18 +390,20 @@ bus = &"Music"
 layer = 3
 
 [node name="Intro" parent="Interface" unique_id=79441330 instance=ExtResource("hud_notice")]
+anchors_preset = 5
 offset_top = 127.0
 offset_bottom = 166.0
-font_size = 16
 text = "PORTADOR DA MORTE"
 accent = Color(0.65, 0.81, 0.91, 1)
+font_size = 16
 
 [node name="KunaiWarning" parent="Interface" unique_id=1141577285 instance=ExtResource("hud_notice")]
 visible = false
+anchors_preset = 5
 offset_top = 171.0
 offset_bottom = 208.0
-font_size = 11
 text = "Kunais não são o suficiente para ferir o Portador da Morte"
 accent = Color(0.95, 0.47, 0.56, 1)
+font_size = 11
 
 [editable path="HUD"]

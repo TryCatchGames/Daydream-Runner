@@ -1,11 +1,6 @@
 [gd_scene format=3 uid="uid://c4il6a1gbg8je"]
 
 [ext_resource type="Script" uid="uid://d1bh14yqybb5f" path="res://Scripts/tutorial.gd" id="1_mxa1e"]
-[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Sobrado_Varanda.png" id="fachada_sobrado_varanda"]
-[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Padaria.png" id="fachada_padaria"]
-[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Mercado.png" id="fachada_mercado"]
-[ext_resource type="Texture2D" path="res://Sprites/cenario/Fachadas/Predio_Residencial_Tijolos.png" id="fachada_residencial_tijolos"]
-[ext_resource type="Texture2D" path="res://Sprites/cenario/Predio_Restaurante.png" id="fachada_restaurante"]
 [ext_resource type="Texture2D" uid="uid://bhvl1iigsjyad" path="res://Sprites/cenario/background.png" id="2_g22in"]
 [ext_resource type="Script" uid="uid://b6h46fqs4a7b" path="res://Scripts/esteira.gd" id="2_mxa1e"]
 [ext_resource type="Texture2D" uid="uid://dosepgakrclfr" path="res://Sprites/cenario/Predio_5.png" id="4_355gw"]
@@ -30,16 +25,21 @@
 [ext_resource type="PackedScene" uid="uid://qdutju8ss1d6" path="res://Scenes/Personagens/inimigo_Esqueleto.tscn" id="enemy_skeleton"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="extra_heart"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraTime.tscn" id="extra_time"]
+[ext_resource type="Texture2D" uid="uid://ctktb8064x8s1" path="res://Sprites/cenario/Fachadas/Predio_Mercado.png" id="fachada_mercado"]
+[ext_resource type="Texture2D" uid="uid://mltjvwi8c8uu" path="res://Sprites/cenario/Fachadas/Predio_Padaria.png" id="fachada_padaria"]
+[ext_resource type="Texture2D" uid="uid://cgiu16rx5h7xx" path="res://Sprites/cenario/Fachadas/Predio_Residencial_Tijolos.png" id="fachada_residencial_tijolos"]
+[ext_resource type="Texture2D" uid="uid://c8we628jrkr1k" path="res://Sprites/cenario/Predio_Restaurante.png" id="fachada_restaurante"]
+[ext_resource type="Texture2D" uid="uid://cs6ldqc4leq6c" path="res://Sprites/cenario/Fachadas/Predio_Sobrado_Varanda.png" id="fachada_sobrado_varanda"]
 [ext_resource type="PackedScene" uid="uid://cbti0f2hn0ne4" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
 [ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
 [ext_resource type="Script" uid="uid://d1v7j1dlhs277" path="res://Scripts/level_1.gd" id="level_script"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="percurso"]
 [ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
+[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/tutorial.tres" id="stage_icon"]
 [ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho_script"]
 [ext_resource type="Script" uid="uid://ddt15p473ye8p" path="res://Scripts/tutorial_batalha_popup.gd" id="tutorial_battle_popup"]
-[ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
-[ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/tutorial.tres" id="stage_icon"]
 
 [sub_resource type="Resource" id="trecho_semaforo_1"]
 resource_name = "Semáforo 1 — tutorial"
@@ -51,14 +51,14 @@ inimigos = Array[PackedScene]([ExtResource("enemy_basic"), ExtResource("enemy_ch
 intervalo_coleta = 16.0
 coletas = Array[PackedScene]([ExtResource("extra_heart"), ExtResource("double_points"), ExtResource("21_355gw")])
 
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_chao"]
-
 [sub_resource type="Gradient" id="CeuManhaGradient"]
 colors = PackedColorArray(0.46, 0.76, 0.94, 1, 0.76, 0.87, 0.97, 1)
 
 [sub_resource type="GradientTexture2D" id="CeuManhaTexture"]
 gradient = SubResource("CeuManhaGradient")
 fill_to = Vector2(0, 1)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_chao"]
 
 [node name="Level_1" type="Node2D" unique_id=902791670]
 script = ExtResource("level_script")
@@ -69,7 +69,7 @@ coleta_tempo_extra = ExtResource("extra_time")
 
 [node name="IluminacaoSolar" parent="." unique_id=964766447 instance=ExtResource("lighting")]
 
-[node name="CeuManha" type="TextureRect" parent="."]
+[node name="CeuManha" type="TextureRect" parent="." unique_id=1061931277]
 offset_right = 1280.0
 offset_bottom = 720.0
 mouse_filter = 2
@@ -105,53 +105,53 @@ stretch_mode = 1
 [node name="Predios" type="Node2D" parent="Esteira" unique_id=1279198933]
 script = ExtResource("22_loop")
 
-[node name="Predio_Sobrado_Varanda" type="Sprite2D" parent="Esteira/Predios"]
-position = Vector2(260.00000, 600.35484)
-scale = Vector2(1.11827957, 1.11827957)
+[node name="Predio_Sobrado_Varanda" type="Sprite2D" parent="Esteira/Predios" unique_id=1003259499]
+position = Vector2(260, 600.35486)
+scale = Vector2(1.1182796, 1.1182796)
 texture = ExtResource("fachada_sobrado_varanda")
 
-[node name="Predio_Padaria" type="Sprite2D" parent="Esteira/Predios"]
-position = Vector2(755.00000, 625.15306)
-scale = Vector2(1.19897959, 1.19897959)
+[node name="Predio_Padaria" type="Sprite2D" parent="Esteira/Predios" unique_id=1109646791]
+position = Vector2(755, 625.1531)
+scale = Vector2(1.1989796, 1.1989796)
 texture = ExtResource("fachada_padaria")
 
 [node name="Prédio2" type="Sprite2D" parent="Esteira/Predios" unique_id=407389850]
-position = Vector2(1203.50000, 454.98094)
-scale = Vector2(0.46514161, 0.46514161)
+position = Vector2(1203.5, 454.98093)
+scale = Vector2(0.46514162, 0.46514162)
 texture = ExtResource("6_h7au3")
 
-[node name="Predio_Mercado" type="Sprite2D" parent="Esteira/Predios"]
-position = Vector2(1717.00000, 667.58065)
-scale = Vector2(1.29032258, 1.29032258)
+[node name="Predio_Mercado" type="Sprite2D" parent="Esteira/Predios" unique_id=508072768]
+position = Vector2(1717, 667.5806)
+scale = Vector2(1.2903225, 1.2903225)
 texture = ExtResource("fachada_mercado")
 
-[node name="Predio_Residencial_Tijolos" type="Sprite2D" parent="Esteira/Predios"]
-position = Vector2(2230.00000, 430.12000)
-scale = Vector2(1.13600000, 1.13600000)
+[node name="Predio_Residencial_Tijolos" type="Sprite2D" parent="Esteira/Predios" unique_id=504094398]
+position = Vector2(2230, 430.12)
+scale = Vector2(1.136, 1.136)
 texture = ExtResource("fachada_residencial_tijolos")
 
 [node name="Prédio5" type="Sprite2D" parent="Esteira/Predios" unique_id=2059044119]
-position = Vector2(2638.00000, 501.62190)
+position = Vector2(2638, 501.6219)
 scale = Vector2(0.40289256, 0.40289256)
 texture = ExtResource("9_mxa1e")
 
-[node name="Predio_Restaurante" type="Sprite2D" parent="Esteira/Predios"]
-position = Vector2(3064.00000, 614.56688)
+[node name="Predio_Restaurante" type="Sprite2D" parent="Esteira/Predios" unique_id=1656597802]
+position = Vector2(3064, 614.5669)
 scale = Vector2(0.42038217, 0.42038217)
 texture = ExtResource("fachada_restaurante")
 
 [node name="Prédio6" type="Sprite2D" parent="Esteira/Predios" unique_id=492846625]
-position = Vector2(3470.00000, 504.47160)
-scale = Vector2(0.46235139, 0.46235139)
+position = Vector2(3470, 504.4716)
+scale = Vector2(0.46235138, 0.46235138)
 texture = ExtResource("4_355gw")
 
 [node name="Prédio11" type="Sprite2D" parent="Esteira/Predios" unique_id=1209343767]
-position = Vector2(3810.00000, 512.64563)
-scale = Vector2(0.40048544, 0.40048544)
+position = Vector2(3810, 512.6456)
+scale = Vector2(0.40048543, 0.40048543)
 texture = ExtResource("10_fd16j")
 
 [node name="Prédio1" type="Sprite2D" parent="Esteira/Predios" unique_id=526859364]
-position = Vector2(4139.50000, 484.04833)
+position = Vector2(4139.5, 484.04834)
 scale = Vector2(0.39260143, 0.39260143)
 texture = ExtResource("7_7agxf")
 
@@ -237,14 +237,28 @@ scale = Vector2(2.4, 2.4)
 
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("18_1oqio")]
 
+[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1131994067, 723870440) index="0" unique_id=1952266187 instance=ExtResource("indicador")]
+visible = false
+layout_mode = 0
+
+[node name="Vida" parent="HUD/Vitals" index="0"]
+layout_mode = 2
+
+[node name="ShurikenCharges" parent="HUD/Vitals" index="1"]
+layout_mode = 2
+
 [node name="PhaseHeader" parent="HUD" index="2"]
+anchors_preset = 5
 text = "TUTORIAL"
 icon = ExtResource("stage_icon")
 accent = Color(0.96, 0.57, 0.66, 1)
 
-[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1131994067, 723870440) index="0" unique_id=1952266187 instance=ExtResource("indicador")]
-visible = false
-layout_mode = 0
+[node name="Score" parent="HUD" index="4" unique_id=38333826]
+anchors_preset = 1
+
+[node name="DodgeCombo" parent="HUD" index="5"]
+layout_mode = 3
+anchors_preset = 1
 
 [node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=1149569735 node_paths=PackedStringArray("jogador", "indicador")]
 script = ExtResource("sobrevivencia")
@@ -255,7 +269,7 @@ detectar_sprite_no_viewport = true
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=496261033 groups=["campaign_music"]]
 process_mode = 3
 stream = ExtResource("19_g22in")
-volume_db = -25.0
+volume_db = -21.0
 autoplay = true
 bus = &"Music"
 
@@ -265,12 +279,14 @@ position = Vector2(1503, 513)
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1340759713]
 
 [node name="LabelTutorial" parent="CanvasLayer" unique_id=1029012776 instance=ExtResource("hud_notice")]
+anchors_preset = 5
 offset_top = 224.0
 offset_bottom = 265.0
-font_size = 13
 accent = Color(0.56, 0.88, 0.75, 1)
+font_size = 13
 
 [node name="KeyHints" type="HBoxContainer" parent="CanvasLayer" unique_id=2089326750]
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -250.0
@@ -284,6 +300,7 @@ alignment = 1
 layer = 2
 
 [node name="Aviso" parent="Interface" unique_id=69151024 instance=ExtResource("hud_notice")]
+anchors_preset = 5
 text = "CORRIDA I"
 accent = Color(0.96, 0.57, 0.66, 1)
 

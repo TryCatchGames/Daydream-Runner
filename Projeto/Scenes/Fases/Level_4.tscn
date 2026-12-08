@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://b1u11vm811ja4" path="res://Scenes/Personagens/inimigo_chupacu.tscn" id="ground_ranged"]
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
 [ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="inv"]
 [ext_resource type="Script" uid="uid://i3gbligbllbn" path="res://Scripts/level_4.gd" id="level"]
@@ -39,9 +40,8 @@
 [ext_resource type="PackedScene" uid="uid://bwarflk20ajew" path="res://Scenes/Personagens/inimigo_diabo_voador.tscn" id="ranged"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/tutorial_info_popup.tscn" id="shuriken_popup"]
 [ext_resource type="Script" uid="uid://dlbfk6j1msq5x" path="res://Scripts/offscreen_survival.gd" id="sobrevivencia"]
-[ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho"]
-[ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
 [ext_resource type="Texture2D" path="res://Sprites/HUD/Ranking/volta_casa.tres" id="stage_icon"]
+[ext_resource type="Script" uid="uid://cgfgsp4bmg2uy" path="res://Scripts/trecho_volta.gd" id="trecho"]
 
 [sub_resource type="Resource" id="trecho0"]
 resource_name = "Saída da escola"
@@ -268,14 +268,28 @@ shuriken_enabled = true
 
 [node name="HUD" parent="." unique_id=1257583012 instance=ExtResource("hud")]
 
+[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1257583012, 723870440) index="0" unique_id=2056332452 instance=ExtResource("indicador")]
+visible = false
+layout_mode = 0
+
+[node name="Vida" parent="HUD/Vitals" index="0"]
+layout_mode = 2
+
+[node name="ShurikenCharges" parent="HUD/Vitals" index="1"]
+layout_mode = 2
+
 [node name="PhaseHeader" parent="HUD" index="2"]
+anchors_preset = 5
 text = "A VOLTA PARA CASA"
 icon = ExtResource("stage_icon")
 accent = Color(1, 0.78, 0.55, 1)
 
-[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1257583012, 723870440) index="0" unique_id=2056332452 instance=ExtResource("indicador")]
-visible = false
-layout_mode = 0
+[node name="Score" parent="HUD" index="4" unique_id=38333826]
+anchors_preset = 1
+
+[node name="DodgeCombo" parent="HUD" index="5"]
+layout_mode = 3
+anchors_preset = 1
 
 [node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=1537005648 node_paths=PackedStringArray("jogador", "indicador")]
 process_physics_priority = 2
@@ -287,6 +301,7 @@ indicador = NodePath("../HUD/PortadoCarro/OffscreenIndicator")
 layer = 2
 
 [node name="Aviso" parent="Interface" unique_id=1285382909 instance=ExtResource("hud_notice")]
+anchors_preset = 5
 text = "A VOLTA PARA CASA"
 accent = Color(1, 0.78, 0.55, 1)
 suppressed_text = "A VOLTA PARA CASA"
@@ -296,7 +311,7 @@ suppressed_text = "A VOLTA PARA CASA"
 [node name="Musica" type="AudioStreamPlayer" parent="." unique_id=1982864932 groups=["campaign_music"]]
 process_mode = 3
 stream = ExtResource("music")
-volume_db = -25.0
+volume_db = -21.0
 autoplay = true
 bus = &"Music"
 
