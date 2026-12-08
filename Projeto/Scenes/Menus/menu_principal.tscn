@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://bonx6xy348hla" path="res://Sprites/frames/Katana-Idle/08katana.png" id="12_ds06b"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/menu_background.tscn" id="bg"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/Arcade/arcade_button.tscn" id="button"]
+[ext_resource type="Texture2D" uid="uid://crfrvsgseolob" path="res://Sprites/HUD/menu_crt_on.png" id="crt"]
 [ext_resource type="Texture2D" uid="uid://c1br53kbca7fy" path="res://Sprites/HUD/Arcade/porta.png" id="exit"]
 [ext_resource type="Texture2D" uid="uid://ewaqg3sq12r" path="res://Sprites/HUD/Arcade/placa_logo.png" id="logo"]
 [ext_resource type="Texture2D" uid="uid://df0lxvwbo7blk" path="res://Sprites/HUD/Arcade/jogar.png" id="play"]
@@ -18,7 +19,6 @@
 [ext_resource type="Texture2D" uid="uid://cxkum3y562b5p" path="res://Sprites/HUD/Ranking/brilho.png" id="shine"]
 [ext_resource type="Texture2D" uid="uid://dchh8bx865ota" path="res://Sprites/HUD/Arcade/medalhao.png" id="sky_badge"]
 [ext_resource type="Texture2D" uid="uid://c7l227kjxqrrx" path="res://Sprites/HUD/menu_speaker.png" id="speaker"]
-[ext_resource type="Texture2D" path="res://Sprites/HUD/menu_crt_on.png" id="crt"]
 [ext_resource type="Texture2D" uid="uid://7ny4stgfbeui" path="res://Sprites/HUD/Arcade/estrela.png" id="star"]
 [ext_resource type="Theme" uid="uid://ym3vri4yqtvd" path="res://Scenes/Menus/Arcade/menu_theme.tres" id="theme"]
 
@@ -80,6 +80,8 @@ offset_left = 93.0
 offset_top = -195.0
 offset_right = 509.0
 offset_bottom = 219.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_behavior_recursive = 1
 
 [node name="Sunset" type="TextureRect" parent="Portrait" unique_id=331315160]
@@ -123,6 +125,8 @@ offset_left = -545.0
 offset_top = -293.0
 offset_right = 103.0
 offset_bottom = -63.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_behavior_recursive = 1
 
 [node name="Plaque" type="TextureRect" parent="Logo" unique_id=1050158212]
@@ -174,6 +178,8 @@ offset_left = -497.0
 offset_top = -47.0
 offset_right = -97.0
 offset_bottom = 13.0
+grow_horizontal = 2
+grow_vertical = 2
 focus_neighbor_bottom = NodePath("../CarregarJogo")
 theme_override_font_sizes/font_size = 20
 text = "JOGAR"
@@ -192,6 +198,8 @@ offset_left = -497.0
 offset_top = 23.0
 offset_right = -97.0
 offset_bottom = 83.0
+grow_horizontal = 2
+grow_vertical = 2
 focus_neighbor_top = NodePath("../Jogar")
 focus_neighbor_bottom = NodePath("../Extras")
 theme_override_font_sizes/font_size = 16
@@ -211,6 +219,8 @@ offset_left = -497.0
 offset_top = 93.0
 offset_right = -97.0
 offset_bottom = 153.0
+grow_horizontal = 2
+grow_vertical = 2
 focus_neighbor_top = NodePath("../CarregarJogo")
 focus_neighbor_bottom = NodePath("../Sair")
 theme_override_font_sizes/font_size = 16
@@ -230,6 +240,8 @@ offset_left = -497.0
 offset_top = 163.0
 offset_right = -97.0
 offset_bottom = 223.0
+grow_horizontal = 2
+grow_vertical = 2
 focus_neighbor_top = NodePath("../Extras")
 focus_neighbor_right = NodePath("../CRTToggle")
 focus_neighbor_bottom = NodePath("../CRTToggle")
@@ -239,7 +251,7 @@ icon = ExtResource("exit")
 alignment = 0
 accent_color = Color(0.87059, 0.57255, 0.63137, 1)
 
-[node name="CRTToggle" parent="." instance=ExtResource("button")]
+[node name="CRTToggle" parent="." unique_id=113960670 instance=ExtResource("button")]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -250,6 +262,8 @@ offset_left = 395.0
 offset_top = 268.0
 offset_right = 480.0
 offset_bottom = 329.0
+grow_horizontal = 2
+grow_vertical = 2
 tooltip_text = "Desativar efeito CRT"
 focus_neighbor_left = NodePath("../Sair")
 focus_neighbor_top = NodePath("../Sair")
@@ -273,6 +287,8 @@ offset_left = 492.0
 offset_top = 268.0
 offset_right = 577.0
 offset_bottom = 329.0
+grow_horizontal = 2
+grow_vertical = 2
 tooltip_text = "Silenciar músicas do jogo"
 focus_neighbor_left = NodePath("../CRTToggle")
 focus_neighbor_top = NodePath("../Sair")

@@ -52,7 +52,7 @@ func _open_saves() -> void:
 
 
 func _open_extras() -> void:
-	get_tree().set_meta("terminou", terminou or SaveManager.completed_stages.has(5))
+	get_tree().set_meta("terminou", terminou or SaveManager.is_game_completed())
 	get_tree().change_scene_to_file(EXTRAS)
 
 

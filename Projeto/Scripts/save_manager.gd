@@ -463,3 +463,10 @@ func _write_json(user_path: String, data: Dictionary) -> Error:
 
 func _current_timestamp() -> String:
 	return Time.get_datetime_string_from_system(false, true)
+	
+func is_game_completed() -> bool:
+	for slot_id in range(1, SLOT_COUNT + 1):
+		var slot_data := get_slot_data(slot_id)
+		if bool(slot_data.get("completed_game", false)):
+			return true
+	return false
