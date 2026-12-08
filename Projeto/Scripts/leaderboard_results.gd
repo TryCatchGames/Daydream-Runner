@@ -5,7 +5,7 @@ signal continue_requested
 
 const GameInputService := preload("res://Scripts/game_input.gd")
 const Leaderboard := preload("res://Scripts/leaderboard.gd")
-const INITIALS_LENGTH := 3
+const Nickname := preload("res://Scripts/leaderboard_nickname.gd")
 const ARCADE_ACTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_up", &"ui_down", &"ui_accept"]
 
 @export_group("Tabela")
@@ -27,7 +27,7 @@ const ARCADE_ACTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_up", &"
 
 var _run: Leaderboard.Run
 var _leaving := false
-var _letter_index := 0
+var _character_index := 0
 var _register_failed := false
 
 
@@ -44,7 +44,7 @@ func _ready() -> void:
 func present(run: Leaderboard.Run, phase_number: int, phase_name: String, can_continue: bool) -> void:
 	_run = run
 	_leaving = false
-	_letter_index = 0
+	_character_index = 0
 	_register_failed = false
 	_continue.visible = can_continue
 	%Phase.text = "FASE %02d  /  %s" % [phase_number, phase_name.to_upper()]
@@ -72,7 +72,7 @@ func present(run: Leaderboard.Run, phase_number: int, phase_name: String, can_co
 func _refresh() -> void:
 	var qualified := _run.position > 0
 	%Entry.visible = qualified and not _run.saved
-	_save.disabled = _entry.text.length() != INITIALS_LENGTH
+	_save.disabled = _run.saved or not Nickname.is_valid(_entry.text)
 	_record.visible = _run.is_record
 	if qualified:
 		%Position.text = "%dº LUGAR NO TOP 5" % _run.position
@@ -109,28 +109,29 @@ func _refresh() -> void:
 		place.add_theme_color_override("font_color", place_color)
 		initials.add_theme_color_override("font_color", current_color if current else Color.WHITE if filled else empty_color)
 		points.add_theme_color_override("font_color", gold if filled else empty_color)
-		initials.text = _run.entries[index].initials if filled and not _run.entries[index].initials.is_empty() else "---"
+		initials.text = _run.entries[index].initials if filled else "---"
 		points.text = "%05d" % _run.entries[index].score if filled else "-----"
 
 
 func _on_initials_changed(value: String) -> void:
 	var caret := _entry.caret_column
-	var filtered := Leaderboard.LeaderboardRules.filter_initials(value).left(INITIALS_LENGTH)
+	var filtered := Nickname.filter(value).left(Nickname.LENGTH)
 	if value != filtered:
 		_entry.text = filtered
-		_entry.caret_column = mini(filtered.length(), Leaderboard.LeaderboardRules.filter_initials(value.left(caret)).length())
-	_save.disabled = filtered.length() != INITIALS_LENGTH
+		_entry.caret_column = mini(filtered.length(), Nickname.filter(value.left(caret)).length())
+	_character_index = mini(_character_index, filtered.length())
+	_save.disabled = not Nickname.is_valid(filtered)
 
 
 func _input(event: InputEvent) -> void:
 	if _run == null or _leaving or not _entry.is_visible_in_tree():
 		return
 	if event is InputEventJoypadButton and event.is_action_pressed(&"ui_cancel"):
-		if _entry.has_focus() and _letter_index > 0:
-			_letter_index -= 1
-			_highlight_letter()
+		if _entry.has_focus() and _character_index > 0:
+			_character_index -= 1
+			_highlight_character()
 		elif _entry.has_focus() or _save.has_focus():
-			_letter_index = 0
+			_character_index = 0
 			var next_button := _continue if _continue.visible else _replay
 			next_button.grab_focus()
 		else:
@@ -148,35 +149,45 @@ func _input(event: InputEvent) -> void:
 
 
 func _edit_with_gamepad(action: StringName) -> void:
-	_entry.text = _entry.text.rpad(INITIALS_LENGTH, "A")
-	_save.disabled = false
+	var last_position := Nickname.LENGTH - 1
+	var next_position := mini(_entry.text.length(), last_position)
 	match action:
 		&"ui_left":
-			_letter_index = maxi(_letter_index - 1, 0)
+			_character_index = maxi(_character_index - 1, 0)
 		&"ui_right":
-			_letter_index = mini(_letter_index + 1, INITIALS_LENGTH - 1)
+			_character_index = mini(_character_index + 1, next_position)
 		&"ui_up", &"ui_down":
+			var characters := Nickname.CHARACTERS
 			var step := 1 if action == &"ui_up" else -1
-			var letter := String.chr(65 + posmod(_entry.text.unicode_at(_letter_index) - 65 + step, 26))
-			_entry.text = _entry.text.left(_letter_index) + letter + _entry.text.substr(_letter_index + 1)
+			var index := -1 if step == 1 else 0
+			if _character_index < _entry.text.length():
+				index = characters.find(_entry.text[_character_index])
+			var character := characters[posmod(index + step, characters.length())]
+			_entry.text = _entry.text.left(_character_index) + character + _entry.text.substr(_character_index + 1)
+			_save.disabled = not Nickname.is_valid(_entry.text)
 		&"ui_accept":
-			if _letter_index == INITIALS_LENGTH - 1:
+			if _character_index == last_position:
 				_register()
 			else:
-				_letter_index += 1
-	_highlight_letter()
+				_character_index = mini(_character_index + 1, next_position)
+	_highlight_character()
 	_update_entry_hint()
 
 
-func _highlight_letter() -> void:
-	if _entry.has_focus() and _entry.text.length() == INITIALS_LENGTH:
-		_entry.caret_column = _letter_index + 1
-		_entry.select(_letter_index, _letter_index + 1)
+func _highlight_character() -> void:
+	if not _entry.has_focus():
+		return
+	if _character_index < _entry.text.length():
+		_entry.caret_column = _character_index + 1
+		_entry.select(_character_index, _character_index + 1)
+	else:
+		_entry.deselect()
+		_entry.caret_column = _character_index
 
 
 func _on_entry_focused() -> void:
 	if _game_input.using_gamepad():
-		_highlight_letter()
+		_highlight_character()
 
 
 func _update_entry_hint() -> void:
@@ -185,10 +196,14 @@ func _update_entry_hint() -> void:
 
 
 func _show_entry_hint() -> void:
-	var hint := "Digite 3 letras A-Z para identificar seu recorde."
+	var hint := "Digite 3 caracteres (A–Z, 0–9) para salvar."
 	if _game_input.using_gamepad():
-		var confirm := "salvar" if _letter_index == INITIALS_LENGTH - 1 else "avançar"
-		hint = "←/→: posição   ↑/↓: letra\nA/Cruz: %s   B/Círculo: voltar" % confirm
+		hint = "←/→: posição   ↑/↓: A–Z, 0–9"
+		if _character_index < _entry.text.length():
+			var confirm := "salvar" if _character_index == Nickname.LENGTH - 1 else "avançar"
+			hint += "\nA/Cruz: %s   B/Círculo: voltar" % confirm
+		else:
+			hint += "\nB/Círculo: voltar"
 	var prefix := "Arquivo de recordes com problemas.\n" if _run.load_error != OK else ""
 	_status.text = prefix + hint
 
