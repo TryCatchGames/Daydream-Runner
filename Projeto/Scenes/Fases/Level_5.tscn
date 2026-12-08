@@ -140,8 +140,11 @@ shuriken_enabled = true
 [node name="ChefeFinal" parent="." unique_id=962925367 instance=ExtResource("4_f3yyd")]
 position = Vector2(909.99994, 429.99997)
 slide_on_ceiling = false
-vida_fase1 = 15
+vida_fase1 = 20
 vida_fase2 = 30
+velocidade_caminhada = 150.0
+velocidade_runattack = 500.0
+distancia_maxima_runattack = 1000.0
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1846201873]
 position = Vector2(640, 360)
@@ -159,22 +162,6 @@ bus = &"Music"
 [node name="BossHUD" type="CanvasLayer" parent="." unique_id=895952041]
 layer = 2
 
-[node name="Title" type="Label" parent="BossHUD" unique_id=977948102]
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -200.0
-offset_top = 22.0
-offset_right = 200.0
-offset_bottom = 43.0
-theme_override_colors/font_color = Color(1, 0.85, 0.72, 1)
-theme_override_colors/font_outline_color = Color(0.18, 0.09, 0.18, 1)
-theme_override_constants/outline_size = 6
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 14
-text = "O Fim"
-horizontal_alignment = 1
-
 [node name="Health" type="ProgressBar" parent="BossHUD" unique_id=881521430]
 anchors_preset = 5
 anchor_left = 0.5
@@ -186,6 +173,19 @@ offset_bottom = 63.0
 theme_override_styles/background = SubResource("BossBar")
 theme_override_styles/fill = SubResource("BossLife")
 show_percentage = false
+
+[node name="Intro" type="Label" parent="BossHUD" unique_id=1977260723]
+offset_left = 250.0
+offset_top = 132.0
+offset_right = 1030.0
+offset_bottom = 176.0
+theme_override_colors/font_color = Color(1, 0.91, 0.67, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.1, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 24
+text = "O MENSAGEIRO DO FIM."
+horizontal_alignment = 1
 
 [node name="Interface" type="CanvasLayer" parent="." unique_id=828354888]
 layer = 3

@@ -19,6 +19,7 @@ const MENU := "res://Scenes/Menus/menu_principal.tscn"
 @onready var score: ScoreSystem = $HUD/ScoreSystem
 @onready var boss_health: ProgressBar = $BossHUD/Health
 @onready var defeat_screen: Control = $Interface/Defeat
+@onready var boss_intro = $BossHUD/Intro
 
 var _ended := false
 var _last_boss_health := 0.0
@@ -48,6 +49,17 @@ func _ready() -> void:
 	player.died.connect(_on_defeat)
 	%Retry.pressed.connect(_retry)
 	%Menu.pressed.connect(_return_to_menu)
+	boss_intro.modulate.a = 1.0
+	boss_intro.show()
+	var tween = create_tween()
+	tween.tween_interval(3.0)
+	tween.tween_property(
+		boss_intro,
+		"modulate:a",
+		0.0,
+		1.0
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.tween_callback(boss_intro.hide)
 
 
 func _update_boss_health(current: float, maximum: float) -> void:
