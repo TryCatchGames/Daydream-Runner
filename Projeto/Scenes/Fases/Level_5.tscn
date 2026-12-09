@@ -136,28 +136,9 @@ visible = true
 layout_mode = 2
 
 [node name="PhaseHeader" parent="HUD" index="2"]
-anchors_preset = 5
-offset_top = 0.0
-offset_bottom = 37.0
 text = "JANELA DE CASA"
 icon = ExtResource("stage_icon")
 accent = Color(0.9, 0.64, 0.84, 1)
-
-[node name="Score" parent="HUD" index="4" unique_id=38333826]
-anchors_preset = 1
-offset_left = -226.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 70.0
-grow_horizontal = 0
-
-[node name="DodgeCombo" parent="HUD" index="5"]
-layout_mode = 3
-anchors_preset = 1
-offset_left = -226.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 83.0
 
 [node name="BossHUD" type="CanvasLayer" parent="." unique_id=895952041]
 layer = 2

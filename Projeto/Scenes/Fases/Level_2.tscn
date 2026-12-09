@@ -182,17 +182,9 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="PhaseHeader" parent="HUD" index="2"]
-anchors_preset = 5
 text = "IDA À ESCOLA"
 icon = ExtResource("stage_icon")
 accent = Color(0.56, 0.88, 0.75, 1)
-
-[node name="Score" parent="HUD" index="4" unique_id=38333826]
-anchors_preset = 1
-
-[node name="DodgeCombo" parent="HUD" index="5"]
-layout_mode = 3
-anchors_preset = 1
 
 [node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=35146248 node_paths=PackedStringArray("jogador", "indicador")]
 script = ExtResource("sobrevivencia")

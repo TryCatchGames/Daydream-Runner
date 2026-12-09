@@ -347,17 +347,9 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="PhaseHeader" parent="HUD" index="2"]
-anchors_preset = 5
 text = "JANELA DA ESCOLA"
 icon = ExtResource("stage_icon")
 accent = Color(0.65, 0.81, 0.91, 1)
-
-[node name="Score" parent="HUD" index="4" unique_id=38333826]
-anchors_preset = 1
-
-[node name="DodgeCombo" parent="HUD" index="5"]
-layout_mode = 3
-anchors_preset = 1
 
 [node name="BossHUD" type="CanvasLayer" parent="." unique_id=1207852479]
 layer = 2

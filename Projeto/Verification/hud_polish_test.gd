@@ -2,6 +2,7 @@ extends SceneTree
 ## Defina APPDATA para um diretório de teste novo e DAYDREAM_HUD_TEST_USER_DIR
 ## para o user:// desse perfil. Execute com --fixed-fps 60 e --script.
 ## Use -- --shuriken-only para testar somente as cargas.
+## Use -- --layout-only para testar somente o layout das cinco fases.
 ## Com renderização, --capture [--small ou --fullscreen] salva capturas.
 
 const MENU := "res://Scenes/Menus/menu_principal.tscn"
@@ -13,6 +14,9 @@ const SCORE := "HUD/ScoreSystem"
 const GAME_OVER := "HUD/GameOver"
 const VITALS := "HUD/Vitals/"
 const PICKUPS := "res://Scenes/PowerUps/%s.tscn"
+const SECONDARY_HUD := [
+	"Interface/Aviso", "Interface/Aviso", "BossHUD/BossHealth", "Interface/Aviso", "BossHUD/Health",
+]
 
 var _checks := 0
 var _failures := 0
@@ -38,6 +42,7 @@ func _run() -> void:
 	_capture = "--capture" in args and DisplayServer.get_name() != "headless"
 	if _capture:
 		if "--fullscreen" in args:
+			root.mode = Window.MODE_FULLSCREEN
 			_prefix = "fullscreen-"
 		else:
 			root.mode = Window.MODE_WINDOWED
@@ -46,15 +51,149 @@ func _run() -> void:
 			root.move_to_center()
 			_prefix = "%d-" % root.size.x
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CAPTURES))
+		print("HUD: janela %s, modo %s, viewport %s" % [
+			root.size, root.mode, root.get_visible_rect().size,
+		])
 	_crt.crt_enabled = false
 	if "--shuriken-only" in args:
 		await _test_shuriken_charges()
 	else:
-		await _test_campaign()
-		await _test_running_hud()
-		await _test_bosses()
+		await _test_hud_layout()
+		if "--layout-only" not in args:
+			await _test_campaign()
+			await _test_running_hud()
+			await _test_bosses()
 	print("POLIMENTO HUD: %d verificações, %d falhas" % [_checks, _failures])
 	quit(int(_failures > 0))
+
+
+func _test_hud_layout() -> void:
+	_saves.start_temporary_campaign()
+	for phase in range(1, 6):
+		if phase == 4:
+			_saves.complete_stage(3, 0)
+		change_scene_to_file(PHASE % phase)
+		await scene_changed
+		var hud := current_scene.get_node("HUD")
+		var label := "Fase %d" % phase
+		_check_hud_positions(hud, label + " ao entrar", false)
+		await _frames(5)
+		_check_hud_positions(hud, label + " após o layout")
+		var notice := current_scene.get_node(SECONDARY_HUD[phase - 1]) as Control
+		_check(
+			is_equal_approx(notice.global_position.y, 97.0)
+			and is_equal_approx(notice.get_global_rect().get_center().x, root.get_visible_rect().get_center().x),
+			label + " mantém o aviso ou barra do chefe abaixo do cabeçalho (%s)" % notice.get_global_rect()
+		)
+
+		var player := current_scene.get_node("Player")
+		if phase == 4:
+			await _tap(KEY_ENTER)
+			for frame in 120:
+				if current_scene.esteira.scrolling_enabled:
+					break
+				await process_frame
+			_check(player.is_physics_processing() and current_scene.esteira.scrolling_enabled, label + " inicia a corrida")
+
+		var score: ScoreSystem = current_scene.get_node(SCORE)
+		var combo := hud.get_node("DodgeCombo") as Control
+		var combo_expected := phase in [1, 2, 4]
+		_check(not combo.visible, label + " começa sem combo visível")
+		_check(score.award(ScoreSystem.ENEMY_SOURCE, 100) > 0, label + " recebe pontos")
+		await _frames(3)
+		_check_hud_positions(hud, label + " após pontuar")
+		_check(not combo.visible, label + " mantém o combo oculto ao pontuar fora de uma esquiva")
+
+		if combo_expected:
+			for dodge in 5:
+				score.award(OBSTACLE, 50)
+			await _frames(18)
+			_check(combo.visible and score.get_current_combo() == 5, label + " mostra o combo")
+			_check_hud_positions(hud, label + " com combo")
+			await _capture_frame("layout-fase-%d-combo" % phase)
+
+		_crt.crt_enabled = true
+		await _frames(2)
+		_check_hud_positions(hud, label + " com CRT")
+		await _capture_frame("layout-fase-%d-crt" % phase)
+		_crt.crt_enabled = false
+
+		if combo_expected:
+			player.take_damage(1)
+			await _frames(4)
+			_check(score.get_current_combo() == 0 and combo.get_node("Loss").visible, label + " exibe a perda do combo")
+			_check_hud_positions(hud, label + " ao perder o combo")
+			await _frames(36)
+			_check(not combo.visible, label + " oculta o combo após a perda")
+			_check_hud_positions(hud, label + " com combo oculto")
+
+		var shuriken := hud.get_node("Vitals/ShurikenCharges") as Control
+		_check(shuriken.visible == (phase >= 4), label + " preserva a visibilidade das shurikens")
+		var effects := player.get_node("PowerUps") as PlayerPowerUps
+		effects.activate_double_points(2.0)
+		effects.activate_invincibility(2.0)
+		await _frames(12)
+		_check_hud_positions(hud, label + " com power-ups")
+		var powers := hud.get_node("Vitals/PowerUpStatus") as VBoxContainer
+		var previous := shuriken if shuriken.visible else hud.get_node("Vitals/Vida") as Control
+		for card: Control in powers.get_children():
+			_check(
+				card.is_visible_in_tree() and is_equal_approx(card.global_position.x, 54.0)
+				and is_equal_approx(card.global_position.y, previous.get_global_rect().end.y + 6.0)
+				and root.get_visible_rect().encloses(card.get_global_rect()),
+				label + " mantém %s alinhado abaixo do indicador anterior" % card.name
+			)
+			previous = card
+	_saves.end_temporary_campaign()
+
+
+func _check_hud_positions(hud: Node, moment: String, frame_sorted := true) -> void:
+	var viewport := root.get_visible_rect()
+	var header := hud.get_node("PhaseHeader") as Control
+	var frame := header.get_node("Frame") as Control
+	var score_panel := hud.get_node("Score") as Control
+	var combo := hud.get_node("DodgeCombo") as Control
+	var score_rect := score_panel.get_global_rect()
+	var combo_rect := combo.get_global_rect()
+	_check(
+		is_equal_approx(header.global_position.y, 54.0)
+		and is_equal_approx(header.get_global_rect().get_center().x, viewport.get_center().x),
+		moment + " centraliza o cabeçalho na margem de 54 px (%s)" % header.get_global_rect()
+	)
+	if frame_sorted:
+		var frame_rect := frame.get_global_rect()
+		_check(
+			frame.is_visible_in_tree() and absf(frame_rect.get_center().x - viewport.get_center().x) <= 0.5
+			and frame_rect.position.y >= 54.0 and viewport.encloses(frame_rect),
+			moment + " exibe a moldura centralizada abaixo da borda superior (%s)" % frame_rect
+		)
+	_check(
+		score_panel.is_visible_in_tree()
+		and score_rect.is_equal_approx(Rect2(viewport.end.x - 298.0, 54.0, 226.0, 70.0))
+		and viewport.encloses(score_rect),
+		moment + " mantém o placar a 54 px do topo e 72 px da direita (%s)" % score_rect
+	)
+	_check(
+		combo_rect.is_equal_approx(Rect2(viewport.end.x - 298.0, 131.0, 226.0, 83.0))
+		and viewport.encloses(combo_rect) and is_equal_approx(combo_rect.position.x, score_rect.position.x)
+		and is_equal_approx(combo_rect.position.y - score_rect.end.y, 7.0),
+		moment + " mantém o combo alinhado a 7 px do placar (%s)" % combo_rect
+	)
+	var vitals := hud.get_node("Vitals") as Control
+	var life := vitals.get_node("Vida") as Control
+	var shuriken := vitals.get_node("ShurikenCharges") as Control
+	_check(
+		vitals.global_position.is_equal_approx(Vector2(54, 54)) and life.global_position == vitals.global_position
+		and viewport.encloses(life.get_global_rect()),
+		moment + " mantém a vida na margem original"
+	)
+	if shuriken.visible:
+		_check(
+			is_equal_approx(shuriken.global_position.x, 54.0)
+			and is_equal_approx(shuriken.global_position.y, life.get_global_rect().end.y + 6.0)
+			and viewport.encloses(shuriken.get_global_rect()),
+			moment + " mantém as shurikens abaixo da vida"
+		)
 
 
 func _test_campaign() -> void:

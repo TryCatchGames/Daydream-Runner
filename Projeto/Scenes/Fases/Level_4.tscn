@@ -279,17 +279,9 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="PhaseHeader" parent="HUD" index="2"]
-anchors_preset = 5
 text = "A VOLTA PARA CASA"
 icon = ExtResource("stage_icon")
 accent = Color(1, 0.78, 0.55, 1)
-
-[node name="Score" parent="HUD" index="4" unique_id=38333826]
-anchors_preset = 1
-
-[node name="DodgeCombo" parent="HUD" index="5"]
-layout_mode = 3
-anchors_preset = 1
 
 [node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=1537005648 node_paths=PackedStringArray("jogador", "indicador")]
 process_physics_priority = 2
@@ -299,6 +291,7 @@ indicador = NodePath("../HUD/PortadoCarro/OffscreenIndicator")
 
 [node name="Interface" type="CanvasLayer" parent="." unique_id=625212386]
 layer = 2
+visible = false
 
 [node name="Aviso" parent="Interface" unique_id=1285382909 instance=ExtResource("hud_notice")]
 anchors_preset = 5
