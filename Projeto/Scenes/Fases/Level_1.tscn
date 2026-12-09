@@ -32,7 +32,6 @@
 [ext_resource type="Texture2D" uid="uid://cs6ldqc4leq6c" path="res://Sprites/cenario/Fachadas/Predio_Sobrado_Varanda.png" id="fachada_sobrado_varanda"]
 [ext_resource type="PackedScene" uid="uid://cbti0f2hn0ne4" path="res://Scenes/Outros/poste_caido.tscn" id="fallen_pole"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
-[ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
 [ext_resource type="Script" uid="uid://d1v7j1dlhs277" path="res://Scripts/level_1.gd" id="level_script"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
 [ext_resource type="Script" uid="uid://d3e60asjfhkrk" path="res://Scripts/percurso_esquinas.gd" id="percurso"]
@@ -237,21 +236,9 @@ position = Vector2(365, 613)
 scale = Vector2(2.4, 2.4)
 
 [node name="HUD" parent="." unique_id=1131994067 instance=ExtResource("18_1oqio")]
-
-[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(1131994067, 723870440) index="0" unique_id=1952266187 instance=ExtResource("indicador")]
-visible = false
-layout_mode = 0
-
-[node name="Vida" parent="HUD/Vitals" index="0"]
-layout_mode = 2
-
-[node name="ShurikenCharges" parent="HUD/Vitals" index="1"]
-layout_mode = 2
-
-[node name="PhaseHeader" parent="HUD" index="2"]
-text = "TUTORIAL"
-icon = ExtResource("stage_icon")
-accent = Color(0.96, 0.57, 0.66, 1)
+phase_name = "TUTORIAL"
+phase_icon = ExtResource("stage_icon")
+phase_accent = Color(0.96, 0.57, 0.66, 1)
 
 [node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=1149569735 node_paths=PackedStringArray("jogador", "indicador")]
 script = ExtResource("sobrevivencia")
@@ -317,5 +304,3 @@ player = NodePath("../Player")
 label_tutorial = NodePath("../CanvasLayer/LabelTutorial")
 key_hints = NodePath("../CanvasLayer/KeyHints")
 dash_info_popup = NodePath("../Interface/DashInfoPopup")
-
-[editable path="HUD"]

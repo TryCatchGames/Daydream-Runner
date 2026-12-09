@@ -20,7 +20,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/PowerUps/ExtraHeart.tscn" id="heart"]
 [ext_resource type="PackedScene" uid="uid://ckbgh8s8nv5gi" path="res://Scenes/Menus/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/hud_notice.tscn" id="hud_notice"]
-[ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="indicador"]
 [ext_resource type="PackedScene" uid="uid://dakbn23xlvuak" path="res://Scenes/PowerUps/Invincibility.tscn" id="invincibility"]
 [ext_resource type="Script" uid="uid://d0d8lbknpguu" path="res://Scripts/level_2.gd" id="level_script"]
 [ext_resource type="PackedScene" path="res://Scenes/Lighting/LuzFase2D.tscn" id="lighting"]
@@ -46,7 +45,6 @@ fill_to = Vector2(0, 1)
 [node name="Level_2" type="Node2D" unique_id=664523029]
 script = ExtResource("level_script")
 duracao_semaforo = 30.0
-limite_inimigos = 4
 inimigo_voador = ExtResource("flying_enemy")
 inimigo_esqueleto = ExtResource("skeleton_enemy")
 inimigo_diabo_voador = ExtResource("devil_enemy")
@@ -170,21 +168,9 @@ position = Vector2(364, 615)
 scale = Vector2(2.4, 2.4)
 
 [node name="HUD" parent="." unique_id=243049962 instance=ExtResource("hud")]
-
-[node name="OffscreenIndicator" parent="HUD/PortadoCarro" parent_id_path=PackedInt32Array(243049962, 723870440) index="0" unique_id=1531661008 instance=ExtResource("indicador")]
-visible = false
-layout_mode = 0
-
-[node name="Vida" parent="HUD/Vitals" index="0"]
-layout_mode = 2
-
-[node name="ShurikenCharges" parent="HUD/Vitals" index="1"]
-layout_mode = 2
-
-[node name="PhaseHeader" parent="HUD" index="2"]
-text = "IDA À ESCOLA"
-icon = ExtResource("stage_icon")
-accent = Color(0.56, 0.88, 0.75, 1)
+phase_name = "IDA À ESCOLA"
+phase_icon = ExtResource("stage_icon")
+phase_accent = Color(0.56, 0.88, 0.75, 1)
 
 [node name="SobrevivenciaForaDaTela" type="Node" parent="." unique_id=35146248 node_paths=PackedStringArray("jogador", "indicador")]
 script = ExtResource("sobrevivencia")
@@ -207,5 +193,3 @@ stream = ExtResource("music")
 volume_db = -21.0
 autoplay = true
 bus = &"Music"
-
-[editable path="HUD"]

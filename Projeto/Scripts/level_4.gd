@@ -82,6 +82,9 @@ func _ready() -> void:
 	)
 
 func _iniciar_corrida() -> void:
+	for item in coletas.get_children():
+		if item.scene_file_path == Trecho.OFFENSIVE_DASH.resource_path:
+			item.queue_free()
 	indice = 3 if ciclos_concluidos == percurso.ciclos else mini(ciclos_concluidos, 2)
 	trecho = trechos[indice]
 	em_batalha = false
@@ -207,8 +210,11 @@ func _repor_inimigo() -> void:
 	inimigo += 1
 
 func _criar_coleta() -> void:
+	if encerrada or player.spawn.in_progress or restante <= 4.0:
+		return
 	ate_coleta = trecho.intervalo_coleta
-	var cena := Trecho.sortear_cena(trecho.coletas, rng)
+	var oferecer_dash := em_batalha and indice < trechos.size() - 1
+	var cena := Trecho.sortear_coleta(trecho.coletas, rng, oferecer_dash)
 	if cena == null:
 		return
 	# Só uma oferta pendente na arena. O próximo item ocupa outro ponto.

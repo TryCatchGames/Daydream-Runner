@@ -1,7 +1,8 @@
 extends Area2D
 ## Base das cenas herdadas. Instancie como irmã da esteira, em coordenadas da fase.
 
-enum Kind { DOUBLE_POINTS, HEART, INVINCIBILITY, EXTRA_TIME }
+enum Kind { DOUBLE_POINTS, HEART, INVINCIBILITY, EXTRA_TIME, OFFENSIVE_DASH }
+static var offensive_dash_settings := preload("res://Scenes/PowerUps/OffensiveDashSettings.tres")
 @export var kind: Kind = Kind.DOUBLE_POINTS
 @export_range(0.1, 120.0, 0.1, "or_greater") var duration := 10.0
 @export_range(1.0, 60.0, 1.0) var extra_time_seconds := 10.0
@@ -31,6 +32,8 @@ func _physics_process(delta: float) -> void:
 func _collect(body: Node2D) -> void:
 	if _collected or not body.is_in_group("player"):
 		return
+	if kind == Kind.OFFENSIVE_DASH and is_queued_for_deletion():
+		return
 	var effects := body.get_node_or_null("PowerUps") as PlayerPowerUps
 	if effects == null or int(body.get("health")) <= 0:
 		return
@@ -50,5 +53,7 @@ func _collect(body: Node2D) -> void:
 			Kind.DOUBLE_POINTS: effects.activate_double_points(duration)
 			Kind.HEART: effects.restore_heart()
 			Kind.INVINCIBILITY: effects.activate_invincibility(duration)
+			Kind.OFFENSIVE_DASH:
+				effects.activate_offensive_dash(offensive_dash_settings.duration, offensive_dash_settings.damage)
 	hide()
 	queue_free()

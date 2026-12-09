@@ -7,6 +7,8 @@ signal timed_effect_started(effect: StringName, duration: float)
 @export_range(0, 20, 1, "or_greater") var max_extra_hearts := 3
 var double_points_remaining := 0.0
 var invincibility_remaining := 0.0
+var offensive_dash_remaining := 0.0
+var _offensive_dash_damage := 0
 var _contact: Area2D
 var _contact_shape: CollisionShape2D
 @onready var player: CharacterBody2D = get_parent()
@@ -31,6 +33,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	double_points_remaining = maxf(0.0, double_points_remaining - delta)
 	invincibility_remaining = maxf(0.0, invincibility_remaining - delta)
+	offensive_dash_remaining = maxf(0.0, offensive_dash_remaining - delta)
 	_contact_shape.global_transform = body_shape.global_transform
 	_contact_shape.scale = Vector2(1.1, 1.1)
 	if is_invincible():
@@ -49,6 +52,24 @@ func activate_invincibility(duration: float) -> void:
 
 func is_invincible() -> bool:
 	return invincibility_remaining > 0.0
+
+func activate_offensive_dash(duration: float, damage: int) -> void:
+	offensive_dash_remaining = maxf(0.0, duration)
+	_offensive_dash_damage = damage
+	timed_effect_started.emit(&"offensive_dash", offensive_dash_remaining)
+	queue_redraw()
+
+func try_hit_with_offensive_dash(enemy: Node2D) -> bool:
+	if offensive_dash_remaining <= 0.0 or not enemy.has_method("take_damage"):
+		return false
+	var health := float(enemy.get("health"))
+	if health <= 0.0:
+		return false
+	# Um contato que já seria letal pela Invencibilidade segue pela regra dela.
+	if try_defeat_on_contact(enemy):
+		return true
+	enemy.call("take_damage", _offensive_dash_damage, player)
+	return float(enemy.get("health")) < health
 
 func get_health_capacity(normal_health: int) -> int:
 	# Um coração extra pela metade continua visível; ao esvaziar, desaparece.
@@ -99,13 +120,31 @@ func _exit_tree() -> void:
 func _reset_effects() -> void:
 	double_points_remaining = 0.0
 	invincibility_remaining = 0.0
+	offensive_dash_remaining = 0.0
+	_offensive_dash_damage = 0
 	if is_instance_valid(player):
 		player.set("health", mini(int(player.get("health")), base_health))
 
 func _draw() -> void:
-	if not is_invincible() or not is_instance_valid(body_shape):
+	if not is_instance_valid(body_shape):
 		return
 	var center := to_local(body_shape.global_position)
-	# Halo translúcido independente do material usado pelo feedback de dano.
-	for ring in range(8):
-		draw_circle(center, 24.0 + ring * 1.8, Color(1.0, 0.078, 0.078, 0.059))
+	if is_invincible():
+		# Halo translúcido independente do material usado pelo feedback de dano.
+		for ring in range(8):
+			draw_circle(center, 24.0 + ring * 1.8, Color(1.0, 0.078, 0.078, 0.059))
+	if offensive_dash_remaining > 0.0 and player.get("dashing"):
+		_draw_offensive_dash_trail(center, float(player.get("dash_direction")))
+
+func _draw_offensive_dash_trail(center: Vector2, direction: float) -> void:
+	draw_set_transform(center, 0.0, Vector2(direction, 1.0))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-46, 6), Vector2(-27, 0), Vector2(-8, -1), Vector2(3, 3),
+		Vector2(-11, 7), Vector2(-34, 9), Vector2(-24, 5),
+	]), Color("#d32646"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-27, 5), Vector2(-14, 1), Vector2(-1, 3), Vector2(-12, 5),
+	]), Color("#ff9a59"))
+	draw_rect(Rect2(-39, -5, 13, 1), Color("#f65a56"))
+	draw_rect(Rect2(-31, 12, 10, 1), Color("#ffca86"))
+	draw_set_transform(Vector2.ZERO)

@@ -22,3 +22,4 @@ A campanha prevista tem cinco fases: tutorial, ida à escola, chefe na janela da
 - Quando a equipe decidir ou revisar uma regra, atualize `docs/GDD.md` com a decisão, seu estado e a origem ou data pertinente. Evite duplicar especificações detalhadas neste arquivo.
 - Escreva a documentação em português, com codificação UTF-8, conforme [.editorconfig](.editorconfig). Preserve nomes de arquivos, classes e recursos existentes ao referenciá-los.
 - Em mudanças de documentação, confira links, consistência entre os estados e fidelidade às fontes. Em mudanças no jogo, valide as cenas e os comportamentos afetados e relate o que foi efetivamente verificado.
+- Ajuste o layout compartilhado em [hud.tscn](Projeto/Scenes/Menus/hud.tscn) e nas cenas que ele instancia. Nas fases, configure o conteúdo pelo Inspector do nó `HUD` e mantenha `Editable Children` desativado para que os salvamentos herdem o layout central.

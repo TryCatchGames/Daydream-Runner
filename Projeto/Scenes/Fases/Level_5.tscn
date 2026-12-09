@@ -127,18 +127,10 @@ autoplay = true
 bus = &"Music"
 
 [node name="HUD" parent="." unique_id=1057701878 instance=ExtResource("5_hud")]
-
-[node name="Vida" parent="HUD/Vitals" index="0"]
-layout_mode = 2
-
-[node name="ShurikenCharges" parent="HUD/Vitals" index="1"]
-visible = true
-layout_mode = 2
-
-[node name="PhaseHeader" parent="HUD" index="2"]
-text = "JANELA DE CASA"
-icon = ExtResource("stage_icon")
-accent = Color(0.9, 0.64, 0.84, 1)
+phase_name = "JANELA DE CASA"
+phase_icon = ExtResource("stage_icon")
+phase_accent = Color(0.9, 0.64, 0.84, 1)
+preview_shurikens = true
 
 [node name="BossHUD" type="CanvasLayer" parent="." unique_id=895952041]
 layer = 2
@@ -153,5 +145,3 @@ offset_bottom = 166.0
 text = "O DERRADEIRO"
 accent = Color(0.9, 0.64, 0.84, 1)
 font_size = 16
-
-[editable path="HUD"]

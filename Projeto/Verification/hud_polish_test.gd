@@ -3,6 +3,7 @@ extends SceneTree
 ## para o user:// desse perfil. Execute com --fixed-fps 60 e --script.
 ## Use -- --shuriken-only para testar somente as cargas.
 ## Use -- --layout-only para testar somente o layout das cinco fases.
+## Use -- --structure-only para checar as cenas sem iniciar as fases.
 ## Com renderização, --capture [--small ou --fullscreen] salva capturas.
 
 const MENU := "res://Scenes/Menus/menu_principal.tscn"
@@ -16,6 +17,9 @@ const VITALS := "HUD/Vitals/"
 const PICKUPS := "res://Scenes/PowerUps/%s.tscn"
 const SECONDARY_HUD := [
 	"Interface/Aviso", "Interface/Aviso", "BossHUD/BossHealth", "Interface/Aviso", "BossHUD/Health",
+]
+const PHASE_NAMES := [
+	"TUTORIAL", "IDA À ESCOLA", "JANELA DA ESCOLA", "A VOLTA PARA CASA", "JANELA DE CASA",
 ]
 
 var _checks := 0
@@ -55,9 +59,12 @@ func _run() -> void:
 			root.size, root.mode, root.get_visible_rect().size,
 		])
 	_crt.crt_enabled = false
-	if "--shuriken-only" in args:
+	if "--structure-only" in args:
+		_test_hud_structure()
+	elif "--shuriken-only" in args:
 		await _test_shuriken_charges()
 	else:
+		_test_hud_structure()
 		await _test_hud_layout()
 		if "--layout-only" not in args:
 			await _test_campaign()
@@ -65,6 +72,21 @@ func _run() -> void:
 			await _test_bosses()
 	print("POLIMENTO HUD: %d verificações, %d falhas" % [_checks, _failures])
 	quit(int(_failures > 0))
+
+
+func _test_hud_structure() -> void:
+	# Qualquer bloco abaixo do HUD permite serializar propriedades dos filhos compartilhados.
+	var internal_override := RegEx.create_from_string(
+		'(?m)^\\[(?:node [^\\r\\n]* parent|editable path)="HUD(?:/[^"]*)?"[^\\r\\n]*\\]'
+	)
+	for phase in range(1, 6):
+		var path := PHASE % phase
+		var contents := FileAccess.get_file_as_string(path)
+		_check(not contents.is_empty(), "Leitura de " + path)
+		var overrides := internal_override.search_all(contents)
+		for entry in overrides:
+			printerr("%s: %s" % [path, entry.get_string()])
+		_check(overrides.is_empty(), "%s configura o HUD somente pela raiz da instância" % path)
 
 
 func _test_hud_layout() -> void:
@@ -79,6 +101,18 @@ func _test_hud_layout() -> void:
 		_check_hud_positions(hud, label + " ao entrar", false)
 		await _frames(5)
 		_check_hud_positions(hud, label + " após o layout")
+		var header := hud.get_node("PhaseHeader") as HudNotice
+		_check(
+			header.text == PHASE_NAMES[phase - 1] and header.icon != null
+			and header.icon == hud.get("phase_icon") and header.accent == hud.get("phase_accent"),
+			label + " mostra nome, ícone e cor definidos na instância"
+		)
+		if phase in [1, 2, 4]:
+			var survival := current_scene.get_node("SobrevivenciaForaDaTela")
+			_check(
+				survival.get("indicador") == hud.get_node("PortadoCarro/OffscreenIndicator"),
+				label + " mantém a conexão com o indicador de saída da tela"
+			)
 		var notice := current_scene.get_node(SECONDARY_HUD[phase - 1]) as Control
 		_check(
 			is_equal_approx(notice.global_position.y, 97.0)
@@ -101,6 +135,8 @@ func _test_hud_layout() -> void:
 		_check(not combo.visible, label + " começa sem combo visível")
 		_check(score.award(ScoreSystem.ENEMY_SOURCE, 100) > 0, label + " recebe pontos")
 		await _frames(3)
+		var value := hud.get_node("Score/Contents/Value") as Label
+		_check(value.text == score.format_score(), label + " atualiza o valor exibido")
 		_check_hud_positions(hud, label + " após pontuar")
 		_check(not combo.visible, label + " mantém o combo oculto ao pontuar fora de uma esquiva")
 
@@ -132,6 +168,7 @@ func _test_hud_layout() -> void:
 		var effects := player.get_node("PowerUps") as PlayerPowerUps
 		effects.activate_double_points(2.0)
 		effects.activate_invincibility(2.0)
+		effects.activate_offensive_dash(2.0, 1)
 		await _frames(12)
 		_check_hud_positions(hud, label + " com power-ups")
 		var powers := hud.get_node("Vitals/PowerUpStatus") as VBoxContainer
@@ -144,6 +181,11 @@ func _test_hud_layout() -> void:
 				label + " mantém %s alinhado abaixo do indicador anterior" % card.name
 			)
 			previous = card
+		await _capture_frame("layout-fase-%d-power-ups" % phase)
+		if phase in [1, 4] and _capture:
+			_crt.crt_enabled = true
+			await _capture_frame("layout-fase-%d-power-ups-crt" % phase)
+			_crt.crt_enabled = false
 	_saves.end_temporary_campaign()
 
 
@@ -182,6 +224,13 @@ func _check_hud_positions(hud: Node, moment: String, frame_sorted := true) -> vo
 	var vitals := hud.get_node("Vitals") as Control
 	var life := vitals.get_node("Vida") as Control
 	var shuriken := vitals.get_node("ShurikenCharges") as Control
+	if frame_sorted:
+		var frame_rect := frame.get_global_rect()
+		_check(
+			not frame_rect.intersects(vitals.get_global_rect())
+			and not frame_rect.intersects(score_rect) and not frame_rect.intersects(combo_rect),
+			moment + " mantém o cabeçalho separado dos painéis laterais"
+		)
 	_check(
 		vitals.global_position.is_equal_approx(Vector2(54, 54)) and life.global_position == vitals.global_position
 		and viewport.encloses(life.get_global_rect()),

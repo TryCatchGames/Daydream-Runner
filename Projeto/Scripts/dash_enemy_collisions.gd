@@ -1,8 +1,13 @@
 extends RefCounted
 
+# As mesmas camadas atingidas pelas armas, independentes das exceções do dash.
+const DAMAGE_RECEIVER_MASK := 2 | 8
+
 var _player: CharacterBody2D
 var _player_shape: CollisionShape2D
+var _power_ups: PlayerPowerUps
 var _active := false
+var _hit_enemies: Dictionary[int, bool] = {}
 # Cada entrada guarda somente as exceções criadas pelo dash.
 var _exceptions: Dictionary[PhysicsBody2D, Vector2i] = {}
 
@@ -13,6 +18,8 @@ func _init(player: CharacterBody2D) -> void:
 
 func start(player_shape: CollisionShape2D) -> void:
 	_player_shape = player_shape
+	_power_ups = _player.get_node_or_null("PowerUps") as PlayerPowerUps
+	_hit_enemies.clear()
 	_active = true
 	var tree := _player.get_tree()
 	tree.node_added.connect(_on_node_added)
@@ -42,6 +49,8 @@ func restore_separated() -> void:
 
 
 func move_during_dash() -> void:
+	var offensive := _power_ups != null and _power_ups.offensive_dash_remaining > 0.0
+	var start_transform := _player_shape.global_transform if offensive else Transform2D.IDENTITY
 	var enemy_layers := 0
 	for enemy in _exceptions:
 		enemy_layers |= enemy.collision_layer
@@ -53,11 +62,48 @@ func move_during_dash() -> void:
 	_player.move_and_slide()
 	_player.platform_floor_layers = floor_layers
 	_player.platform_wall_layers = wall_layers
+	if offensive:
+		_hit_along_movement(start_transform)
+
+
+func _hit_along_movement(start_transform: Transform2D) -> void:
+	var travel := _player_shape.global_position - start_transform.origin
+	# Os inimigos comuns recebem golpes no corpo. Áreas receptoras explícitas
+	# também contam, com o mesmo receptor de dano usado nos golpes de espada.
+	for enemy: PhysicsBody2D in _exceptions.keys():
+		if is_instance_valid(enemy):
+			_try_swept_hit(enemy, enemy, start_transform, travel)
+	for area: Area2D in _player.get_tree().get_nodes_in_group(&"enemy_damage_receiver"):
+		if area.monitorable:
+			var enemy := area.get_parent() as Node2D
+			if enemy != null and enemy.is_in_group(&"inimigo"):
+				_try_swept_hit(enemy, area, start_transform, travel)
+
+
+func _try_swept_hit(
+	enemy: Node2D, receiver: CollisionObject2D, start_transform: Transform2D, travel: Vector2
+) -> void:
+	var enemy_id := enemy.get_instance_id()
+	if (receiver.collision_layer & DAMAGE_RECEIVER_MASK) == 0 or _hit_enemies.has(enemy_id):
+		return
+	if enemy.is_queued_for_deletion():
+		return
+	for owner in receiver.get_shape_owners():
+		if receiver.is_shape_owner_disabled(owner):
+			continue
+		var transform := receiver.global_transform * receiver.shape_owner_get_transform(owner)
+		for index in receiver.shape_owner_get_shape_count(owner):
+			var shape := receiver.shape_owner_get_shape(owner, index)
+			if _player_shape.shape.collide_with_motion(start_transform, travel, shape, transform, Vector2.ZERO):
+				if _power_ups.try_hit_with_offensive_dash(enemy):
+					_hit_enemies[enemy_id] = true
+				return
 
 
 func _stop_tracking_spawns() -> void:
 	if _active:
 		_active = false
+		_hit_enemies.clear()
 		_player.get_tree().node_added.disconnect(_on_node_added)
 
 

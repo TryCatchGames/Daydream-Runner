@@ -339,17 +339,9 @@ hits_before_immunity = 2
 position = Vector2(640, 360)
 
 [node name="HUD" parent="." unique_id=1103568795 instance=ExtResource("7_hud")]
-
-[node name="Vida" parent="HUD/Vitals" index="0"]
-layout_mode = 2
-
-[node name="ShurikenCharges" parent="HUD/Vitals" index="1"]
-layout_mode = 2
-
-[node name="PhaseHeader" parent="HUD" index="2"]
-text = "JANELA DA ESCOLA"
-icon = ExtResource("stage_icon")
-accent = Color(0.65, 0.81, 0.91, 1)
+phase_name = "JANELA DA ESCOLA"
+phase_icon = ExtResource("stage_icon")
+phase_accent = Color(0.65, 0.81, 0.91, 1)
 
 [node name="BossHUD" type="CanvasLayer" parent="." unique_id=1207852479]
 layer = 2
@@ -397,5 +389,3 @@ offset_bottom = 208.0
 text = "Kunais não são o suficiente para ferir o Portador da Morte"
 accent = Color(0.95, 0.47, 0.56, 1)
 font_size = 11
-
-[editable path="HUD"]

@@ -293,7 +293,7 @@ func _tocar_obstaculo(body: Node2D, item: Area2D) -> void:
 
 
 func _criar_coleta_corrida() -> void:
-	var cena := Trecho.sortear_cena(power_ups_corrida, _rng)
+	var cena := Trecho.sortear_coleta(power_ups_corrida, _rng)
 	var altura: float = PONTOS_COLETAS[_rng.randi_range(0, PONTOS_COLETAS.size() - 1)].y
 	_criar_coleta(cena, Vector2(1480.0, altura), esteira.CAR_SPEED)
 	_ate_coleta = _rng.randf_range(
@@ -304,7 +304,7 @@ func _criar_coleta_corrida() -> void:
 
 func _criar_coleta_batalha() -> void:
 	_ate_coleta = maxf(_trecho_atual.intervalo_coleta, 2.0)
-	var cena := Trecho.sortear_cena(_trecho_atual.coletas, _rng)
+	var cena := Trecho.sortear_coleta(_trecho_atual.coletas, _rng)
 	if cena == null:
 		return
 	var ponto: Vector2 = PONTOS_COLETAS[_indice_coleta % PONTOS_COLETAS.size()]

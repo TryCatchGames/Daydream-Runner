@@ -8,8 +8,9 @@ Arraste uma destas cenas para a fase, como filha da raiz e irmã da esteira:
 | [DoublePoints.tscn](../Projeto/Scenes/PowerUps/DoublePoints.tscn) | Dobra as fontes `enemy_defeated` e `obstacle_cleared` no `ScoreSystem` existente. | `Duration`: 10 segundos. |
 | [ExtraHeart.tscn](../Projeto/Scenes/PowerUps/ExtraHeart.tscn) | Cura 2 pontos, até a capacidade atual. Se já estiver cheia, concede um coração extra. | No jogador, selecione `PowerUps`: `Max Extra Hearts` começa em 3. |
 | [Invincibility.tscn](../Projeto/Scenes/PowerUps/Invincibility.tscn) | Bloqueia dano e derrota inimigos comuns por contato, usando a morte e a pontuação existentes. Exibe uma aura vermelha. | `Duration`: 10 segundos. |
+| [OffensiveDash.tscn](../Projeto/Scenes/PowerUps/OffensiveDash.tscn) | Acrescenta dano por contato durante o dash. Cada alvo recebe um acerto por manobra. | Edite [OffensiveDashSettings.tres](../Projeto/Scenes/PowerUps/OffensiveDashSettings.tres) no Inspetor. `Damage` começa em 1 HP, `Duration` em 10 s e `Spawn Weight Multiplier` em 1,25. |
 
-As três herdam [PowerUp.tscn](../Projeto/Scenes/PowerUps/PowerUp.tscn). No nó raiz, `Float Amplitude` regula a distância vertical em pixels; `Float Speed`, a frequência angular em radianos por segundo; `Scroll Speed`, o deslocamento horizontal em pixels por segundo (400 inicialmente). Os sprites existentes são reduzidos para aproximadamente 50 × 50 pixels. A coleta usa `Area2D`, exige um jogador vivo e possui trava contra chamadas repetidas.
+Todas herdam [PowerUp.tscn](../Projeto/Scenes/PowerUps/PowerUp.tscn). No nó raiz, `Float Amplitude` regula a distância vertical em pixels, `Float Speed` regula a frequência angular em radianos por segundo e `Scroll Speed` regula o deslocamento horizontal em pixels por segundo. A coleta usa `Area2D`, exige um jogador vivo e possui trava contra chamadas repetidas.
 
 **Cena ExtraTime.tscn:** herda PowerUp.tscn e acrescenta 10 segundos ao cronômetro do semáforo ativo. O controlador da fase deve fornecer os métodos can_collect_extra_time() e add_battle_time(); assim, a coleta é recusada fora do combate e o HUD do tempo é atualizado imediatamente. O valor inicial de 10 segundos pode ser alterado no Inspetor.
 
@@ -22,6 +23,10 @@ A constante `MAX_HEALTH` permanece em 6. A vida atual pode excedê-la em até 6 
 A invencibilidade não altera máscaras de colisão, movimentação nem material do sprite; a aura é desenhada separadamente e desaparece ao expirar. O dano volta a funcionar pelo caminho habitual. A derrota por contato utiliza `inimigo.gd`, cuja proteção contra pontuação repetida é preservada. Chefes continuam com as regras próprias já existentes no GDD.
 
 ## Detecção da fase e ciclo de vida
+
+Nos semáforos, a Fase 2 divide a oferta existente entre relógio e Dash Ofensivo. A Fase 4 acrescenta o Dash Ofensivo às ofertas periódicas de coração, Invencibilidade e Double Points. A margem de segurança é de 4 s para o Dash Ofensivo. Cada entrada configurada mantém peso 1. Se uma cena estiver repetida, seu peso total é a soma das entradas. O Dash Ofensivo recebe 1,25× o maior peso total. As probabilidades iniciais do item são 55,56% na Fase 2 e 29,41% na Fase 4 quando elegível. O aumento de peso atua apenas na seleção, com os mesmos intervalos e limites de ofertas.
+
+O contato ofensivo acompanha a forma do jogador no deslocamento do passo de física e usa os mesmos receptores de dano das armas. A Invencibilidade tem prioridade em contatos que já derrotaria. O indicador escarlate usa o tempo real do efeito, que congela na pausa e renova ao recoletar. O efeito coletado segue ativo ao voltar à corrida até acabar.
 
 O movimento consulta o grupo `esteira` a cada passo de física. Uma esteira processando e com `get_scroll_speed() > 0` indica corrida; sem esteira ou com ela parada, os itens apenas flutuam. `esteira.gd` e `esteiraTutorial.gd` expõem essa consulta. Instancie os itens fora da esteira para evitar somar o movimento do pai ao deles.
 

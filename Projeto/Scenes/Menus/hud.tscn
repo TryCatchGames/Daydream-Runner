@@ -10,11 +10,14 @@
 [ext_resource type="PackedScene" path="res://Scenes/Menus/power_up_card.tscn" id="power_card"]
 [ext_resource type="Texture2D" path="res://Sprites/PowerUps/double_points.png" id="double"]
 [ext_resource type="Texture2D" path="res://Sprites/PowerUps/invincibility.png" id="invincible"]
+[ext_resource type="Texture2D" path="res://Sprites/PowerUps/offensive_dash.png" id="offensive_dash"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/pause_menu.tscn" id="pause_menu"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/game_over.tscn" id="game_over"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/shuriken_charges_hud.tscn" id="shuriken_hud"]
 [ext_resource type="Script" path="res://Scripts/dodge_combo_rules.gd" id="combo_rules"]
 [ext_resource type="PackedScene" path="res://Scenes/Menus/dodge_combo_hud.tscn" id="combo_hud"]
+[ext_resource type="Script" path="res://Scripts/campaign_hud.gd" id="hud"]
+[ext_resource type="PackedScene" uid="uid://8k7t18xvf5ij" path="res://Scenes/Menus/offscreen_indicator.tscn" id="offscreen"]
 
 [sub_resource type="Resource" id="Resource_enemy"]
 script = ExtResource("4_source")
@@ -29,6 +32,7 @@ points = 0
 script = ExtResource("combo_rules")
 
 [node name="HUD" type="CanvasLayer" unique_id=1131994067]
+script = ExtResource("hud")
 
 [node name="PortadoCarro" type="TextureRect" parent="." unique_id=723870440]
 offset_left = -61.0
@@ -39,6 +43,10 @@ mouse_filter = 2
 texture = ExtResource("1_fccik")
 expand_mode = 1
 
+[node name="OffscreenIndicator" parent="PortadoCarro" instance=ExtResource("offscreen")]
+visible = false
+layout_mode = 0
+
 [node name="Vitals" type="VBoxContainer" parent="."]
 offset_left = 54.0
 offset_top = 54.0
@@ -48,8 +56,10 @@ mouse_filter = 2
 theme_override_constants/separation = 6
 
 [node name="Vida" parent="Vitals" instance=ExtResource("life")]
+layout_mode = 2
 
 [node name="ShurikenCharges" parent="Vitals" instance=ExtResource("shuriken_hud")]
+layout_mode = 2
 
 [node name="PowerUpStatus" type="VBoxContainer" parent="Vitals"]
 layout_mode = 2
@@ -70,6 +80,13 @@ layout_mode = 2
 accent = Color(0.68, 0.73, 1, 1)
 caption = "INVENCÍVEL"
 icon = ExtResource("invincible")
+
+[node name="OffensiveDash" parent="Vitals/PowerUpStatus" instance=ExtResource("power_card")]
+visible = false
+layout_mode = 2
+accent = Color(1, 0.34, 0.40, 1)
+caption = "DASH OFENSIVO"
+icon = ExtResource("offensive_dash")
 
 [node name="PhaseHeader" parent="." instance=ExtResource("notice")]
 offset_top = 54.0

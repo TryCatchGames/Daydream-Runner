@@ -16,6 +16,7 @@ const ALTURAS_INIMIGOS := [450.0, 350.0, 510.0, 405.0]
 const POSICOES_COLETA := [Vector2(900, 442), Vector2(540, 520), Vector2(700, 390)]
 const MARGEM_SPAWN_FORA_DA_TELA := 180.0
 const MARGEM_SPAWN_RETA_FINAL := 4.0
+const MARGEM_SPAWN_DASH := 4.0
 const VELOCIDADE_SAIDA := 400.0
 const ACELERACAO_SAIDA := 1600.0
 const AVISO_CHEGADA := "CHEGANDO À ESCOLA"
@@ -63,7 +64,7 @@ var indice_inimigo := 0
 var indice_semaforo := 0
 var repor_inimigos := false
 var composicao_reposicao: Array[PackedScene] = []
-var pickup_tempo_criado := false
+var pickup_semaforo_criado := false
 var em_batalha := false
 var em_reta_final := false
 var destino_final := 0.0
@@ -134,6 +135,9 @@ func _processar_corrida(delta: float) -> void:
 
 func _processar_semaforo(delta: float) -> void:
 	restante -= delta
+	if restante <= 0.0:
+		_finalizar_sessao_semaforo()
+		return
 	decorrido_no_semaforo += delta
 	ate_inimigo -= delta
 	if (
@@ -144,14 +148,10 @@ func _processar_semaforo(delta: float) -> void:
 	):
 		_repor_inimigo()
 	if (
-		not pickup_tempo_criado
-		and decorrido_no_semaforo >= tempo_ate_coleta_de_tempo
+		decorrido_no_semaforo >= tempo_ate_coleta_de_tempo
 		and coleta_tempo_extra != null
 	):
-		_criar_coleta_de_tempo()
-	if restante <= 0.0:
-		_finalizar_sessao_semaforo()
-		return
+		_criar_coleta_de_semaforo()
 
 
 func _ao_chegar_na_esquina(_esquina: Node2D, _automatica: bool) -> void:
@@ -239,7 +239,7 @@ func _finalizar_sessao_semaforo() -> void:
 	_limpar(coletas)
 	repor_inimigos = false
 	composicao_reposicao.clear()
-	pickup_tempo_criado = false
+	pickup_semaforo_criado = false
 	if indice_semaforo >= percurso.paradas.size():
 		em_reta_final = true
 		destino_final = percurso.distancia + duracao_reta_final * esteira.CAR_SPEED
@@ -286,7 +286,7 @@ func _tocar_obstaculo(body: Node2D, item: Area2D) -> void:
 
 
 func _criar_coleta_de_corrida() -> void:
-	var cena := Trecho.sortear_cena(power_ups_de_corrida, rng)
+	var cena := Trecho.sortear_coleta(power_ups_de_corrida, rng)
 	var ponto: Vector2 = POSICOES_COLETA[rng.randi_range(0, POSICOES_COLETA.size() - 1)]
 	ate_coleta = rng.randf_range(
 		minf(intervalo_coletas_min, intervalo_coletas_max),
@@ -320,9 +320,15 @@ func _posicao_de_reposicao(cena: PackedScene) -> Vector2:
 	return _posicao_fora_da_tela(ALTURAS_INIMIGOS[1], lado_direito)
 
 
-func _criar_coleta_de_tempo() -> void:
-	pickup_tempo_criado = true
-	var item := coleta_tempo_extra.instantiate() as Area2D
+func _criar_coleta_de_semaforo() -> void:
+	if pickup_semaforo_criado or not em_batalha or encerrada or player.spawn.in_progress or restante <= 0.0:
+		return
+	pickup_semaforo_criado = true
+	var oferecer_dash := not em_reta_final and restante > MARGEM_SPAWN_DASH
+	var cena := Trecho.sortear_coleta([coleta_tempo_extra], rng, oferecer_dash)
+	if cena == null:
+		return
+	var item := cena.instantiate() as Area2D
 	item.position = Vector2(640.0, 500.0)
 	item.set("scroll_speed", 0.0)
 	coletas.add_child(item)
